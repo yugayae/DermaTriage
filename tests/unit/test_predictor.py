@@ -108,25 +108,32 @@ def test_onnx_predictor_abcde_and_ood_gate():
     assert "subtype_id" in result.similar_biopsy_cases[0]
 
 
-def test_onnx_predictor_fusion_head_and_atlas():
-    """Verify exported fusion_head.onnx (896D+7D) and Biopsy Atlas k-NN retrieval."""
+def test_onnx_predictor_sha256_integrity_and_knn_retrieval(tmp_path: Path):
+    """Verify startup SHA-256 verification against manifest.yaml and Dev-Pool k-NN retrieval."""
     bundle_dir = Path("artifacts/models/smartphone_clinical")
-    if not (bundle_dir / "fusion_head.onnx").exists():
-        pytest.skip("Fusion head not exported yet")
+    if not (bundle_dir / "model.onnx").exists():
+        pytest.skip("Model bundle not trained yet")
 
     predictor = OnnxPredictor(bundle_dir=bundle_dir)
-    assert predictor.fusion_session is not None
-    assert predictor.biopsy_atlas is not None
+    assert predictor.knn_index is not None
+    assert len(predictor.knn_index["image_ids"]) > 1000
 
-    dummy_vis = np.random.randn(896).astype(np.float32)
-    t_probs, s_probs = predictor.predict_fusion_embeddings(dummy_vis)
-    assert len(t_probs) == 2
-    assert len(s_probs) == 6
-    assert abs(float(np.sum(s_probs)) - 1.0) < 1e-4
-
-    twins = predictor.retrieve_similar_biopsy_cases(s_probs, vis_896d=dummy_vis, k=3)
+    # Verify Top-3 k-NN retrieval on a unit 1920D embedding
+    dummy_emb = np.ones(1920, dtype=np.float32) / np.sqrt(1920.0)
+    dummy_probs = np.array([0.1, 0.1, 0.1, 0.1, 0.1, 0.5], dtype=np.float32)
+    twins = predictor.retrieve_similar_biopsy_cases(dummy_probs, k=3, embedding=dummy_emb)
     assert len(twins) == 3
     assert twins[0]["rank"] == 1
     assert "cosine_similarity" in twins[0]
+    assert twins[0]["dataset"] in ("pad_ufes_20", "isic_clinical")
+
+    # Verify tampered SHA-256 in manifest raises ValueError
+    bad_dir = tmp_path / "tampered_bundle"
+    bad_dir.mkdir(parents=True, exist_ok=True)
+    (bad_dir / "model.onnx").write_bytes(b"FAKE_ONNX_BYTES")
+    manifest_text = (bundle_dir / "manifest.yaml").read_text(encoding="utf-8")
+    (bad_dir / "manifest.yaml").write_text(manifest_text, encoding="utf-8")
+    with pytest.raises(ValueError, match="ONNX SHA-256 mismatch"):
+        OnnxPredictor(bundle_dir=bad_dir)
 
 

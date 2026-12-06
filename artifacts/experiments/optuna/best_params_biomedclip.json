@@ -1,0 +1,23 @@
+{
+  "short_name": "biomedclip",
+  "backbone": "biomedclip",
+  "n_trials_run": 15,
+  "n_trials_complete": 4,
+  "n_trials_pruned": 11,
+  "n_startup_trials": 5,
+  "tpe_completed": true,
+  "best_trial_number": 2,
+  "best_combo_score": 0.713,
+  "best_sub_macro_f1": 0.6398,
+  "best_tri_macro_f1": 0.7861,
+  "best_mel_recall": 0.5656,
+  "best_params": {
+    "lr": 0.0006798962421591129,
+    "backbone_lr_mult": 0.05,
+    "weight_decay": 0.0006624310605949989,
+    "dropout": 0.25,
+    "loss_type": "weighted_ce",
+    "lambda_triage": 0.3
+  },
+  "elapsed_sec": 1770.0
+}

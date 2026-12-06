@@ -1,0 +1,161 @@
+{
+  "real_patient_ugly_duckling": {
+    "total_patients_with_3plus_lesions": 189,
+    "mixed_benign_and_malignant_patients": 62,
+    "within_patient_mean_auc": {
+      "population_model_only": 0.8403,
+      "personal_outlier_1920d_only": 0.3782,
+      "combined_pop_plus_personal": 0.8412
+    },
+    "top1_malignant_hit_rate_pct": {
+      "population_model_only": 85.48,
+      "personal_outlier_1920d_only": 33.87,
+      "combined_pop_plus_personal": 87.1
+    },
+    "spotlight_patient_IP_4689093": {
+      "patient_id": "IP_4689093",
+      "lesions": [
+        {
+          "image_id": "ISIC_5637392",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_5637392.jpg",
+          "subtype": "sek",
+          "triage_3class": "benign",
+          "prob_malignant": 0.0254,
+          "personal_outlier_score": 0.5693,
+          "personal_outlier_z": -0.188,
+          "is_ugly_duckling": false,
+          "combined_priority_score": 0.0301
+        },
+        {
+          "image_id": "ISIC_2341746",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_2341746.jpg",
+          "subtype": "sek",
+          "triage_3class": "benign",
+          "prob_malignant": 0.0111,
+          "personal_outlier_score": 0.4922,
+          "personal_outlier_z": -0.641,
+          "is_ugly_duckling": false,
+          "combined_priority_score": 0.0111
+        },
+        {
+          "image_id": "ISIC_1415910",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_1415910.jpg",
+          "subtype": "sek",
+          "triage_3class": "benign",
+          "prob_malignant": 0.0159,
+          "personal_outlier_score": 0.4724,
+          "personal_outlier_z": -0.758,
+          "is_ugly_duckling": false,
+          "combined_priority_score": 0.0159
+        },
+        {
+          "image_id": "ISIC_4732929",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_4732929.jpg",
+          "subtype": "sek",
+          "triage_3class": "benign",
+          "prob_malignant": 0.236,
+          "personal_outlier_score": 0.5684,
+          "personal_outlier_z": -0.193,
+          "is_ugly_duckling": false,
+          "combined_priority_score": 0.2405
+        },
+        {
+          "image_id": "ISIC_1991290",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_1991290.jpg",
+          "subtype": "sek",
+          "triage_3class": "benign",
+          "prob_malignant": 0.0398,
+          "personal_outlier_score": 0.5323,
+          "personal_outlier_z": -0.405,
+          "is_ugly_duckling": false,
+          "combined_priority_score": 0.0398
+        },
+        {
+          "image_id": "ISIC_8108246",
+          "file_path": "data\\raw\\pad_ufes_20\\ISIC_8108246.jpg",
+          "subtype": "scc",
+          "triage_3class": "malignant",
+          "prob_malignant": 0.8819,
+          "personal_outlier_score": 0.9729,
+          "personal_outlier_z": 2.186,
+          "is_ugly_duckling": true,
+          "combined_priority_score": 0.9875
+        }
+      ]
+    }
+  },
+  "multi_roi_and_artifact_stress": {
+    "n_canvases_3lesions_each": 60,
+    "roi_recall_at_1_pct": 32.22,
+    "roi_recall_at_3_pct": 70.56,
+    "roi_recall_at_4_pct": 70.56,
+    "blue_ink_dot_top1_false_capture_pct": 0.0,
+    "blue_ink_dot_any_top4_false_capture_pct": 0.0,
+    "linear_crease_top1_false_capture_pct": 3.33
+  },
+  "real_wide_multi_roi_gallery_ids": [
+    {
+      "image_id": "ISIC_5009385",
+      "source": "NEV, 3264×2448",
+      "num_rois": 1
+    },
+    {
+      "image_id": "ISIC_0168811",
+      "source": "MEL, 3264×2448",
+      "num_rois": 2
+    },
+    {
+      "image_id": "ISIC_5054247",
+      "source": "MEL, 3264×2448",
+      "num_rois": 1
+    },
+    {
+      "image_id": "ISIC_5257439",
+      "source": "NEV, 3264×2448",
+      "num_rois": 2
+    },
+    {
+      "image_id": "ISIC_8092280",
+      "source": "NEV, 3264×2448",
+      "num_rois": 2
+    },
+    {
+      "image_id": "ISIC_9708499",
+      "source": "NEV, 3264×2448",
+      "num_rois": 4
+    }
+  ],
+  "adaptive_capture_benchmark": [
+    {
+      "condition": "Clean Macro (Original)",
+      "n_images": 100,
+      "retake_recommended_pct": 15.0,
+      "any_guidance_tip_pct": 41.0
+    },
+    {
+      "condition": "Severe Blur (sigma=4.0)",
+      "n_images": 100,
+      "retake_recommended_pct": 88.0,
+      "any_guidance_tip_pct": 95.0
+    },
+    {
+      "condition": "Underexposed (-65% Light)",
+      "n_images": 100,
+      "retake_recommended_pct": 74.0,
+      "any_guidance_tip_pct": 97.0
+    },
+    {
+      "condition": "Overexposed / Flash Glare",
+      "n_images": 100,
+      "retake_recommended_pct": 76.0,
+      "any_guidance_tip_pct": 87.0
+    },
+    {
+      "condition": "Distant Shot (Zoom 3.8x)",
+      "n_images": 100,
+      "retake_recommended_pct": 15.0,
+      "any_guidance_tip_pct": 100.0
+    }
+  ],
+  "elapsed_sec": 45.5
+}

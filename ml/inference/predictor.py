@@ -54,6 +54,7 @@ class PredictionResult(BaseModel):
     predicted_class_name_ko: Optional[str] = None
     confidence: float = 0.0
     class_probabilities: Dict[str, float] = Field(default_factory=dict)
+    triage_probabilities: Dict[str, float] = Field(default_factory=dict)
     melanoma_risk_score: float = 0.0
     referral_recommended: bool = False
     rejection_reason: Optional[str] = None
@@ -64,6 +65,7 @@ class PredictionResult(BaseModel):
     similar_biopsy_cases: Optional[List[Dict[str, Any]]] = None
     anamnesis_evaluation: Optional[Dict[str, Any]] = None
     triage: Optional[Dict[str, Any]] = None
+    embedding_1920d: Optional[List[float]] = Field(default=None, exclude=True)
 
 
 class OnnxPredictor:
@@ -82,8 +84,23 @@ class OnnxPredictor:
         with open(manifest_path, "r", encoding="utf-8") as f:
             self.manifest = yaml.safe_load(f)
 
+        # Verify SHA-256 integrity of model.onnx when manifest specifies a real digest
+        expected_sha = str(self.manifest.get("onnx_sha256", "")).strip().lower()
+        if len(expected_sha) == 64 and all(c in "0123456789abcdef" for c in expected_sha):
+            import hashlib
+            h = hashlib.sha256()
+            with open(onnx_path, "rb") as bf:
+                for chunk in iter(lambda: bf.read(1 << 20), b""):
+                    h.update(chunk)
+            actual_sha = h.hexdigest().lower()
+            if actual_sha != expected_sha:
+                raise ValueError(
+                    f"ONNX SHA-256 mismatch for {onnx_path}: expected {expected_sha}, got {actual_sha}"
+                )
+
         self.profile = self.manifest["profile"]
         self.classes: List[str] = self.manifest["classes"]
+        self.triage_zones: List[str] = self.manifest.get("triage_zones", ["malignant", "precancer", "benign"])
         self.input_size: Tuple[int, int] = (
             self.manifest["input_size"][1],
             self.manifest["input_size"][2],
@@ -91,8 +108,9 @@ class OnnxPredictor:
         self.mean = np.array(self.manifest["normalization"]["mean"], dtype=np.float32).reshape(1, 3, 1, 1)
         self.std = np.array(self.manifest["normalization"]["std"], dtype=np.float32).reshape(1, 3, 1, 1)
         self.temperature = float(self.manifest.get("temperature", 1.0))
-        self.tau_abstain = float(self.manifest.get("thresholds", {}).get("tau_abstain", 0.40))
-        self.tau_referral_mel = float(self.manifest.get("thresholds", {}).get("tau_referral_melanoma", 0.20))
+        self.manifest_thresholds: Dict[str, float] = dict(self.manifest.get("thresholds", {}))
+        self.tau_abstain = float(self.manifest_thresholds.get("tau_abstain", 0.40))
+        self.tau_referral_mel = float(self.manifest_thresholds.get("tau_referral_melanoma", 0.20))
 
         # Setup ONNX Runtime session on CPU for VPS / serverless portability
         self.session = ort.InferenceSession(
@@ -100,8 +118,10 @@ class OnnxPredictor:
             providers=["CPUExecutionProvider"],
         )
         self.input_name = self.session.get_inputs()[0].name
+        output_names = [o.name for o in self.session.get_outputs()]
+        self.is_multitask_calibrated = len(output_names) >= 3 and "probs_triage" in output_names
 
-        # Load De-Confounded Dual-Backbone Fusion ONNX Head (896D DINOv2+BiomedCLIP + 7D clinical -> 2D triage + 6D subtype) if exported
+        # Load De-Confounded Dual-Backbone Fusion ONNX Head if present (legacy fallback)
         fusion_onnx_path = self.bundle_dir / "fusion_head.onnx"
         self.fusion_session: Optional[ort.InferenceSession] = None
         if fusion_onnx_path.exists():
@@ -110,15 +130,20 @@ class OnnxPredictor:
                 providers=["CPUExecutionProvider"],
             )
 
-        # Load Biopsy Atlas k-NN Index (Deterministic XAI #2) if exported
-        atlas_path = self.bundle_dir / "biopsy_atlas_index.pt"
-        self.biopsy_atlas: Optional[Dict[str, Any]] = None
-        if atlas_path.exists():
-            import torch
-            self.biopsy_atlas = torch.load(atlas_path, map_location="cpu", weights_only=False)
+        # Load DermaTriage v1.0 Dev-Pool k-NN index (knn_index.npz)
+        knn_npz_path = self.bundle_dir / "knn_index.npz"
+        self.knn_index: Optional[Dict[str, Any]] = None
+        if knn_npz_path.exists():
+            with np.load(knn_npz_path, allow_pickle=False) as z:
+                self.knn_index = {k: z[k] for k in z.files}
 
-        # Image quality validator
-        self.validator = ImageValidator(min_dimension=128, min_blur_score=8.0)
+        self.biopsy_atlas: Optional[Dict[str, Any]] = None
+
+        # Image quality validator synchronized with profile quality_filters
+        qf = dict(self.manifest.get("quality_filters", {}))
+        min_dim = int(qf.get("min_dimension", 128))
+        min_blur = float(qf.get("blur_laplacian_threshold", 15.0))
+        self.validator = ImageValidator(min_dimension=min_dim, min_blur_score=min_blur)
 
     def preprocess_image(self, pil_img: Image.Image) -> np.ndarray:
         """Apply canonical resize and normalization to produce (1, 3, 224, 224) float32 array."""
@@ -248,8 +273,34 @@ class OnnxPredictor:
         probabilities: np.ndarray,
         vis_896d: Optional[np.ndarray] = None,
         k: int = 3,
+        embedding: Optional[np.ndarray] = None,
     ) -> List[Dict[str, Any]]:
-        """Retrieve Top-K histologically verified twin cases from the Biopsy Atlas (Deterministic XAI #2)."""
+        """Retrieve Top-K visually similar verified Dev Pool cases (Deterministic XAI)."""
+        if self.knn_index is not None and embedding is not None:
+            embs = self.knn_index["embeddings"].astype(np.float32)
+            q = np.asarray(embedding, dtype=np.float32).ravel()
+            q_norm = q / max(float(np.linalg.norm(q)), 1e-8)
+            sims = embs @ q_norm
+            top_indices = np.argsort(-sims)[:k]
+            out: List[Dict[str, Any]] = []
+            for rank, idx in enumerate(top_indices, start=1):
+                i = int(idx)
+                subtype = str(self.knn_index["subtypes"][i])
+                out.append(
+                    {
+                        "rank": rank,
+                        "image_id": str(self.knn_index["image_ids"][i]),
+                        "dataset": str(self.knn_index["datasets"][i]),
+                        "subtype_id": subtype,
+                        "triage_zone": str(self.knn_index["triage_zones"][i]),
+                        "file_path": str(self.knn_index["file_paths"][i]),
+                        "cosine_similarity": round(float(sims[i]), 4),
+                        "disclaimer_ru": "Визуальное сходство с примерами из обучающей выборки не является диагнозом.",
+                        "disclaimer_en": "Visual similarity to Dev Pool reference cases is not a diagnosis.",
+                    }
+                )
+            return out
+
         if self.biopsy_atlas is None:
             return []
 
@@ -289,12 +340,41 @@ class OnnxPredictor:
         metrics, pil_img = self.validator.validate_bytes(raw_bytes)
         if not metrics.is_valid or pil_img is None:
             latency = (time.time() - t0) * 1000.0
+            anamnesis_eval = None
+            triage_dump = None
+            referral = False
+            if anamnesis is not None:
+                has_answers = any(
+                    v is not None
+                    for v in [
+                        anamnesis.change_in_size,
+                        anamnesis.irregular_shape,
+                        anamnesis.irregular_color,
+                        anamnesis.diameter_ge_7mm,
+                        anamnesis.inflammation,
+                        anamnesis.oozing_or_bleeding,
+                        anamnesis.change_in_sensation,
+                    ]
+                )
+                if has_answers:
+                    g_res = AnamnesisEngine.evaluate_glasgow(anamnesis)
+                    anamnesis_eval = g_res.model_dump()
+                    t_dec = AnamnesisEngine.determine_triage(
+                        image_probabilities={},
+                        anamnesis=anamnesis,
+                        is_blurry=True,
+                    )
+                    triage_dump = t_dec.model_dump()
+                    referral = t_dec.referral_recommended
             return PredictionResult(
                 profile=self.profile,
                 status="rejected_quality",
                 rejection_reason=metrics.rejection_reason,
+                referral_recommended=referral,
                 latency_ms=round(latency, 2),
                 quality_metrics=metrics.model_dump(),
+                anamnesis_evaluation=anamnesis_eval,
+                triage=triage_dump,
             )
 
         # 2. DS-5 Quantitative ABCDE Morphometry & FS-5 OOD Skin Gate
@@ -307,22 +387,44 @@ class OnnxPredictor:
         # 3. Canonical Preprocessing & ONNX Runtime Forward Pass
         input_tensor = self.preprocess_image(pil_img)
         ort_outputs = self.session.run(None, {self.input_name: input_tensor})
-        raw_logits = ort_outputs[0][0]  # shape (num_classes,)
 
-        # 4. Temperature Scaling Calibration & De-Confounded Demographic Prior (FS-6)
-        scaled_logits = raw_logits / max(0.01, self.temperature)
-        scaled_logits = self._apply_deconfounded_demographic_prior(scaled_logits, anamnesis)
+        triage_prob_dict: Optional[Dict[str, float]] = None
+        embedding: Optional[np.ndarray] = None
+        if self.is_multitask_calibrated:
+            # DermaTriage v1.0 unified ONNX: calibrated probs_subtype (6), probs_triage (3), embedding (1920)
+            probabilities = np.asarray(ort_outputs[0][0], dtype=np.float64)
+            triage_probs = np.asarray(ort_outputs[1][0], dtype=np.float64)
+            embedding = np.asarray(ort_outputs[2][0], dtype=np.float32)
 
-        # 5. Stable Softmax Computation
-        exp_logits = np.exp(scaled_logits - np.max(scaled_logits))
-        probabilities = exp_logits / np.sum(exp_logits)
+            prob_dict = {
+                cls_name: round(float(probabilities[i]), 4)
+                for i, cls_name in enumerate(self.classes)
+            }
+            triage_prob_dict = {
+                zone_name: round(float(triage_probs[i]), 4)
+                for i, zone_name in enumerate(self.triage_zones)
+            }
+            similar_cases = self.retrieve_similar_biopsy_cases(probabilities, k=3, embedding=embedding)
 
-        # Map to class dictionary
-        prob_dict = {
-            cls_name: round(float(probabilities[i]), 4)
-            for i, cls_name in enumerate(self.classes)
-        }
-        similar_cases = self.retrieve_similar_biopsy_cases(probabilities, k=3)
+            # Shannon entropy of Classifier 2 (3-zone triage) for calibrated uncertainty gating
+            t_clipped = np.clip(triage_probs, 1e-12, 1.0)
+            entropy = float(-np.sum(t_clipped * np.log(t_clipped)))
+        else:
+            # Legacy 1-output logit ONNX fallback (e.g. unit test mock models)
+            raw_logits = ort_outputs[0][0]
+            scaled_logits = raw_logits / max(0.01, self.temperature)
+            scaled_logits = self._apply_deconfounded_demographic_prior(scaled_logits, anamnesis)
+            exp_logits = np.exp(scaled_logits - np.max(scaled_logits))
+            probabilities = exp_logits / np.sum(exp_logits)
+
+            prob_dict = {
+                cls_name: round(float(probabilities[i]), 4)
+                for i, cls_name in enumerate(self.classes)
+            }
+            similar_cases = self.retrieve_similar_biopsy_cases(probabilities, k=3)
+
+            probs_clipped = np.clip(probabilities, 1e-12, 1.0)
+            entropy = float(-np.sum(probs_clipped * np.log(probs_clipped)))
 
         # 6. Decoupled Vision Analysis & Clinical Triage
         top_idx = int(np.argmax(probabilities))
@@ -330,10 +432,6 @@ class OnnxPredictor:
         top_class = self.classes[top_idx]
         mel_idx = self.classes.index("mel") if "mel" in self.classes else None
         mel_risk = float(probabilities[mel_idx]) if mel_idx is not None else 0.0
-
-        # Compute Shannon entropy of calibrated prediction
-        probs_clipped = np.clip(probabilities, 1e-12, 1.0)
-        entropy = float(-np.sum(probs_clipped * np.log(probs_clipped)))
 
         # Evaluate anamnesis independently
         anamnesis_eval = None
@@ -359,6 +457,8 @@ class OnnxPredictor:
             anamnesis=anamnesis,
             is_blurry=bool(ood_dict["is_ood_non_skin"]),
             entropy=entropy,
+            thresholds=self.manifest_thresholds if self.is_multitask_calibrated else None,
+            triage_probabilities=triage_prob_dict,
         )
         referral = triage_decision.referral_recommended
 
@@ -370,6 +470,7 @@ class OnnxPredictor:
                 status="abstained",
                 confidence=round(top_prob, 4),
                 class_probabilities=prob_dict,
+                triage_probabilities=triage_prob_dict or {},
                 melanoma_risk_score=round(mel_risk, 4),
                 referral_recommended=referral,
                 rejection_reason=(
@@ -385,13 +486,14 @@ class OnnxPredictor:
                 triage=triage_decision.model_dump(),
             )
 
-        if top_prob < self.tau_abstain:
+        if top_prob < self.tau_abstain and triage_decision.triage_zone != "red":
             latency = (time.time() - t0) * 1000.0
             return PredictionResult(
                 profile=self.profile,
                 status="abstained",
                 confidence=round(top_prob, 4),
                 class_probabilities=prob_dict,
+                triage_probabilities=triage_prob_dict or {},
                 melanoma_risk_score=round(mel_risk, 4),
                 referral_recommended=referral,
                 rejection_reason=f"confidence_below_threshold ({top_prob:.2f} < {self.tau_abstain:.2f})",
@@ -420,6 +522,7 @@ class OnnxPredictor:
             predicted_class_name_ko=name_ko,
             confidence=round(top_prob, 4),
             class_probabilities=prob_dict,
+            triage_probabilities=triage_prob_dict or {},
             melanoma_risk_score=round(mel_risk, 4),
             referral_recommended=referral,
             latency_ms=round(latency, 2),
@@ -429,4 +532,5 @@ class OnnxPredictor:
             similar_biopsy_cases=similar_cases,
             anamnesis_evaluation=anamnesis_eval,
             triage=triage_decision.model_dump(),
+            embedding_1920d=embedding.tolist() if embedding is not None else None,
         )

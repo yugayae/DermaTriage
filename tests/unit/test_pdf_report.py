@@ -86,3 +86,27 @@ def test_pdf_zero_anchoring(sample_image_bytes, sample_glasgow_answers):
     pdf_text = pdf.decode("latin-1", errors="ignore")
     assert "class_probabilities" not in pdf_text
     assert "melanoma_risk_score" not in pdf_text
+
+
+def test_pdf_distant_auto_cropped_single_page(sample_image_bytes, sample_glasgow_answers):
+    """Verify distant_auto_cropped dual-photo PDF fits cleanly on 1 A4 page with no AI percentages."""
+    import fitz
+
+    pdf = generate_clinical_memo_pdf(
+        image_bytes=sample_image_bytes,
+        lang="ru",
+        request_id="test-auto-crop-01",
+        glasgow_answers=sample_glasgow_answers,
+        glasgow_score=5,
+        localization={
+            "regime": "distant_auto_cropped",
+            "padded_crop_xyxy_orig": [40, 40, 200, 200],
+            "resolution_gain_factor": 2.4,
+        },
+    )
+    assert pdf.startswith(b"%PDF-1.")
+    doc = fitz.open(stream=pdf, filetype="pdf")
+    assert len(doc) == 1
+    extracted_text = doc[0].get_text()
+    assert "%" not in extracted_text
+    assert "2.4" in extracted_text

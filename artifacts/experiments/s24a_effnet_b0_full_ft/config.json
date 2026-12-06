@@ -1,0 +1,28 @@
+{
+  "exp_name": "s24a_effnet_b0_full_ft",
+  "backbone": "efficientnet_b0",
+  "mode": "fine_tuning",
+  "loss_type": "weighted_ce",
+  "augment_mode": "strong",
+  "img_size": 224,
+  "epochs": 12,
+  "batch_size": 32,
+  "lr": 0.0003,
+  "backbone_lr_mult": 0.1,
+  "weight_decay": 0.01,
+  "dropout": 0.2,
+  "lambda_triage": 0.5,
+  "label_smoothing": 0.05,
+  "focal_gamma": 2.0,
+  "class_weight_power": 0.5,
+  "folds": [
+    0
+  ],
+  "seed": 42,
+  "patience": 4,
+  "num_workers": 4,
+  "use_amp": true,
+  "cache_dir": "data/cache_320",
+  "max_train_samples": null,
+  "max_val_samples": null
+}

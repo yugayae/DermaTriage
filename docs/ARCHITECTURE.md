@@ -1,50 +1,46 @@
-# Architecture Specification: SkinAI
+# Architecture Specification: DermaTriage (v1.0)
 
 ## 1. System Overview
-SkinAI is an end-to-end computer vision and clinical decision support research platform for skin lesion classification. It decouples the client tier (Telegram Bot & Telegram Mini App), the service tier (FastAPI Backend), and the core ML engine (ONNX Runtime / PyTorch).
+**DermaTriage (v1.0)** is an open-source, reproducible research prototype for macroscopic (smartphone/clinical) skin lesion image analysis and clinical routing (triage). It decouples the client layer (Telegram Bot & PDF generator), the backend API (FastAPI + PostgreSQL), and a single unified CPU-optimized ONNX Multi-Task model paired with a deterministic Glasgow 7-point checklist engine (NICE NG12).
 
 ```mermaid
 flowchart TD
     subgraph Client ["Client Layer"]
         TG["Telegram Bot (aiogram 3 - RU / EN / KO)"]
-        MA["Telegram Mini App (Vite / TS - RU / EN / KO)"]
-        PDF["Doctor Clinical Memo PDF Generator"]
+        MA["Telegram Mini App (Vite / TS - planned)"]
+        PDF["Doctor Clinical Memo PDF (Zero Anchoring)"]
     end
 
     subgraph Service ["Backend Service (FastAPI)"]
-        API["FastAPI App (/v1/predict)"]
-        VAL["Image Quality & Magic Byte Validator"]
-        REG["Model Registry & Profile Manager"]
-        DB[("PostgreSQL 16 (Salted Telemetry)")]
+        API["FastAPI App (/v1/predictions)"]
+        VAL["ImageValidator (Magic Bytes, <=15MB, MAX_IMAGE_PIXELS, Blur)"]
+        REG["Model Registry"]
+        DB[("PostgreSQL 16 (Salted Audit Telemetry)")]
     end
 
-    subgraph ML ["Core ML & Deterministic XAI Engine (v2.0.0-fusion)"]
-        PRE["Canonical Preprocessor & CIE L*a*b* OOD Gate (FS-5)"]
-        CLIN["De-Confounded Clinical Encoder (7D -> 32D SiLU, 50% MetaDrop)"]
-        M_SMART["Dual-Backbone Vision: Meta DINOv2 (384D) + BiomedCLIP (512D)"]
-        H1["Head 1: Binary Oncology Triage (Benign vs Malignant)"]
-        H2["Head 2: 6-Class Differential Subtyping (ack, bcc, mel, nev, scc, sek)"]
-        ABCDE["Deterministic XAI #1: Black-Hat Hair Removal + Attention-Seeded GrabCut -> 12D ABCDE"]
-        KNN["Deterministic XAI #2: Biopsy Atlas k-NN Retriever (Top-3 Twins from 2,027 Biopsies)"]
-        TRIAGE["Decoupled 3-Zone Clinical Triage Engine (Red / Yellow / Green)"]
+    subgraph ML ["Core ML & Decoupled Triage Engine (DermaTriage v1.0)"]
+        PRE["Canonical Preprocessor (Resize + Normalize)"]
+        ONNX["Unified Multi-Task ONNX Model (CPU)"]
+        C1["Классификатор 1: 6 подтипов (bcc, scc, ack, sek, mel, nev)"]
+        C2["Классификатор 2: 3 зоны триажа (malignant, precancer, benign)"]
+        EMB["L2-Normalized Embedding"]
+        KNN["k-NN Retrieval (Top-3 verified Dev Pool cases)"]
+        GLAS["Glasgow 7-Point Checklist (NICE NG12)"]
+        TRIAGE["Decoupled Triage Matrix (Red / Yellow / Green)"]
     end
 
     TG -->|Async HTTP Multipart| API
-    MA -->|Live API or Demo| API
     TG --> PDF
-    MA --> PDF
     API --> VAL
     VAL --> PRE
     PRE --> REG
-    REG --> M_SMART & ABCDE
-    API -.-> CLIN
-    CLIN --> M_SMART
-    M_SMART --> H1 & H2 & KNN
-    H1 & H2 & ABCDE & KNN --> TRIAGE
-    TRIAGE --> API
+    REG --> ONNX
+    ONNX --> C1 & C2 & EMB
+    EMB --> KNN
+    C2 & GLAS --> TRIAGE
+    C1 & KNN & TRIAGE --> API
     API --> DB
     API --> TG
-    API --> MA
 ```
 
 ---
@@ -53,155 +49,49 @@ flowchart TD
 
 ### 2.1 Telegram Bot (`bot/`)
 - **Technology**: Python 3.11+, `aiogram 3.x`.
-- **Localization Engine**: Trilingual support across all UI flows, dialogs, keyboards, and clinical nosology names:
-  - 🇷🇺 **Russian** (`ru`) — Primary interface language;
-  - 🇬🇧 **English** (`en`) — International clinical reference;
-  - 🇰🇷 **Korean** (`ko`) — East-Asian clinical reference.
-- **Interactive Triage & Anamnesis**:
-  - Implements the **Glasgow 7-Point Checklist** (NICE Guideline NG12) via aiogram FSM.
-  - Generates an in-memory doctor encounter memo PDF (`bot/services/pdf_report.py`) with zero cognitive anchoring (patient photo, answers, questions for doctor, no model probabilities).
-- **Security & Privacy**:
-  - Zero raw image retention on disk.
-  - Private testing allowlist (`TELEGRAM_ALLOWED_USERS`) to prevent unauthorized access.
+- **Localization**: Trilingual support (`ru`, `en`, `ko`) across dialogs, keyboards, and nosology labels.
+- **Interactive Anamnesis & PDF**:
+  - Collects the **Glasgow 7-Point Checklist (NICE NG12)** via aiogram FSM.
+  - Generates an in-memory **Doctor Clinical Memo PDF** (`bot/services/pdf_report.py`) following the **Zero Anchoring** principle (lesion photo, checklist answers, suggested questions for the doctor, regulatory disclaimer — no raw AI probabilities).
+- **Privacy**: Zero raw image retention on disk; optional private allowlist (`TELEGRAM_ALLOWED_USERS`).
 
-### 2.2 Telegram Mini App (`miniapp/`)
-- **Technology**: Vite 6, TypeScript, Vanilla CSS design system.
-- **Features**:
-  - Direct integration with Telegram WebApp SDK (`Telegram.WebApp.ready()`, `expand()`, `HapticFeedback`, `MainButton`).
-  - Adaptive Dark/Light theme switching.
-  - Interactive Glasgow 7-point checklist progress meter (0/7 to 7/7).
-  - ABCD educational cards for patient understanding.
-  - In-browser client PDF generation (`jspdf`) with zero cognitive anchoring.
-
-### 2.3 Backend Service (`backend/`)
-- **Technology**: Python 3.11+, `FastAPI`, `Pydantic v2`, `SQLAlchemy 2`.
+### 2.2 Backend Service (`backend/`)
+- **Technology**: Python 3.11+, `FastAPI`, `Pydantic v2`, `SQLAlchemy 2`, `Alembic`.
 - **Endpoints**:
-  - `GET /health`: Readiness and liveness probes (DB ping, model loading check).
-  - `GET /v1/profiles`: Metadata on active model profiles, target classes, and release gate status.
-  - `POST /v1/predict`: Multipart endpoint accepting image bytes, profile string, and optional Glasgow anamnesis.
-- **Input Gating**:
-  - Strict magic byte validation (`detect_image_format_from_bytes`) rejecting polyglots and executable scripts.
-  - Pillow decompression bomb protection (`Image.MAX_IMAGE_PIXELS = 25_000_000`, max 15 MB).
-  - Laplacian variance blur detection (rejects blurry images below threshold 8.0).
-- **Telemetry Storage**:
-  - PostgreSQL 16 storing salted anonymous client hashes (`HMAC-SHA256(user_id, TELEMETRY_SALT)`), timestamp, predicted class, triage tier, and latency. **No raw photos are ever saved to disk or DB**.
-  - Ephemeral execution in `tmpfs` RAM disk (`/tmp:size=2G`).
+  - `GET /health`: Readiness and liveness probes.
+  - `GET /v1/profiles`: Active model profiles, class lists, and metadata.
+  - `POST /v1/predictions`: Multipart endpoint accepting image bytes, profile, and optional Glasgow anamnesis.
+- **Security & Quality Gating (`ImageValidator`)**:
+  - Magic byte header verification (`JPEG`, `PNG`, `WebP`) against extension spoofing.
+  - Payload size cap (`<= 15 MB`) and Pillow decompression bomb limit (`Image.MAX_IMAGE_PIXELS = 25_000_000`).
+  - Minimum resolution check (`>= 128×128`) and Laplacian blur variance gate (`inconclusive_quality` on failure).
+- **Audit Storage**: PostgreSQL 16 stores only salted client hashes (`HMAC-SHA256`), request UUID, timestamp, model version, triage zone, and latency. **No user photos are saved to disk or DB.**
 
-### 2.4 ML Inference & Decoupled Triage Engine (`ml/`)
-- **Foundational Vision Backbone**: Meta DINOv2 Small (`vit_small_patch14_dinov2`, 384-dim L2-normalized embeddings, input resolution 518x518 bicubic or 224x224 letterbox).
-- **Tabular Clinical Encoder**: `TabularClinicalEncoder` (12-dim anamnesis vector: normalized age, one-hot anatomical site, one-hot sex, diameter indicator -> 64-dim embedding with learnable missing feature masking).
-- **Multimodal Latent Space**: Late fusion layer concatenating vision (384D) and clinical (64D) features into a unified 448D representation with 0.25 dropout.
-- **Dual-Head Architecture**:
-  - **Head 1 (Binary Oncology Triage)**: 2 logits `[Benign, Malignant]`, trained on all available images with focal loss, providing a high-sensitivity cancer screening gate.
-  - **Head 2 (Differential 6-Class Subtyping)**: 6 logits (`ack`, `bcc`, `mel`, `nev`, `scc`, `sek`), trained with `MaskedClassWeightedFocalLoss` (`ignore_index = -1`), decoupling subtyping accuracy from unmapped cohorts.
-- **Dual-Head Clinical Consensus**:
-  - Computes union risk: $R_{\text{union}} = (P_{\text{H1}} \ge 0.20) \lor (\sum P_{\text{H2}} \ge 0.20)$.
-  - In case of diagnostic divergence, oncological safety priority prevents false negatives.
-- **Temperature Calibration**: Calibrated via validation NLL optimization on the Development Validation set ($T \approx 1.58$), reducing ECE.
-- **Decoupled 4-Tier Clinical Triage Engine**:
-  - Replaces naive heuristic multiplication with deterministic clinical arbitration:
-    - 🔴 **`URGENT_REFERRAL`**: Triggered if $P(\text{mel}) \ge \tau_{\text{mel}}$ ($0.05$–$0.20$), or Glasgow score $\ge 3$, or any major symptom reported.
-    - 🔵 **`ROUTINE_CONSULTATION`**: Triggered if malignancy risk $\sum P(\text{bcc}, \text{scc}, \text{mel}) \ge 0.20$–$0.30$, or Glasgow score is 1–2.
-    - 🟢 **`ROUTINE_NO_HIGH_RISK_DETECTED`**: Absence of high-risk indicators. Accompanied by mandatory disclaimer: does not exclude pathology; in-person dermatologist consultation required if lesion is changing.
-    - ⚪ **`INCONCLUSIVE_QUALITY`**: Technical flaw in upload (blur, blank, wrong format, OOD).
+### 2.3 ML Core & Decoupled Triage Engine (`ml/`)
+- **Unified 3-Model Multi-Task Ensemble (`ONNX Runtime`, CPU, `~106.9 ms/img` FP32)**:
+  - **Heterogeneous Ensemble (`Soft Voting`)**: `ConvNeXt-Tiny` (Modern CNN, `768D`) + `Swin-Tiny` (Hierarchical ViT, `768D`) + `DINOv2-Small` (Self-Supervised ViT, `384D`) — unified ImageNet normalization (`224×224`), `0%` pretraining data contamination.
+  - **Классификатор 1 (6 подтипов):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev` (Linear head over backbone features, calibrated with $T_{\text{sub}} = 0.7902$, `ECE = 0.0156`).
+  - **Классификатор 2 (3 зоны триажа):** `malignant` (`mel`, `bcc`, `scc`), `precancer` (`ack`), `benign` (`nev`, `sek`) (calibrated with $T_{\text{tri}} = 0.7673$, `ECE = 0.0094`).
+  - **Выход `embedding`:** L2-normalized concatenated vector (`1920D`) shared with `k-NN` retrieval (no destructive morphological hair removal).
+- **Clinical Operating Thresholds (fitted strictly on `5-Fold OOF`):**
+  - `tau_malignant = 0.35`, `tau_mel = 0.20` (Red zone `urgent_referral`), `tau_precancer = 0.25`, `tau_benign = 0.75`, `triage_entropy_limit = 0.75` (Green zone `self_monitoring`).
+- **k-NN Retrieval (3 Similar Verified Cases)**:
+  - Cosine similarity search over a reference index built **strictly from verified `Dev Pool` images** (`PAD-UFES-20` + `ISIC Clinical`, `CC-0`/`CC BY 4.0`; zero images from `Internal Test` or `External Test DDI`).
+  - Always displays confirmed category, verification method, and explicit disclaimer that visual similarity is not a diagnosis; never lowers clinical alertness.
+- **Decoupled Clinical Triage (`Классификатор 2 + Glasgow NICE NG12`)**:
+  - Glasgow answers are **never** mixed into neural network weights (preventing synthetic-data leakage).
+  - Combined via a deterministic unilateral escalation matrix (detailed in [PROJECT_PROPOSAL.md](../docs/PROJECT_PROPOSAL.md)):
+    - **Красная зона (`urgent_referral`)**: `Malignant` above threshold OR `Glasgow >= 3`.
+    - **Жёлтая зона (`routine_consultation` / `inconclusive_quality`)**: `Precancer`, high uncertainty, `Glasgow 1–2` / skipped questionnaire, or failed quality gate.
+    - **Зелёная зона (`self_monitoring`)**: Confident `Benign` AND `Glasgow == 0` (all 7 questions answered) AND low uncertainty.
 
 ---
 
-## 3. The Model Artifact Bundle (`v2.0.0-fusion`)
-Model checkpoints are distributed as self-contained bundles:
-```
+## 3. Model Artifact Bundle
+Each exported production model is stored as a self-contained versioned package:
+```text
 artifacts/models/{profile}/
-├── model.onnx               # Fast CPU-optimized ONNX vision model
-├── fusion_head.onnx      # De-Confounded Dual-Head Fusion (896D + 7D -> 2D Triage + 6D Subtype)
-├── fusion_head.pt        # PyTorch De-Confounded Fusion checkpoint
-├── biopsy_atlas_index.pt    # 2,027 biopsy-verified reference cases for Top-3 k-NN retrieval
-├── best_model.pt            # PyTorch baseline checkpoint weights
-└── manifest.yaml            # Complete specification, classes, thresholds & SHA-256
-```
-
-### Bundle Manifest (`manifest.yaml`) Schema:
-```yaml
-profile: smartphone_clinical
-version: 2.0.0-fusion
-backbone: efficientnet_b0
-fusion_head_onnx: fusion_head.onnx
-biopsy_atlas_index: biopsy_atlas_index.pt
-classes: [bcc, scc, ack, sek, mel, nev]
-input_size: [3, 224, 224]
-normalization:
-  mean: [0.485, 0.456, 0.406]
-  std: [0.229, 0.224, 0.225]
-thresholds:
-  tau_abstain: 0.40
-  tau_referral_melanoma: 0.15
-fusion_metrics_exp018:
-  global_5fold_oof_macro_f1: 0.7161
-  oof_triage_roc_auc_with_ack: 0.9453
-  oof_triage_roc_auc_no_ack: 0.9917
-  stanford_ddi_in_scope_roc_auc: 0.8250
-```
-
----
-
-## 4. API Contract (`POST /v1/predictions`)
-
-### Request:
-- Form field `file`: binary image data (JPEG, PNG, WebP)
-- Form field `profile`: `"smartphone_clinical"` | `"dermoscopy"`
-- Form field `anamnesis` (optional): JSON string of Glasgow 7-point checklist + `patient_age`, `patient_sex`, `anatom_site`
-
-### Response Body Example:
-```json
-{
-  "request_id": "a8f1d2e3-...",
-  "profile": "smartphone_clinical",
-  "status": "success",
-  "predicted_class_id": "nev",
-  "predicted_class_name_en": "Melanocytic nevus",
-  "predicted_class_name_ru": "Меланоцитарный невус",
-  "predicted_class_name_ko": "멜라닌세포 모반",
-  "confidence": 0.675,
-  "class_probabilities": {
-    "bcc": 0.082,
-    "scc": 0.015,
-    "ack": 0.041,
-    "sek": 0.062,
-    "mel": 0.025,
-    "nev": 0.675
-  },
-  "melanoma_risk_score": 0.025,
-  "referral_recommended": false,
-  "latency_ms": 48.2,
-  "quality_metrics": {
-    "is_valid": true,
-    "blur_score": 42.8,
-    "width": 750,
-    "height": 750
-  },
-  "abcde_metrics": {
-    "asymmetry_shape": 0.142,
-    "border_irregularity": 1.38,
-    "color_entropy": 2.41,
-    "distinct_color_clusters": 2
-  },
-  "ood_metrics": {
-    "skin_pixel_ratio": 0.892,
-    "local_noise_mad": 11.4,
-    "is_ood_non_skin": false
-  },
-  "similar_biopsy_cases": [
-    {
-      "rank": 1,
-      "image_id": "PAT_104_175_841.png",
-      "subtype_id": "nev",
-      "malignancy_label": "Benign",
-      "cosine_similarity": 0.9942
-    }
-  ],
-  "triage": {
-    "tier": "self_monitoring",
-    "triage_zone": "green",
-    "referral_recommended": false
-  }
-}
+├── model.onnx               # Unified Multi-Task ONNX model (probs_subtype, probs_triage, embedding)
+├── knn_index.npz            # Verified Dev Pool embedding index for Top-3 k-NN retrieval
+└── manifest.yaml            # Class order, preprocessing params, temperature, thresholds & SHA-256
 ```

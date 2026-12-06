@@ -28,6 +28,7 @@ from bot.keyboards.inline import (
 from bot.locales.loader import t
 from bot.services.api_client import SkinAIClient
 from bot.services.pdf_report import generate_clinical_memo_pdf
+from bot.services.visual_card import render_analysis_visual_card
 
 logger = logging.getLogger("skinai.bot.analysis")
 router = Router(name="analysis")
@@ -267,6 +268,51 @@ def _format_prediction_response(data: Dict[str, Any], lang: str) -> str:
         if reason:
             lines.append(f"*(Основание: {reason})*")
 
+    # Personal Skin Map (Option A): multi-lesion breakdown when >= 2 focal lesions detected
+    multi = data.get("multi_lesion_analysis") or {}
+    multi_lesions = multi.get("lesions") or []
+    if len(multi_lesions) >= 2:
+        hdr = (
+            f"🗺 **Карта нескольких очагов на фото ({len(multi_lesions)}):**"
+            if lang == "ru"
+            else (
+                f"🗺 **다중 병변 분석 ({len(multi_lesions)}개 감지):**"
+                if lang == "ko"
+                else f"🗺 **Personal Skin Map ({len(multi_lesions)} lesions detected):**"
+            )
+        )
+        lines.extend(["", hdr])
+        for item in multi_lesions:
+            rid = item.get("roi_id", "?")
+            cname = (
+                item.get("predicted_class_name_ru")
+                if lang == "ru"
+                else (item.get("predicted_class_name_ko") if lang == "ko" else item.get("predicted_class_name_en"))
+            ) or item.get("predicted_class_id", "")
+            z_ic = {"red": "🔴", "yellow": "🟡", "green": "🟢"}.get(item.get("triage_zone", "yellow"), "🟡")
+            ud_mark = ""
+            if item.get("is_ugly_duckling"):
+                ud_mark = (
+                    " — ⭐ *наиболее нетипичный среди ваших («гадкий утёнок»)*"
+                    if lang == "ru"
+                    else (" — ⭐ *가장 이질적인 병변*" if lang == "ko" else " — ⭐ *personal outlier ('ugly duckling')*")
+                )
+            lines.append(f"  • **#{rid}** {z_ic} {cname} ({item.get('confidence', 0)*100:.0f}%){ud_mark}")
+
+    # Adaptive Capture Advisor tips (actionable guidance if photo quality/framing can be improved)
+    cg = data.get("capture_guidance") or {}
+    tips_key = "tips_ru" if lang == "ru" else ("tips_ko" if lang == "ko" else "tips_en")
+    tips = cg.get(tips_key) or []
+    if tips:
+        cg_hdr = (
+            "📷 **Совет по съёмке (Adaptive Capture):**"
+            if lang == "ru"
+            else ("📷 **촬영 품질 안내 (Adaptive Capture):**" if lang == "ko" else "📷 **Capture Guidance:**")
+        )
+        lines.extend(["", cg_hdr])
+        for tip in tips[:2]:
+            lines.append(f"  • {tip}")
+
     lbl_time = "Время анализа" if lang == "ru" else ("분석 소요 시간" if lang == "ko" else "Analysis latency")
     ms_label = "мс" if lang in ("ru", "ko") else "ms"
     lines.extend([
@@ -398,6 +444,12 @@ async def cb_skip_glasgow(callback: CallbackQuery, state: FSMContext) -> None:
             result_text = _format_prediction_response(resp, lang)
             kb = get_analysis_result_keyboard(lang) if resp.get("status") == "success" else None
             await _safe_edit_result(status_msg, result_text, reply_markup=kb, lang=lang)
+            if resp.get("status") == "success":
+                card_bytes = render_analysis_visual_card(image_bytes, resp, lang=lang)
+                if card_bytes:
+                    await callback.message.answer_photo(
+                        photo=BufferedInputFile(card_bytes, filename="dermatriage_visual.png"),
+                    )
 
             # Preserve ephemeral state for optional doctor PDF generation
             await state.set_state(AnalysisStates.result_ready)
@@ -505,6 +557,12 @@ async def cb_answer_glasgow_question(callback: CallbackQuery, state: FSMContext)
                 result_text = _format_prediction_response(resp, lang)
                 kb = get_analysis_result_keyboard(lang) if resp.get("status") == "success" else None
                 await _safe_edit_result(status_msg, result_text, reply_markup=kb, lang=lang)
+                if resp.get("status") == "success":
+                    card_bytes = render_analysis_visual_card(image_bytes, resp, lang=lang)
+                    if card_bytes:
+                        await callback.message.answer_photo(
+                            photo=BufferedInputFile(card_bytes, filename="dermatriage_visual.png"),
+                        )
 
                 await state.set_state(AnalysisStates.result_ready)
                 await state.update_data(last_prediction=resp, glasgow_answers=answers)
@@ -615,6 +673,12 @@ async def cb_set_anatom_site(callback: CallbackQuery, state: FSMContext) -> None
             result_text = _format_prediction_response(resp, lang)
             kb = get_analysis_result_keyboard(lang) if resp.get("status") == "success" else None
             await _safe_edit_result(status_msg, result_text, reply_markup=kb, lang=lang)
+            if resp.get("status") == "success":
+                card_bytes = render_analysis_visual_card(image_bytes, resp, lang=lang)
+                if card_bytes:
+                    await callback.message.answer_photo(
+                        photo=BufferedInputFile(card_bytes, filename="dermatriage_visual.png"),
+                    )
 
             await state.set_state(AnalysisStates.result_ready)
             await state.update_data(last_prediction=resp, glasgow_answers=answers)
@@ -638,10 +702,11 @@ async def cb_download_pdf(callback: CallbackQuery, state: FSMContext) -> None:
 
     data = await state.get_data()
     image_bytes = data.get("image_bytes")
-    answers = data.get("glasgow_answers", {})
-    last_pred = data.get("last_prediction", {})
+    answers = data.get("glasgow_answers") or {}
+    last_pred = data.get("last_prediction") or {}
     req_id = last_pred.get("request_id")
-    score = last_pred.get("anamnesis_evaluation", {}).get("score", 0)
+    anamnesis_eval = last_pred.get("anamnesis_evaluation") or {}
+    score = anamnesis_eval.get("score")
 
     if not image_bytes:
         if callback.message:
@@ -656,9 +721,10 @@ async def cb_download_pdf(callback: CallbackQuery, state: FSMContext) -> None:
             profile=profile,
             glasgow_answers=answers,
             glasgow_score=score,
+            localization=last_pred.get("localization"),
         )
-        short_id = req_id[:8] if req_id else "consultation"
-        doc_name = f"SkinAI_Memo_{short_id}_{lang}.pdf"
+        short_id = str(req_id)[:8] if req_id else "consultation"
+        doc_name = f"DermaTriage_Memo_{short_id}_{lang}.pdf"
 
         if callback.message:
             await callback.message.answer_document(

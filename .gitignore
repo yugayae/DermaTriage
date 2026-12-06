@@ -29,6 +29,8 @@ env/
 # Raw images and metadata are fetched by scripts/download_*.py and
 # scripts/fetch_*.py according to docs/DATA_GOVERNANCE.md.
 data/raw/
+data/cache_320/
+data/cache_320*/
 data/cache/
 data/metadata/
 data/ood_benchmark/
@@ -45,6 +47,7 @@ data/*.zip
 *.npz
 artifacts/cache/
 artifacts/embeddings/
+artifacts/experiments/autocrop_pretraining_08d/cache_*/
 
 # ---------- Local working files ----------
 scratch/
@@ -54,6 +57,7 @@ temp/
 /*.pdf
 
 # ---------- Testing & linting ----------
+.ipynb_checkpoints/
 .pytest_cache/
 .coverage
 .coverage.*

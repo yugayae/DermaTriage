@@ -1,0 +1,102 @@
+{
+  "best_loss_basic": "weighted_ce",
+  "exp04_name": "exp04_effnet_b0_wce_strong",
+  "comparison": {
+    "exp01_baseline_ce_basic": {
+      "n_samples": 6924,
+      "subtype_macro_f1": 0.5905,
+      "subtype_balanced_acc": 0.5751,
+      "mel_recall": 0.4021,
+      "triage_macro_f1": 0.7528,
+      "triage_binary_roc_auc": 0.8823,
+      "per_class_f1": {
+        "bcc": 0.8199,
+        "scc": 0.39,
+        "ack": 0.6658,
+        "sek": 0.4826,
+        "mel": 0.464,
+        "nev": 0.721
+      },
+      "per_class_recall": {
+        "bcc": 0.8724,
+        "scc": 0.3116,
+        "ack": 0.6715,
+        "sek": 0.4211,
+        "mel": 0.4021,
+        "nev": 0.7722
+      }
+    },
+    "exp02_wce_basic": {
+      "n_samples": 6924,
+      "subtype_macro_f1": 0.6,
+      "subtype_balanced_acc": 0.6036,
+      "mel_recall": 0.4853,
+      "triage_macro_f1": 0.7435,
+      "triage_binary_roc_auc": 0.883,
+      "per_class_f1": {
+        "bcc": 0.7997,
+        "scc": 0.4233,
+        "ack": 0.6762,
+        "sek": 0.4889,
+        "mel": 0.4973,
+        "nev": 0.7148
+      },
+      "per_class_recall": {
+        "bcc": 0.7909,
+        "scc": 0.4154,
+        "ack": 0.7205,
+        "sek": 0.4688,
+        "mel": 0.4853,
+        "nev": 0.7407
+      }
+    },
+    "exp03_focal_basic": {
+      "n_samples": 6924,
+      "subtype_macro_f1": 0.5878,
+      "subtype_balanced_acc": 0.5939,
+      "mel_recall": 0.4801,
+      "triage_macro_f1": 0.7358,
+      "triage_binary_roc_auc": 0.8755,
+      "per_class_f1": {
+        "bcc": 0.7899,
+        "scc": 0.4139,
+        "ack": 0.6634,
+        "sek": 0.4631,
+        "mel": 0.489,
+        "nev": 0.7077
+      },
+      "per_class_recall": {
+        "bcc": 0.7737,
+        "scc": 0.4154,
+        "ack": 0.7113,
+        "sek": 0.449,
+        "mel": 0.4801,
+        "nev": 0.734
+      }
+    },
+    "exp04_effnet_b0_wce_strong": {
+      "n_samples": 6924,
+      "subtype_macro_f1": 0.5949,
+      "subtype_balanced_acc": 0.5939,
+      "mel_recall": 0.4783,
+      "triage_macro_f1": 0.7469,
+      "triage_binary_roc_auc": 0.8878,
+      "per_class_f1": {
+        "bcc": 0.8064,
+        "scc": 0.3927,
+        "ack": 0.6516,
+        "sek": 0.4741,
+        "mel": 0.5178,
+        "nev": 0.7265
+      },
+      "per_class_recall": {
+        "bcc": 0.8093,
+        "scc": 0.368,
+        "ack": 0.6662,
+        "sek": 0.4819,
+        "mel": 0.4783,
+        "nev": 0.7598
+      }
+    }
+  }
+}

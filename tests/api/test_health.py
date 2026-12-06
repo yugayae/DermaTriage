@@ -18,7 +18,7 @@ def test_root_health_probe(client: TestClient):
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert "0.1.0" in data["version"]
+    assert data["version"] in ("0.1.0", "1.0.0")
     assert "smartphone_clinical" in data["loaded_profiles"]
     assert data["execution_engine"] == "onnx"
     assert data["uptime_seconds"] >= 0.0

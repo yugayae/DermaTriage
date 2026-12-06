@@ -1,0 +1,212 @@
+{
+  "scope": "Dev Pool All 5 Folds (n = 6,924 within-fold single-basis aggregation + Fold 0 detailed projection)",
+  "read_only_audit": true,
+  "n_samples": 1395,
+  "n_unique_groups": 1225,
+  "embedding_dim": 1920,
+  "dataset_counts": {
+    "isic_milk": 948,
+    "pad_ufes_20": 406,
+    "mednode": 32,
+    "isic_clinical": 9
+  },
+  "pca": {
+    "pc1_var": 0.1911,
+    "pc2_var": 0.0982,
+    "pc1_pc2_var": 0.2893,
+    "participation_ratio": 18.97,
+    "n_components_50pct": 13,
+    "n_components_80pct": 145,
+    "n_components_90pct": 314,
+    "n_components_95pct": 493
+  },
+  "honest_lda_5fold_oof": {
+    "triage_oof_macro_f1": 0.7618,
+    "triage_oof_bal_acc": 0.7463,
+    "subtype_oof_macro_f1": 0.6289,
+    "subtype_oof_bal_acc": 0.6089,
+    "holdout_triage_n": 273,
+    "holdout_subtype_n": 275
+  },
+  "clustering_table": [
+    {
+      "k": 3,
+      "target": "triage_3class",
+      "ari": 0.2823,
+      "nmi": 0.2902,
+      "kmeans_silhouette_cosine": 0.2702
+    },
+    {
+      "k": 3,
+      "target": "subtype_6class",
+      "ari": 0.3819,
+      "nmi": 0.3829,
+      "kmeans_silhouette_cosine": 0.2702
+    },
+    {
+      "k": 3,
+      "target": "dataset_4source",
+      "ari": 0.2942,
+      "nmi": 0.2819,
+      "kmeans_silhouette_cosine": 0.2702
+    },
+    {
+      "k": 4,
+      "target": "triage_3class",
+      "ari": 0.2592,
+      "nmi": 0.3224,
+      "kmeans_silhouette_cosine": 0.2302
+    },
+    {
+      "k": 4,
+      "target": "subtype_6class",
+      "ari": 0.3456,
+      "nmi": 0.4072,
+      "kmeans_silhouette_cosine": 0.2302
+    },
+    {
+      "k": 4,
+      "target": "dataset_4source",
+      "ari": 0.1674,
+      "nmi": 0.2249,
+      "kmeans_silhouette_cosine": 0.2302
+    },
+    {
+      "k": 6,
+      "target": "triage_3class",
+      "ari": 0.21,
+      "nmi": 0.299,
+      "kmeans_silhouette_cosine": 0.1915
+    },
+    {
+      "k": 6,
+      "target": "subtype_6class",
+      "ari": 0.3511,
+      "nmi": 0.4054,
+      "kmeans_silhouette_cosine": 0.1915
+    },
+    {
+      "k": 6,
+      "target": "dataset_4source",
+      "ari": 0.1854,
+      "nmi": 0.2606,
+      "kmeans_silhouette_cosine": 0.1915
+    }
+  ],
+  "true_label_silhouette_cosine": {
+    "triage_3class": 0.1732,
+    "subtype_6class": 0.0867,
+    "dataset_4source": 0.0414
+  },
+  "melanoma_centroid_analysis": {
+    "n_mel_total": 122,
+    "n_mel_caught_red_yellow": 102,
+    "n_mel_false_reassurance_green": 20,
+    "caught_mean_cos_mel": 0.679,
+    "caught_mean_cos_nev": 0.5676,
+    "fr_mean_cos_mel": 0.6446,
+    "fr_mean_cos_nev": 0.7331,
+    "fr_closer_to_nev_count": 18,
+    "fr_closer_to_nev_rate": 0.9
+  },
+  "five_fold_summary": {
+    "n_total_dev_pool": 6924,
+    "pca_participation_ratio_mean": 22.98,
+    "pca_participation_ratio_std": 3.0,
+    "lda_triage_macro_f1_mean": 0.764,
+    "lda_triage_macro_f1_std": 0.0117,
+    "lda_subtype_macro_f1_mean": 0.6395,
+    "lda_subtype_macro_f1_std": 0.0107,
+    "kmeans_k6_subtype_ari_mean": 0.3473,
+    "kmeans_k6_dataset_ari_mean": 0.1787,
+    "silhouette_triage_mean": 0.1671,
+    "silhouette_dataset_mean": 0.0395,
+    "all_5fold_melanoma_total": 577,
+    "all_5fold_melanoma_caught": 480,
+    "all_5fold_melanoma_false_reassurance": 97,
+    "all_5fold_melanoma_fr_closer_to_nev_count": 88,
+    "all_5fold_melanoma_fr_closer_to_nev_rate": 0.9072,
+    "per_fold_metrics": [
+      {
+        "fold": 0,
+        "n_samples": 1395,
+        "pca_participation_ratio": 18.97,
+        "pca_pc1_pc2_var": 0.2893,
+        "lda_triage_macro_f1": 0.7618,
+        "lda_subtype_macro_f1": 0.6289,
+        "kmeans_k6_subtype_ari": 0.3511,
+        "kmeans_k6_subtype_nmi": 0.4054,
+        "kmeans_k6_dataset_ari": 0.1854,
+        "kmeans_k6_dataset_nmi": 0.2606,
+        "silhouette_triage_3class": 0.1732,
+        "silhouette_dataset_4source": 0.0414,
+        "mel_fr_total": 20,
+        "mel_fr_closer_to_nev": 18
+      },
+      {
+        "fold": 1,
+        "n_samples": 1394,
+        "pca_participation_ratio": 26.48,
+        "pca_pc1_pc2_var": 0.2403,
+        "lda_triage_macro_f1": 0.7528,
+        "lda_subtype_macro_f1": 0.6339,
+        "kmeans_k6_subtype_ari": 0.3312,
+        "kmeans_k6_subtype_nmi": 0.3957,
+        "kmeans_k6_dataset_ari": 0.1557,
+        "kmeans_k6_dataset_nmi": 0.2447,
+        "silhouette_triage_3class": 0.1513,
+        "silhouette_dataset_4source": 0.0581,
+        "mel_fr_total": 24,
+        "mel_fr_closer_to_nev": 20
+      },
+      {
+        "fold": 2,
+        "n_samples": 1376,
+        "pca_participation_ratio": 24.22,
+        "pca_pc1_pc2_var": 0.2515,
+        "lda_triage_macro_f1": 0.7588,
+        "lda_subtype_macro_f1": 0.6528,
+        "kmeans_k6_subtype_ari": 0.3759,
+        "kmeans_k6_subtype_nmi": 0.4362,
+        "kmeans_k6_dataset_ari": 0.1691,
+        "kmeans_k6_dataset_nmi": 0.2484,
+        "silhouette_triage_3class": 0.1564,
+        "silhouette_dataset_4source": 0.068,
+        "mel_fr_total": 24,
+        "mel_fr_closer_to_nev": 23
+      },
+      {
+        "fold": 3,
+        "n_samples": 1374,
+        "pca_participation_ratio": 25.34,
+        "pca_pc1_pc2_var": 0.2463,
+        "lda_triage_macro_f1": 0.7598,
+        "lda_subtype_macro_f1": 0.63,
+        "kmeans_k6_subtype_ari": 0.3665,
+        "kmeans_k6_subtype_nmi": 0.3889,
+        "kmeans_k6_dataset_ari": 0.215,
+        "kmeans_k6_dataset_nmi": 0.2753,
+        "silhouette_triage_3class": 0.1696,
+        "silhouette_dataset_4source": 0.0254,
+        "mel_fr_total": 7,
+        "mel_fr_closer_to_nev": 7
+      },
+      {
+        "fold": 4,
+        "n_samples": 1385,
+        "pca_participation_ratio": 19.87,
+        "pca_pc1_pc2_var": 0.2794,
+        "lda_triage_macro_f1": 0.7866,
+        "lda_subtype_macro_f1": 0.6521,
+        "kmeans_k6_subtype_ari": 0.3116,
+        "kmeans_k6_subtype_nmi": 0.3971,
+        "kmeans_k6_dataset_ari": 0.1685,
+        "kmeans_k6_dataset_nmi": 0.2659,
+        "silhouette_triage_3class": 0.1852,
+        "silhouette_dataset_4source": 0.0046,
+        "mel_fr_total": 22,
+        "mel_fr_closer_to_nev": 20
+      }
+    ]
+  }
+}

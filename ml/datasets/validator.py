@@ -37,6 +37,7 @@ class QualityMetrics(BaseModel):
     height: int = Field(default=0, description="Image height in pixels")
     channels: int = Field(default=0, description="Number of color channels")
     blur_score: float = Field(default=0.0, description="Laplacian variance blur score (higher = sharper)")
+    mean_brightness: float = Field(default=0.0, description="Mean grayscale brightness (0-255)")
     magic_format: Optional[str] = Field(default=None, description="Detected image container format")
 
 
@@ -48,10 +49,14 @@ class ImageValidator:
         min_dimension: int = 128,
         min_blur_score: float = 60.0,
         max_bytes: int = 15 * 1024 * 1024,  # 15 MB
+        min_brightness: float = 15.0,
+        max_brightness: float = 245.0,
     ):
         self.min_dimension = min_dimension
         self.min_blur_score = min_blur_score
         self.max_bytes = max_bytes
+        self.min_brightness = min_brightness
+        self.max_brightness = max_brightness
 
     def check_magic_bytes(self, data: bytes) -> Optional[str]:
         """Verify image header bytes to protect against file extension spoofing."""
@@ -141,8 +146,10 @@ class ImageValidator:
                 rgb_img,
             )
 
-        # 5. Blur check
+        # 5. Blur & exposure checks
         blur_score = self.compute_blur_score(rgb_img)
+        mean_brightness = float(np.array(rgb_img.convert("L"), dtype=np.float32).mean())
+
         if blur_score < self.min_blur_score:
             return (
                 QualityMetrics(
@@ -152,6 +159,37 @@ class ImageValidator:
                     height=height,
                     channels=3,
                     blur_score=blur_score,
+                    mean_brightness=round(mean_brightness, 2),
+                    magic_format=fmt,
+                ),
+                rgb_img,
+            )
+
+        if mean_brightness < self.min_brightness:
+            return (
+                QualityMetrics(
+                    is_valid=False,
+                    rejection_reason=f"extreme_darkness (brightness {mean_brightness:.1f} < {self.min_brightness:.1f})",
+                    width=width,
+                    height=height,
+                    channels=3,
+                    blur_score=blur_score,
+                    mean_brightness=round(mean_brightness, 2),
+                    magic_format=fmt,
+                ),
+                rgb_img,
+            )
+
+        if mean_brightness > self.max_brightness:
+            return (
+                QualityMetrics(
+                    is_valid=False,
+                    rejection_reason=f"extreme_overexposure (brightness {mean_brightness:.1f} > {self.max_brightness:.1f})",
+                    width=width,
+                    height=height,
+                    channels=3,
+                    blur_score=blur_score,
+                    mean_brightness=round(mean_brightness, 2),
                     magic_format=fmt,
                 ),
                 rgb_img,
@@ -164,6 +202,7 @@ class ImageValidator:
                 height=height,
                 channels=3,
                 blur_score=blur_score,
+                mean_brightness=round(mean_brightness, 2),
                 magic_format=fmt,
             ),
             rgb_img,

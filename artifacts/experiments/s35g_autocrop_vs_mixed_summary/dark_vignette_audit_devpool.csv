@@ -1,0 +1,3 @@
+image_id,dataset,subtype,min_corner,max_corner,mean_corner,center,n_dark_corners
+ISIC_6849103,isic_milk,bcc,23.9,45.7,30.2,120.4,3
+ISIC_4439069,isic_milk,nev,0.0,13.9,3.5,133.7,4

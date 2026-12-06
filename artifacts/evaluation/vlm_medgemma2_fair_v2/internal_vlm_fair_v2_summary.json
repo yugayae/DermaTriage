@@ -1,0 +1,139 @@
+{
+  "model": "medgemma2",
+  "dataset": "internal",
+  "metrics": {
+    "n_samples": 367,
+    "json_parse_rate_pct": 100.0,
+    "subtype_macro_f1": 0.3433,
+    "subtype_balanced_acc": 0.3722,
+    "mel_recall_argmax": 0.4,
+    "triage_macro_f1": 0.5677,
+    "triage_roc_auc": 0.752,
+    "triage_pr_auc": 0.6672,
+    "brier_malignant": 0.2061,
+    "melanoma_red_recall": {
+      "k": 9,
+      "n": 15,
+      "rate": 0.6
+    },
+    "melanoma_non_green_recall": {
+      "k": 9,
+      "n": 15,
+      "rate": 0.6
+    },
+    "malignant_red_recall": {
+      "k": 147,
+      "n": 174,
+      "rate": 0.8448
+    },
+    "malignant_green_frr": {
+      "k": 17,
+      "n": 174,
+      "rate": 0.0977
+    },
+    "benign_non_red_spec": {
+      "k": 58,
+      "n": 95,
+      "rate": 0.6105
+    },
+    "benign_green_rate": {
+      "k": 50,
+      "n": 95,
+      "rate": 0.5263
+    },
+    "zone_distribution": {
+      "red": 224,
+      "yellow": 50,
+      "green": 93
+    },
+    "per_class": {
+      "bcc": {
+        "support": 135,
+        "precision": 0.5803,
+        "recall": 0.8296,
+        "f1": 0.6829
+      },
+      "scc": {
+        "support": 24,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "ack": {
+        "support": 98,
+        "precision": 0.64,
+        "recall": 0.3265,
+        "f1": 0.4324
+      },
+      "sek": {
+        "support": 30,
+        "precision": 0.2143,
+        "recall": 0.2,
+        "f1": 0.2069
+      },
+      "mel": {
+        "support": 15,
+        "precision": 0.1935,
+        "recall": 0.4,
+        "f1": 0.2609
+      },
+      "nev": {
+        "support": 65,
+        "precision": 0.4769,
+        "recall": 0.4769,
+        "f1": 0.4769
+      }
+    },
+    "confusion_matrix_subtype": [
+      [
+        112,
+        0,
+        5,
+        1,
+        9,
+        8
+      ],
+      [
+        17,
+        0,
+        5,
+        1,
+        0,
+        1
+      ],
+      [
+        40,
+        0,
+        32,
+        15,
+        0,
+        11
+      ],
+      [
+        5,
+        0,
+        3,
+        6,
+        8,
+        8
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        6,
+        6
+      ],
+      [
+        16,
+        0,
+        5,
+        5,
+        8,
+        31
+      ]
+    ],
+    "latency_steady_mean_ms": 2096.4
+  }
+}

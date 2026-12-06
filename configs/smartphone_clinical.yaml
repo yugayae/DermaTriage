@@ -1,5 +1,5 @@
 profile: smartphone_clinical
-description: "Close-up clinical smartphone profile trained on PAD-UFES-20 (CC BY 4.0)"
+description: "DermaTriage v1.0 clinical smartphone/macroscopic profile (ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small)"
 target_modality: "smartphone_clinical"
 image_settings:
   input_size: [3, 224, 224]
@@ -24,9 +24,17 @@ classes:
   - id: nev
     name_en: "Melanocytic nevus"
     name_ru: "Меланоцитарный невус"
+triage_zones: [malignant, precancer, benign]
+calibration:
+  temperature_subtype: 0.7902
+  temperature_triage: 0.7673
 thresholds:
   tau_abstain: 0.40
+  tau_malignant: 0.35
   tau_referral_melanoma: 0.20
+  tau_precancer: 0.25
+  tau_benign: 0.75
+  triage_entropy_limit: 0.75
 quality_filters:
   min_dimension: 128
-  blur_laplacian_threshold: 8.0
+  blur_laplacian_threshold: 15.0

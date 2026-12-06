@@ -1,0 +1,13 @@
+{
+  "short_name": "convnext_tiny",
+  "backbone": "convnext_tiny",
+  "training_samples": 6924,
+  "epochs": 8,
+  "loss_type": "weighted_ce",
+  "lr": 0.0006798962421591129,
+  "backbone_lr_mult": 0.05,
+  "weight_decay": 0.0006624310605949989,
+  "dropout": 0.25,
+  "lambda_triage": 0.3,
+  "elapsed_sec": 327.5
+}

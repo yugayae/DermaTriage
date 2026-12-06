@@ -20,30 +20,30 @@ logging.basicConfig(
     level=logging.INFO if not settings.DEBUG else logging.DEBUG,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-logger = logging.getLogger("skinai.app")
+logger = logging.getLogger("dermatriage.app")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan managing database startup and ONNX model registry."""
-    logger.info("Initializing SkinAI database schema...")
+    logger.info("Initializing DermaTriage database schema...")
     init_db()
 
-    logger.info("Initializing SkinAI model registry...")
+    logger.info("Initializing DermaTriage model registry...")
     app.state.registry = ModelRegistry()
     loaded = app.state.registry.list_loaded_profiles()
-    logger.info(f"SkinAI initialized successfully. Active profiles: {loaded}")
+    logger.info(f"DermaTriage initialized successfully. Active profiles: {loaded}")
 
     yield
 
-    logger.info("Shutting down SkinAI inference application.")
+    logger.info("Shutting down DermaTriage inference application.")
 
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description=(
-        "SkinAI Research Inference Service: Dual-profile skin lesion image "
+        "DermaTriage Research Inference Service: Multi-task skin lesion image "
         "classification with evidence-based Glasgow anamnesis and calibrated safety abstention."
     ),
     lifespan=lifespan,

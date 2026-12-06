@@ -1,0 +1,418 @@
+{
+  "Softmax MSP": [
+    {
+      "coverage": 0.2,
+      "selective_subtype_err_pct": 5.49,
+      "selective_triage_err_pct": 4.26,
+      "selective_mal_frr_cohort_pct": 1.66
+    },
+    {
+      "coverage": 0.25,
+      "selective_subtype_err_pct": 5.95,
+      "selective_triage_err_pct": 4.27,
+      "selective_mal_frr_cohort_pct": 1.68
+    },
+    {
+      "coverage": 0.3,
+      "selective_subtype_err_pct": 6.6,
+      "selective_triage_err_pct": 4.57,
+      "selective_mal_frr_cohort_pct": 1.83
+    },
+    {
+      "coverage": 0.35,
+      "selective_subtype_err_pct": 7.18,
+      "selective_triage_err_pct": 5.12,
+      "selective_mal_frr_cohort_pct": 1.98
+    },
+    {
+      "coverage": 0.4,
+      "selective_subtype_err_pct": 8.05,
+      "selective_triage_err_pct": 5.67,
+      "selective_mal_frr_cohort_pct": 2.09
+    },
+    {
+      "coverage": 0.45,
+      "selective_subtype_err_pct": 9.02,
+      "selective_triage_err_pct": 6.23,
+      "selective_mal_frr_cohort_pct": 2.12
+    },
+    {
+      "coverage": 0.5,
+      "selective_subtype_err_pct": 9.97,
+      "selective_triage_err_pct": 6.87,
+      "selective_mal_frr_cohort_pct": 2.14
+    },
+    {
+      "coverage": 0.55,
+      "selective_subtype_err_pct": 10.64,
+      "selective_triage_err_pct": 7.22,
+      "selective_mal_frr_cohort_pct": 2.18
+    },
+    {
+      "coverage": 0.6,
+      "selective_subtype_err_pct": 11.99,
+      "selective_triage_err_pct": 7.97,
+      "selective_mal_frr_cohort_pct": 2.24
+    },
+    {
+      "coverage": 0.65,
+      "selective_subtype_err_pct": 13.06,
+      "selective_triage_err_pct": 8.53,
+      "selective_mal_frr_cohort_pct": 2.2
+    },
+    {
+      "coverage": 0.7,
+      "selective_subtype_err_pct": 14.52,
+      "selective_triage_err_pct": 9.33,
+      "selective_mal_frr_cohort_pct": 2.17
+    },
+    {
+      "coverage": 0.75,
+      "selective_subtype_err_pct": 15.81,
+      "selective_triage_err_pct": 9.96,
+      "selective_mal_frr_cohort_pct": 2.06
+    },
+    {
+      "coverage": 0.8,
+      "selective_subtype_err_pct": 17.46,
+      "selective_triage_err_pct": 11.05,
+      "selective_mal_frr_cohort_pct": 1.99
+    },
+    {
+      "coverage": 0.85,
+      "selective_subtype_err_pct": 18.74,
+      "selective_triage_err_pct": 11.86,
+      "selective_mal_frr_cohort_pct": 1.92
+    },
+    {
+      "coverage": 0.9,
+      "selective_subtype_err_pct": 20.31,
+      "selective_triage_err_pct": 12.68,
+      "selective_mal_frr_cohort_pct": 1.88
+    },
+    {
+      "coverage": 0.95,
+      "selective_subtype_err_pct": 21.75,
+      "selective_triage_err_pct": 13.67,
+      "selective_mal_frr_cohort_pct": 1.81
+    },
+    {
+      "coverage": 1.0,
+      "selective_subtype_err_pct": 23.69,
+      "selective_triage_err_pct": 15.02,
+      "selective_mal_frr_cohort_pct": 1.73
+    }
+  ],
+  "Softmax + 1920D OOD": [
+    {
+      "coverage": 0.2,
+      "selective_subtype_err_pct": 5.05,
+      "selective_triage_err_pct": 3.39,
+      "selective_mal_frr_cohort_pct": 1.81
+    },
+    {
+      "coverage": 0.25,
+      "selective_subtype_err_pct": 5.89,
+      "selective_triage_err_pct": 3.7,
+      "selective_mal_frr_cohort_pct": 1.91
+    },
+    {
+      "coverage": 0.3,
+      "selective_subtype_err_pct": 6.88,
+      "selective_triage_err_pct": 4.14,
+      "selective_mal_frr_cohort_pct": 2.21
+    },
+    {
+      "coverage": 0.35,
+      "selective_subtype_err_pct": 7.06,
+      "selective_triage_err_pct": 4.29,
+      "selective_mal_frr_cohort_pct": 2.19
+    },
+    {
+      "coverage": 0.4,
+      "selective_subtype_err_pct": 7.44,
+      "selective_triage_err_pct": 4.33,
+      "selective_mal_frr_cohort_pct": 2.02
+    },
+    {
+      "coverage": 0.45,
+      "selective_subtype_err_pct": 8.31,
+      "selective_triage_err_pct": 4.72,
+      "selective_mal_frr_cohort_pct": 2.02
+    },
+    {
+      "coverage": 0.5,
+      "selective_subtype_err_pct": 9.19,
+      "selective_triage_err_pct": 5.37,
+      "selective_mal_frr_cohort_pct": 2.2
+    },
+    {
+      "coverage": 0.55,
+      "selective_subtype_err_pct": 10.32,
+      "selective_triage_err_pct": 5.96,
+      "selective_mal_frr_cohort_pct": 2.23
+    },
+    {
+      "coverage": 0.6,
+      "selective_subtype_err_pct": 11.31,
+      "selective_triage_err_pct": 6.31,
+      "selective_mal_frr_cohort_pct": 2.21
+    },
+    {
+      "coverage": 0.65,
+      "selective_subtype_err_pct": 12.69,
+      "selective_triage_err_pct": 6.82,
+      "selective_mal_frr_cohort_pct": 2.22
+    },
+    {
+      "coverage": 0.7,
+      "selective_subtype_err_pct": 14.42,
+      "selective_triage_err_pct": 7.49,
+      "selective_mal_frr_cohort_pct": 2.21
+    },
+    {
+      "coverage": 0.75,
+      "selective_subtype_err_pct": 16.08,
+      "selective_triage_err_pct": 8.26,
+      "selective_mal_frr_cohort_pct": 2.12
+    },
+    {
+      "coverage": 0.8,
+      "selective_subtype_err_pct": 17.93,
+      "selective_triage_err_pct": 9.42,
+      "selective_mal_frr_cohort_pct": 2.02
+    },
+    {
+      "coverage": 0.85,
+      "selective_subtype_err_pct": 19.24,
+      "selective_triage_err_pct": 10.55,
+      "selective_mal_frr_cohort_pct": 1.97
+    },
+    {
+      "coverage": 0.9,
+      "selective_subtype_err_pct": 20.44,
+      "selective_triage_err_pct": 11.71,
+      "selective_mal_frr_cohort_pct": 1.91
+    },
+    {
+      "coverage": 0.95,
+      "selective_subtype_err_pct": 21.97,
+      "selective_triage_err_pct": 13.21,
+      "selective_mal_frr_cohort_pct": 1.82
+    },
+    {
+      "coverage": 1.0,
+      "selective_subtype_err_pct": 23.69,
+      "selective_triage_err_pct": 15.02,
+      "selective_mal_frr_cohort_pct": 1.73
+    }
+  ],
+  "Softmax + Conformal": [
+    {
+      "coverage": 0.2,
+      "selective_subtype_err_pct": 7.58,
+      "selective_triage_err_pct": 5.78,
+      "selective_mal_frr_cohort_pct": 3.18
+    },
+    {
+      "coverage": 0.25,
+      "selective_subtype_err_pct": 7.91,
+      "selective_triage_err_pct": 5.78,
+      "selective_mal_frr_cohort_pct": 3.06
+    },
+    {
+      "coverage": 0.3,
+      "selective_subtype_err_pct": 7.99,
+      "selective_triage_err_pct": 5.68,
+      "selective_mal_frr_cohort_pct": 3.18
+    },
+    {
+      "coverage": 0.35,
+      "selective_subtype_err_pct": 8.63,
+      "selective_triage_err_pct": 6.03,
+      "selective_mal_frr_cohort_pct": 3.26
+    },
+    {
+      "coverage": 0.4,
+      "selective_subtype_err_pct": 8.95,
+      "selective_triage_err_pct": 6.06,
+      "selective_mal_frr_cohort_pct": 2.92
+    },
+    {
+      "coverage": 0.45,
+      "selective_subtype_err_pct": 9.63,
+      "selective_triage_err_pct": 6.29,
+      "selective_mal_frr_cohort_pct": 2.82
+    },
+    {
+      "coverage": 0.5,
+      "selective_subtype_err_pct": 10.34,
+      "selective_triage_err_pct": 6.56,
+      "selective_mal_frr_cohort_pct": 2.74
+    },
+    {
+      "coverage": 0.55,
+      "selective_subtype_err_pct": 11.48,
+      "selective_triage_err_pct": 6.93,
+      "selective_mal_frr_cohort_pct": 2.63
+    },
+    {
+      "coverage": 0.6,
+      "selective_subtype_err_pct": 12.73,
+      "selective_triage_err_pct": 7.27,
+      "selective_mal_frr_cohort_pct": 2.48
+    },
+    {
+      "coverage": 0.65,
+      "selective_subtype_err_pct": 13.75,
+      "selective_triage_err_pct": 7.75,
+      "selective_mal_frr_cohort_pct": 2.4
+    },
+    {
+      "coverage": 0.7,
+      "selective_subtype_err_pct": 14.9,
+      "selective_triage_err_pct": 8.11,
+      "selective_mal_frr_cohort_pct": 2.27
+    },
+    {
+      "coverage": 0.75,
+      "selective_subtype_err_pct": 16.35,
+      "selective_triage_err_pct": 8.84,
+      "selective_mal_frr_cohort_pct": 2.2
+    },
+    {
+      "coverage": 0.8,
+      "selective_subtype_err_pct": 17.86,
+      "selective_triage_err_pct": 9.69,
+      "selective_mal_frr_cohort_pct": 2.11
+    },
+    {
+      "coverage": 0.85,
+      "selective_subtype_err_pct": 19.29,
+      "selective_triage_err_pct": 10.98,
+      "selective_mal_frr_cohort_pct": 2.04
+    },
+    {
+      "coverage": 0.9,
+      "selective_subtype_err_pct": 20.47,
+      "selective_triage_err_pct": 12.18,
+      "selective_mal_frr_cohort_pct": 1.93
+    },
+    {
+      "coverage": 0.95,
+      "selective_subtype_err_pct": 21.94,
+      "selective_triage_err_pct": 13.36,
+      "selective_mal_frr_cohort_pct": 1.82
+    },
+    {
+      "coverage": 1.0,
+      "selective_subtype_err_pct": 23.69,
+      "selective_triage_err_pct": 15.02,
+      "selective_mal_frr_cohort_pct": 1.73
+    }
+  ],
+  "Full ReliabilityController": [
+    {
+      "coverage": 0.2,
+      "selective_subtype_err_pct": 6.35,
+      "selective_triage_err_pct": 4.69,
+      "selective_mal_frr_cohort_pct": 2.74
+    },
+    {
+      "coverage": 0.25,
+      "selective_subtype_err_pct": 6.99,
+      "selective_triage_err_pct": 4.85,
+      "selective_mal_frr_cohort_pct": 2.95
+    },
+    {
+      "coverage": 0.3,
+      "selective_subtype_err_pct": 7.61,
+      "selective_triage_err_pct": 5.15,
+      "selective_mal_frr_cohort_pct": 2.94
+    },
+    {
+      "coverage": 0.35,
+      "selective_subtype_err_pct": 8.05,
+      "selective_triage_err_pct": 5.16,
+      "selective_mal_frr_cohort_pct": 2.93
+    },
+    {
+      "coverage": 0.4,
+      "selective_subtype_err_pct": 8.74,
+      "selective_triage_err_pct": 5.45,
+      "selective_mal_frr_cohort_pct": 3.0
+    },
+    {
+      "coverage": 0.45,
+      "selective_subtype_err_pct": 9.5,
+      "selective_triage_err_pct": 5.65,
+      "selective_mal_frr_cohort_pct": 2.82
+    },
+    {
+      "coverage": 0.5,
+      "selective_subtype_err_pct": 10.51,
+      "selective_triage_err_pct": 5.89,
+      "selective_mal_frr_cohort_pct": 2.69
+    },
+    {
+      "coverage": 0.55,
+      "selective_subtype_err_pct": 11.53,
+      "selective_triage_err_pct": 6.25,
+      "selective_mal_frr_cohort_pct": 2.57
+    },
+    {
+      "coverage": 0.6,
+      "selective_subtype_err_pct": 12.42,
+      "selective_triage_err_pct": 6.4,
+      "selective_mal_frr_cohort_pct": 2.41
+    },
+    {
+      "coverage": 0.65,
+      "selective_subtype_err_pct": 13.97,
+      "selective_triage_err_pct": 6.82,
+      "selective_mal_frr_cohort_pct": 2.31
+    },
+    {
+      "coverage": 0.7,
+      "selective_subtype_err_pct": 15.14,
+      "selective_triage_err_pct": 7.41,
+      "selective_mal_frr_cohort_pct": 2.29
+    },
+    {
+      "coverage": 0.75,
+      "selective_subtype_err_pct": 16.77,
+      "selective_triage_err_pct": 8.22,
+      "selective_mal_frr_cohort_pct": 2.18
+    },
+    {
+      "coverage": 0.8,
+      "selective_subtype_err_pct": 18.02,
+      "selective_triage_err_pct": 9.19,
+      "selective_mal_frr_cohort_pct": 2.11
+    },
+    {
+      "coverage": 0.85,
+      "selective_subtype_err_pct": 19.22,
+      "selective_triage_err_pct": 10.59,
+      "selective_mal_frr_cohort_pct": 2.04
+    },
+    {
+      "coverage": 0.9,
+      "selective_subtype_err_pct": 20.54,
+      "selective_triage_err_pct": 11.97,
+      "selective_mal_frr_cohort_pct": 1.93
+    },
+    {
+      "coverage": 0.95,
+      "selective_subtype_err_pct": 22.01,
+      "selective_triage_err_pct": 13.36,
+      "selective_mal_frr_cohort_pct": 1.82
+    },
+    {
+      "coverage": 1.0,
+      "selective_subtype_err_pct": 23.69,
+      "selective_triage_err_pct": 15.02,
+      "selective_mal_frr_cohort_pct": 1.73
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "thresholds": {
+    "tau_malignant": 0.35,
+    "tau_mel": 0.2,
+    "tau_precancer": 0.25,
+    "tau_benign": 0.75,
+    "entropy_limit": 0.75
+  },
+  "note": "Photo-only triage (assuming Glasgow=0 answered) so Green Zone is maximally exposed; any Glasgow >= 1 further reduces Green Zone.",
+  "full_dev_pool_6924": {
+    "n_samples": 6924,
+    "zone_distribution_pct": {
+      "red": 72.07,
+      "yellow": 11.84,
+      "green": 16.09
+    },
+    "malignant_red_recall": 0.9393,
+    "melanoma_red_recall": 0.8111,
+    "false_reassurance_rate_malignant_in_green": 0.0266,
+    "false_reassurance_rate_mel_in_green": 0.1681,
+    "benign_not_red_specificity": 0.6723,
+    "red_zone_ppv_malignant": 0.8493,
+    "green_zone_npv_non_malignant": 0.8923,
+    "by_true_group": {
+      "malignant": {
+        "n": 4512,
+        "red": 4238,
+        "yellow": 154,
+        "green": 120,
+        "red_pct": 93.93,
+        "yellow_pct": 3.41,
+        "green_pct": 2.66
+      },
+      "precancer": {
+        "n": 755,
+        "red": 209,
+        "yellow": 538,
+        "green": 8,
+        "red_pct": 27.68,
+        "yellow_pct": 71.26,
+        "green_pct": 1.06
+      },
+      "benign": {
+        "n": 1657,
+        "red": 543,
+        "yellow": 128,
+        "green": 986,
+        "red_pct": 32.77,
+        "yellow_pct": 7.72,
+        "green_pct": 59.51
+      },
+      "mel_only": {
+        "n": 577,
+        "red": 468,
+        "yellow": 12,
+        "green": 97,
+        "red_pct": 81.11,
+        "yellow_pct": 2.08,
+        "green_pct": 16.81
+      }
+    }
+  },
+  "clean_patient_id_pool_2180": {
+    "n_samples": 2180,
+    "zone_distribution_pct": {
+      "red": 52.48,
+      "yellow": 29.31,
+      "green": 18.21
+    },
+    "malignant_red_recall": 0.8961,
+    "melanoma_red_recall": 0.8976,
+    "false_reassurance_rate_malignant_in_green": 0.0162,
+    "false_reassurance_rate_mel_in_green": 0.0866,
+    "benign_not_red_specificity": 0.8657,
+    "red_zone_ppv_malignant": 0.8217,
+    "green_zone_npv_non_malignant": 0.9572,
+    "by_true_group": {
+      "malignant": {
+        "n": 1049,
+        "red": 940,
+        "yellow": 92,
+        "green": 17,
+        "red_pct": 89.61,
+        "yellow_pct": 8.77,
+        "green_pct": 1.62
+      },
+      "precancer": {
+        "n": 632,
+        "red": 137,
+        "yellow": 490,
+        "green": 5,
+        "red_pct": 21.68,
+        "yellow_pct": 77.53,
+        "green_pct": 0.79
+      },
+      "benign": {
+        "n": 499,
+        "red": 67,
+        "yellow": 57,
+        "green": 375,
+        "red_pct": 13.43,
+        "yellow_pct": 11.42,
+        "green_pct": 75.15
+      },
+      "mel_only": {
+        "n": 127,
+        "red": 114,
+        "yellow": 2,
+        "green": 11,
+        "red_pct": 89.76,
+        "yellow_pct": 1.57,
+        "green_pct": 8.66
+      }
+    }
+  }
+}

@@ -133,6 +133,29 @@ def test_predict_rejection_invalid_magic_bytes(client: TestClient):
     assert "Unsupported or corrupt" in data["rejection_reason"]
 
 
+def test_predict_rejected_photo_with_high_glasgow_escalates_to_red_zone(client: TestClient):
+    """Verify CB-2 fix: unsuitable/corrupt photo with Glasgow >= 3 must still trigger Red Zone referral."""
+    fake_payload = b"NOT_A_VALID_IMAGE_HEADER_PADDING_BYTES_123456"
+    response = client.post(
+        "/v1/predictions",
+        data={
+            "profile": "smartphone_clinical",
+            "change_in_size": "true",
+            "oozing_or_bleeding": "true",
+        },
+        files={"file": ("bad_photo.jpg", fake_payload, "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "rejected_quality"
+    assert data["referral_recommended"] is True
+    assert data["anamnesis_evaluation"] is not None
+    assert data["anamnesis_evaluation"]["score"] == 3
+    assert data["triage"] is not None
+    assert data["triage"]["triage_zone"] == "red"
+    assert data["triage"]["tier"] == "urgent_referral"
+
+
 def test_predict_unknown_profile_error(client: TestClient, real_image_bytes: bytes):
     """Test requesting unsupported profile returns 400 Bad Request."""
     response = client.post(

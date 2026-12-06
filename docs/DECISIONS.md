@@ -1,177 +1,92 @@
-# Architectural Decision Records (ADR)
+# Architectural Decision Records (ADR) — DermaTriage (v1.0)
 
-## ADR-001: Dual-Profile Separation (`dermoscopy` & `smartphone_clinical`)
-- **Status**: Approved
-- **Context**: Dermoscopic images (specialized illuminated magnification) differ fundamentally in optical characteristics, artifacts, and patient population from smartphone cameras. Training a single mixed network risks severe domain shift and inflated offline test accuracy that degrades on real phones.
-- **Decision**: Treat dermoscopy and smartphone clinical imaging as two distinct profiles with separate models, separate datasets, independent evaluation benchmarks, and distinct release gates.
-- **Consequences**: Avoids deceptive performance claims. Allows each profile to advance independently.
-
----
-
-## ADR-002: Interactive User Profile Selection in MVP
-- **Status**: Approved
-- **Context**: An automatic classifier distinguishing "dermoscopy vs smartphone vs non-skin" introduces its own misclassification rate and development complexity.
-- **Decision**: In the initial MVP, the user explicitly chooses the image type via an interactive keyboard in Telegram (`Дерматоскоп` vs `Фото со смартфона`). Auto-detection is deferred to future iterations.
-- **Consequences**: Simpler, auditable UX. Explicit user intent.
-
----
-
-## ADR-003: Commercial Licensing Prudence (`license_scope`)
-- **Status**: Approved
-- **Context**: Open research datasets have divergent licensing terms. Many ISIC challenge archives (e.g., ISIC 2018 Task 3) carry `CC BY-NC` (Non-Commercial). Calling a bot "free" does not immunize against commercial disputes if future monetization or service association is planned.
-- **Decision**: Establish strict `license_scope` metadata (`research_only`, `public_ok`, `commercial_ok`). Only data sub-cohorts with verifiable permissive licenses (e.g. ISIC CC0/CC-BY filtered subset, PAD-UFES-20 CC BY 4.0) will be used for the production models. Non-commercial data is segregated strictly for research baseline comparisons.
-- **Consequences**: Clean legal provenance for future monetization.
-
----
-
-## ADR-004: Training on Windows GPU, Inference on Linux CPU via ONNX Runtime
-- **Status**: Approved
-- **Context**: The developer machine possesses an NVIDIA RTX 3060 12GB GPU running Windows 11. Production deployment will reside on a cost-effective Linux VPS without a dedicated GPU.
-- **Decision**: Perform model training natively in Windows using PyTorch + CUDA + mixed precision (AMP). Export approved checkpoints to ONNX Runtime FP32/quantized format. Deploy the API and Telegram Bot on Linux VPS via Docker Compose utilizing CPU ONNX Runtime.
-- **Consequences**: Minimizes VPS hosting expenses. Keeps training fast locally. Requires explicit parity testing between PyTorch and ONNX outputs.
-
----
-
-## ADR-005: Telegram-First Interface with Deferred Mini App
-- **Status**: Approved (Superseded by ADR-010 for Phase 7 implementation)
-- **Context**: Building a full web application or Telegram Mini App before validating the ML pipeline and bot core adds frontend surface area and security overhead.
-- **Decision**: Phase 4 focused on a Telegram Bot (aiogram 3). Phase 7 implemented a Telegram Mini App (Vite + TypeScript) with interactive cards after the backend API and bot flows were proven.
-- **Consequences**: Fast MVP launch followed by rich interactive web experience.
-
----
-
-## ADR-006: Zero Image Retention Policy
-- **Status**: Approved
-- **Context**: User privacy and medical data sensitivity require minimizing data footprint.
-- **Decision**: Incoming user photos are analyzed in memory and immediately discarded. No persistent storage of raw or processed user images. Only anonymized telemetry (salted hash of user ID, timestamp, profile, predicted top classes, latency) is persisted to PostgreSQL.
-- **Consequences**: Enhanced user trust, reduced compliance exposure.
-
----
-
-## ADR-007: Decoupled 4-Tier Clinical Triage Engine (Sprint P0)
-- **Status**: Amended (2026-10-23)
-- **Context**: The technical safety review emphasized that multiplying neural network softmax probabilities by anamnesis multipliers creates false pseudo-Bayesian probabilities that confuse clinicians and risk dangerous under/over-referral.
-- **Decision**: Decouple pure vision probabilities from anamnesis. Introduce a deterministic, evidence-based clinical triage engine incorporating NICE NG12 Glasgow scoring rules independently of vision output.
-- **Amendment (2026-10-23)**: Deprecate the category `SELF_MONITORING` («наблюдение в динамике»). При ограниченной чувствительности модели по меланоме выдача пользователю заключения о «безопасности для самостоятельного наблюдения» создает недопустимый риск задержки очной медицинской помощи. Уровень переименован в `ROUTINE_NO_HIGH_RISK_DETECTED` («Признаков высокого риска по фото не выявлено») с обязательным дисклеймером: отрицательный результат модели не исключает патологию, и при любых изменениях очага необходим визит к дерматологу.
-- **Consequences**: Transparent clinical logic, defense-in-depth safety, zero mathematical distortion of calibrated vision probabilities, elimination of false clinical reassurance.
-
----
-
-## ADR-008: In-Memory Clinical Encounter Memo PDF with Zero Cognitive Anchoring (Sprint P1)
-- **Status**: Approved
-- **Context**: When patients present AI classification scores (e.g., "78% melanoma" or "90% benign") to an examining dermatologist, clinicians may experience cognitive anchoring bias, compromising their objective dermoscopic evaluation.
-- **Decision**: Provide an in-memory PDF export designed specifically for in-person doctor visits. The memo contains the lesion photograph, date, Glasgow 7-point checklist responses, suggested consultation questions, and regulatory disclaimer, while strictly omitting raw model softmax percentages and AI disease assertions.
-- **Consequences**: Preserves doctor objectivity, bridges telemedicine with clinical practice, zero permanent storage on server disk.
-
----
-
-## ADR-009: Trilingual Localization Architecture (RU / EN / KO)
-- **Status**: Approved
-- **Context**: SkinAI serves multi-regional research and clinical needs. The project requires Russian as the primary interface language, English as the international standard, and Korean for clinical and medical-technological parity.
-- **Decision**: Implement a unified 3-language localization architecture across the Telegram Bot (`ru.json`, `en.json`, `ko.json`), FastAPI responses (`CLASS_DISPLAY_NAMES`), PDF reports (supporting TrueType Hangul fonts `Malgun Gothic` and `NanumGothic`), and Telegram Mini App.
-- **Consequences**: Broad accessibility, robust TrueType font discovery across Windows and Linux Docker containers.
-
----
-
-## ADR-010: Telegram Mini App Implementation (Phase 7)
-- **Status**: Approved
-- **Context**: Users and clinicians benefit from an interactive visual summary of lesion features, Glasgow risk score meters, and educational ABCD guides directly embedded inside Telegram.
-- **Decision**: Build `miniapp/` using Vite, TypeScript, and Vanilla CSS. Integrate Telegram WebApp SDK (`HapticFeedback`, `MainButton`, `themeParams`), implement trilingual UI toggles, and provide client-side PDF export fallback via `jspdf`.
-- **Consequences**: High-quality visual presentation, lightweight zero-framework frontend, mobile-responsive layout.
-
----
-
-## ADR-011: Decoupled Multi-Head Architecture (Binary Oncology Triage + Differential Subtyping)
-- **Status**: Approved
-- **Context**: Single-head 6-class softmax models force a zero-sum competition between broad oncological risk triage (Malignant vs Benign) and granular differential diagnosis (e.g., distinguishing BCC vs SCC vs MEL). Furthermore, thousands of high-quality clinical close-up images from ISIC are confirmed benign but lack specific 6-class subtyping labels (e.g., unspecified solar lentigo, benign keratosis), rendering them unusable in a strict 6-class single-head setup.
-- **Decision**: Implement a decoupled Multi-Head architecture (`MultiHeadSkinClassifier` and `MultiHeadProbe`) sharing a foundational vision backbone (Meta DINOv2 Small, 384-dim embeddings):
-  1. **Head 1 (Binary Oncology Triage)**: Predicts `[Benign, Malignant]`. Trained on all confirmed lesions plus 1,219 ISIC benign close-ups to provide a robust, highly sensitive cancer screening filter.
-  2. **Head 2 (Differential 6-Class Subtyping)**: Predicts canonical classes (`ack`, `bcc`, `mel`, `nev`, `scc`, `sek`).
-  3. **Masked Multi-Task Loss**: Automatically masks unmapped subtype samples (`ignore_index = -1`), позволяя использовать общие доброкачественные когорты.
-  4. **Clinical Consensus**: Computes joint agreement between dedicated Head 1 triage and Head 2 derived malignancy sum.
-- **Consequences**: Enables utilization of large unmapped permissive cohorts, decouples oncological safety from subtyping errors, provides dual-head clinical agreement verification.
-
----
-
-## ADR-012: Transition to Aviation & Medical Regulatory Documentation Standards and Two-Tier Dataset Architecture
-- **Status**: Approved (2026-10-23)
-- **Context**: Независимый технический аудит выявил критические методологические искажения: многократное использование тестового набора `test.csv` (Data Snooping / Information Leakage в EXP-001 — EXP-009), некорректную оценку значимости ($p < 0.001$), скрытую статистическую погрешность на выборке из 8 меланом и применение неакадемической рекламной лексики.
+## ADR-001: Zero-Leakage Dataset Governance & Strict Artifact Cleaning
+- **Status**: Approved (Phase 1)
+- **Context**: Combining open dermatology datasets risks patient leakage across splits, domain skew from unmapped labels, and shortcut learning from watermarks.
 - **Decision**:
-  1. **Принятие авиационного стандарта строгости (ICAO / FAA / EASA Part-145 аналог) и медицинских стандартов (CLAIM 2024, STARD-AI, IEC 62304)**: Полный запрет эмоциональных прилагательных («прорыв», «сверхстабильный», «ликвидация слепых зон»). Обязательное указание абсолютных дробей ($n/N$), доверительных интервалов Уилсона для биномиальных долей и бутстрепа по пациентам для агрегатов.
-  2. **Реквалификация `test.csv`**: Набор `test.csv` переведен в статус данных разработки (Development Validation Set). Результаты EXP-001 — EXP-009 признаны предварительными.
-  3. **Двухконтурная архитектура валидации (Two-Tier Evaluation)**:
-     - **Контур разработки (Development Tier)**: Пул PAD-UFES-20 делится строго на Train и Validation по `patient_id`. Подбор гиперпараметров, архитектурные решения и калибровка порогов осуществляются исключительно на валидационном контуре (с Out-of-Fold оценкой по всем 52 меланомам).
-     - **Контур внешнего независимого аудита (Locked External Test Tier)**: Формируется отдельный, ранее не использовавшийся датасет клинических смартфонных снимков (Stanford DDI / независимая когорта ISIC Close-up). Тестирование замороженной модели (с фиксацией SHA-256 чекпоинта) проводится **ровно один раз** в режиме «запечатанного конверта» (pre-registered locked evaluation) без права обратной подгонки порогов.
-- **Consequences**: Устранение оптимистического смещения, обеспечение воспроизводимости результатов, соответствие требованиям регуляторов к доказательной базе SaMD.
+  1. Exclude `1,220` `unmapped` images from `ISIC Clinical Close-up` (retaining `79` verified 6-class images) and `595` images from `Fitzpatrick17k` (due to `SFS` watermarks and 92.8% malignant skew).
+  2. Restrict `ISIC MILK` (`4,744` images, lacking `patient_id`) strictly to `Dev Pool`, excluding it from `Internal Test` and from the `k-NN` index.
+  3. Split `PAD-UFES-20 + ISIC Clinical + MED-NODE` via `StratifiedGroupKFold` strictly by `patient_id` (`0%` leakage): `Dev Pool` (`6,924`, 5 folds), `Internal Test` (`367`), and locked `External Test` (`656` `Stanford DDI`).
+- **Consequences**: Reproducible, leak-free splits (`data/splits/v2/split_manifest.json`, `0` SHA-256 duplicates, `0` patient overlap).
 
 ---
 
-## ADR-013: Unified Development Pool and Multimodal Multi-Head Architecture
-- **Status**: Approved (2026-10-23)
-- **Context**: 
-  1. В дискуссии возник вопрос о несовпадении цифр: 1 373 пациента vs ~3 500 доступных снимков. В датасете PAD-UFES-20 содержится 2 298 снимков от 1 373 уникальных пациентов (у одного пациента часто присутствует от 2 до 5 новообразований). Дополнительно в архиве ISIC Close-up верифицировано 1 299 клинических макроснимков от 131 пациента. Итого в распоряжении проекта находится 3 597 физических изображений от 1 504 пациентов.
-  2. Использование нескольких снимков одного и того же человека в разных выборках приводит к недопустимой утечке данных (Data Leakage: фоновые особенности кожи, камеры, освещения).
-  3. Обучение классификатора требует одновременного решения двух задач: высокочувствительный онкологический скрининг (доброкачественное vs злокачественное) и дифференциальная диагностика 6 классов, с обогащением визуальных признаков метаданными клинического анамнеза (возраст, пол, локализация).
-- **Decision**:
-  1. **Формирование Unified Development Pool (3 597 изображений, 1 504 пациента)**:
-     - Разделение строго по `patient_id` (GroupSplit): Train = 2 894 снимка (1 203 пациента, 80.5%), Validation = 703 снимка (301 пациент, 19.5%).
-     - Пересечение пациентов и очагов между Train и Val строго равно нулю (`overlap_patients == 0`, `overlap_lesions == 0`).
-     - Пул меланом расширен с 52 до 72 снимков (58 в Train, 14 в Val), что повышает статистическую мощность валидации.
-  2. **Двухголовая архитектура с маскированным лоссом (Decoupled Multi-Head with Masked Loss)**:
-     - Общий бэкбон: самоконтролируемый Meta DINOv2 Small (ViT-S/14, 384D) с L2-нормализацией.
-     - Модуль анамнеза: `TabularClinicalEncoder` (12D -> 64D) с маскированием при отсутствии метаданных (конкатенация в 448D мультимодальный вектор).
-     - Head 1 (Binary Oncology Triage): 2 логита `[Benign, Malignant]`, обучается на всех 3 597 снимках пула (1 153 Malignant, 1 714 Benign, 730 предраковых ACK маскированы).
-     - Head 2 (Differential 6-Class Subtyping): 6 логитов (`ack`, `bcc`, `mel`, `nev`, `scc`, `sek`), обучается с `MaskedClassWeightedFocalLoss` (`ignore_index = -1`), что позволяет изолировать 1 220 снимков без точного подтипа от искажения дифференциальных границ.
-  3. **Согласование решений (Consensus Engine)**:
-     - Вычисляется консенсус между бинарным флагом Head 1 ($P_{\text{H1}} \ge 0.20$) и суммарной вероятностью злокачественности Head 2 ($\sum P_{\text{H2}} \ge 0.20$).
-     - В случае расхождения (например, Head 1 сигнализирует риск, а Head 2 классифицирует как редкий доброкачественный подтип) система отдает приоритет онкологической безопасности (Union rule: $H_1 \lor H_2$).
-- **Consequences**:
-  - Полное использование всех 3 597 снимков без компромиссов в чистоте валидации (0% patient leakage).
-  - Сбалансированная архитектура: широкая онкологическая чувствительность не подавляет точность дифференциальной классификации.
+## ADR-002: Dual-Classifier Multi-Task Architecture (`6 Subtypes + 3 Triage Zones + Embedding`)
+- **Status**: Approved (Phase 1–2)
+- **Context**: A single 6-class head allows probability leakage between malignant subtypes (`bcc`, `scc`, `mel`) and discards precancer (`ack`) in binary setups.
+- **Decision**: Every vision model outputs three tensors from a shared backbone (`ml/models/dermatriage_multitask.py`):
+  1. **Классификатор 1 (`classifier_subtype`)**: 6 classes (`bcc`, `scc`, `ack`, `sek`, `mel`, `nev`).
+  2. **Классификатор 2 (`classifier_triage`)**: 3 clinical zones (`malignant`, `precancer`, `benign`).
+  3. **Embedding**: L2-normalized feature vector for `k-NN` retrieval and domain auditing.
+  No hidden MLP layers are added on top of the backbone in production (`Dropout` + `Linear`). Controlled ablation (`ml/training/mlp_head_ablation.py`, `notebooks/06b`–`06c`) confirmed that a 2-layer `MLP-256` (`LayerNorm + GELU + Dropout 0.3`) improves `sub_Macro_F1` by `+2.34 pp` only under a frozen backbone (`FE`), yields zero gain under `Full FT` (`-0.16 pp`, paired cluster bootstrap `p = 0.918`, while dropping `mel_Recall` by `-4.10 pp`), and significantly overfits when stacked over `1920D` embeddings (`0.49–2.10M` head parameters, `-3.32 pp` vs `Soft Voting`, `p < 0.001`).
+- **Consequences**: Direct clinical risk aggregation without discarding `ack`, clean transfer learning, and shared embeddings without a second inference model.
 
 ---
 
-## ADR-014: Pre-Registered Locked External Evaluation Protocol on Stanford DDI (Phase 2.8)
-- **Status**: Approved (2026-10-24)
-- **Context**: 
-  1. В соответствии со стандартами CLAIM 2024, STARD-AI и регуляторными требованиями к SaMD (Software as a Medical Device), окончательная оценка алгоритма должна проводиться на внешнем, невиданном наборе данных (External Blind Test) без возможности повторной подгонки порогов или весов модели.
-  2. В качестве внешнего тестового контура утвержден датасет **Stanford DDI (Diverse Dermatology Images)**: 656 гистологически подтвержденных (100% биопсия) клинических макроснимков от 570 пациентов Стэнфордского университета, стратифицированных по 6 фототипам кожи Фицпатрика (FST 12, FST 34, FST 56).
-- **Decision**:
-  1. **Пре-регистрация и заморозка артефакта**:
-     - Чекпоинт модели: `artifacts/models/smartphone_clinical/development_champion_v2/best_model.pt`
-     - Зафиксированный контрольный хеш SHA-256: `4bc71ff1dbad7520f5c76469185bfe409672565683afe3a256134ce8bd74d58f`. Любое несовпадение хеша блокирует исполнение теста.
-  2. **Фиксация порогов и метрик**:
-     - Порог триажа онкоскрининга: $\tau_{\text{triage}} = 0.20$.
-     - Порог чувствительности к меланоме: $\tau_{\text{mel}} = 0.05$.
-     - Первичная конечная точка: ROC-AUC и Чувствительность бинарного триажа на всех 656 снимках с 95% интервалами Уилсона.
-     - Вторичная конечная точка: Чувствительность выявления меланомы ($n/N_{\text{mel}}$) с интервалом Уилсона.
-     - Демографическая конечная точка: Аудит справедливости (Demographic Equity) раздельно по группам FST 12 (светлая кожа), FST 34 (промежуточная) и FST 56 (темная кожа).
-  3. **Режим «запечатанного конверта»**:
-     - Скрипт валидации [`scripts/evaluate_external_ddi_locked.py`](file:///c:/HomeWork/Medical/Dermatology/scripts/evaluate_external_ddi_locked.py) исполняется ровно один раз. Результаты фиксируются в отчете `exp012_stanford_ddi_locked_evaluation.json`.
-     - Запрет обратной связи: данные DDI категорически запрещено переносить в обучающую выборку.
-- **Consequences**: Полное исключение оптимистического смещения и подгонки под тест; получение объективной, юридически и клинически чистой оценки качества SkinAI в международной практике.
+## ADR-003: Decoupled Clinical Triage (`Классификатор 2 + Glasgow 7-Point Checklist NICE NG12`)
+- **Status**: Approved (Phase 1–2)
+- **Context**: Public skin lesion datasets do not include Glasgow 7-point checklist answers; synthesizing questionnaire answers from labels causes target leakage.
+- **Decision**: Keep clinical anamnesis strictly outside neural network weights. Combine calibrated `Классификатор 2` probabilities with the weighted Glasgow 7-point checklist (NICE NG12: major features = 2 pts, minor = 1 pt, referral threshold `>= 3`) via a deterministic unilateral escalation matrix (`Red / Yellow / Green + inconclusive_quality`). Glasgow can only escalate risk, never downgrade visual model alerts.
+- **Consequences**: Transparent, auditable clinical logic; final thresholds and wording require dermatologist review prior to any clinical use.
 
 ---
 
-## ADR-015: De-Confounded Dual-Backbone Fusion (`DINOv2 + BiomedCLIP`), Deterministic XAI Engine & 3-Zone Triage (`EXP-015` — `EXP-018`)
-- **Status**: Approved (2026-11-08)
-- **Context**:
-  1. Двухраундовый аудит независимой экспертизы (в рамках этапов `EXP-017` и `EXP-018`) потребовал: (а) проверки на 5-фолдовой пациент-группированной кросс-валидации (`3,767` снимков, `1,674` пациента); (б) устранения конфаундинга отсутствующих метаданных (`site_unknown`, `sex_unknown`), снижавшего переносимость на внешние датасеты без анкет (`Stanford DDI`); (в) сравнения нейросетевой двухголовой архитектуры с классическим ML (`LogReg`, `LinearSVM`, `LightGBM`, `XGBoost`, `RandomForest`, `MLP`); (г) замены центрированного порога Оцу в морфометрии `ABCDE` на `Attention-Seeded GrabCut + Black-Hat Hair Removal` (`DS-5`).
+## ADR-004: Training on Windows GPU (`data/cache_320/`), CPU ONNX Inference on Linux VPS
+- **Status**: Approved (Phase 2)
+- **Context**: Local training runs on Windows 11 with NVIDIA RTX 3060 12GB, while production deployment targets a cost-effective Linux VPS without GPU (`≤ 250 ms/image`).
+- **Decision**: Train in PyTorch + CUDA + AMP using a one-time `320×320` LANCZOS training cache (`data/cache_320/`, keeping `data/raw/` immutable) for `Dev Pool`, while final evaluation (`Internal Test`, `DDI`) and production inference always read raw originals. Export the winning ensemble to CPU-optimized ONNX Runtime.
+- **Consequences**: ~2.3–10× faster epoch I/O during CV without distorting validation metrics (verified on `Fold 0` originals: `mean_abs_diff = 0.023`).
+
+---
+
+## ADR-005: Heterogeneous 3-Model Probability Ensemble (`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`) & 100% Dev Pool Production Retraining
+- **Status**: Approved (Phase 2–3, Stages 2.4a–3.1)
+- **Context**: Systematic 5-backbone tournament (`EfficientNet-B0`, `ConvNeXt-Tiny`, `Swin-Tiny`, `DINOv2-Small`, `BiomedCLIP`) across `FE / Partial FT / Full FT`, 15-trial Bayesian `TPE` `Optuna` tuning, `5-Fold CV`, and all 25 fusion combinations (`5` singles + `10` pairs + `10` triples). To satisfy `Evaluated Procedure == Deployed Artifact` (`CB-1`), the production `model.onnx` cannot cherry-pick single validation folds.
+- **Decision**: Adopt equal-weight probability-level Soft Voting of **3 distinct architectural families** (`Modern CNN ConvNeXt-Tiny` + `Hierarchical ViT Swin-Tiny` + `Self-Supervised ViT DINOv2-Small`), and retrain each of the 3 winning backbones on **100% of `Dev Pool` (`n = 6,924`)** using their exact 5-fold validated hyperparameters for the median best epoch across the 5 CV folds (`convnext_tiny: 8`, `swin_tiny: 10`, `dinov2_small: 11`):
+  - Achieved best `5-Fold OOF` performance: `sub_Macro_F1 = 0.6898` (`0.7353` on clean `patient_id` pool), `tri_Macro_F1 = 0.8058` (`0.8387` clean `patient_id`), `Triage ROC-AUC = 0.9216` (`0.9305` clean `patient_id`).
+  - **0% pretraining contamination** (`ImageNet-1k` / `LVD-142M`), unified ImageNet normalization, and total CPU ONNX Runtime FP32 latency **`106.05 ms` mean / `112.11 ms` p95** (well within the `≤ 250 ms` budget).
+- **Consequences**: All 3 100%-Dev-Pool models are packaged into a single unified ONNX graph (`model.onnx`) verified by SHA-256 startup checks (`OnnxPredictor`).
+
+---
+
+## ADR-006: Out-of-Fold `Temperature Scaling`, Prior Shift Audit & Soft Glasgow Logit Shift
+- **Status**: Approved (Phase 2, Stage 2.6)
+- **Context**: Label smoothing and probability averaging shift raw softmax confidences, and raw `argmax` misses flat melanomas.
+- **Decision**: Fit scalar temperatures strictly out-of-fold on `5-Fold OOF` (`T_subtype = 0.8262`, `T_triage = 0.8583`), reducing `ECE` to **`0.0096`** (Classifier 1) and **`0.0103`** (Classifier 2). Set clinical operating thresholds (`tau_malignant = 0.35`, `tau_mel = 0.20`, `tau_precancer = 0.25`, `tau_benign = 0.75`, `triage_entropy_limit = 0.75`), achieving `93.93%` Malignant Red-zone Recall (`2.66%` False-Reassurance Rate). Provide explicit Bayesian `Prior Shift` tables across `1%–20%` target prevalences and support continuous Soft Glasgow Logit Shifting (`logit_malignant + alpha * glasgow_score`).
+- **Consequences**: Honest calibrated probabilities, explicit prior-shift transparency, and high oncological sensitivity before Glasgow escalation.
+
+---
+
+## ADR-007: Strictly Isolated `Dev Pool` `k-NN` Retrieval (No Destructive Hair Removal)
+- **Status**: Approved (Phase 1–3)
+- **Context**: Showing visually similar cases improves UX transparency, but test leakage into the index or false reassurance from benign neighbors is hazardous; morphological hair removal risks erasing fine pigment structures.
+- **Decision**: Omit morphological hair removal. Build the `k-NN` index strictly from verified permissive `Dev Pool` images (`PAD-UFES-20` + `ISIC Clinical`, `0` test images, verified by `pytest`), display confirmation method and a mandatory disclaimer that visual similarity is not a diagnosis, and never allow `k-NN` to lower triage alertness.
+- **Consequences**: Safe, auditable visual reference retrieval with zero extra vision backbones.
+
+---
+
+## ADR-008: Zero Raw Photo Retention & Salted Telemetry
+- **Status**: Approved
+- **Decision**: Process user photos strictly in RAM (`io.BytesIO`) and Docker `tmpfs` (`/tmp:size=2G`). Persist only anonymized metadata (`HMAC-SHA256` salted `client_hash`, `request_id`, timestamp, model version, triage zone, latency) to PostgreSQL 16.
+
+---
+
+## ADR-009: Zero Cognitive Anchoring in Doctor Encounter Memo PDF
+- **Status**: Approved
+- **Decision**: Generate in-memory PDF memos (`bot/services/pdf_report.py`) containing the lesion photo, Glasgow checklist answers, consultation questions, and regulatory disclaimer, while strictly omitting raw AI class probabilities so they do not bias an in-person dermatologist.
+
+---
+
+## ADR-010: Trilingual Localization (`RU / EN / KO`) & Telegram-First Interface
+- **Status**: Approved
+- **Decision**: Deliver primary user interaction via Telegram Bot (`aiogram 3`) with full `RU / EN / KO` localization (`bot/locales/`), keeping `miniapp/` (Vite + TypeScript) as a planned extension.
+
+---
+
+## ADR-011: Two-Stage Patch-Anomaly Localizer (`Auto-ROI Macro Crop`) & Open-Set Coreset / Conformal Anomaly Gate
+- **Status**: Approved (Phase 3.5 — Original Scientific Contribution)
+- **Context**: Standard 224×224 classifiers fail when users capture wide-field / distant smartphone photographs (e.g., `ISIC_5009385.jpg` `3264×2448` lower leg where the lesion occupies `< 1%` of the frame and shrinks to `5×5` pixels under full-frame resize) or when patients submit dermatoses outside the 6 trained classes (`1,220` `ISIC Clinical unmapped` images). Supervised object detectors cannot be trained honestly without ground-truth bounding boxes.
 - **Decision**:
-  1. **Визуальное слияние (Dual-Backbone Fusion) (`896D`):** Объединение `Meta DINOv2 Small` (`384D`, геометрия и структура границ + карта самовнимания `[CLS]`) и `Microsoft BiomedCLIP` (`512D`, биомедицинская семантика PMC-15M).
-  2. **Деконфаундированная двухголовая архитектура (`De-Confounded Dual-Head Fusion`):**
-     - Удалены служебные флаги `site_unknown` и `sex_unknown` (табличный вектор сокращен с `12D` до `7D`: возраст, 4 анатомические зоны, пол).
-     - Внедрен `50% Metadata Dropout` при обучении (`gamma=2.5`, `SiLU`, `AdamW`), благодаря чему модель сохраняет высокую точность как при наличии анкеты (`5-Fold OOF Macro F1 = 0.7161 ± 0.0080`), так и при подаче «голого» снимка без метаданных (`Stanford DDI In-Scope ROC-AUC = 0.8250`, прирост `+11.2%` над конфаундированной моделью).
-     - Экспортирован боевой артефакт `artifacts/models/smartphone_clinical/fusion_head.onnx` (точность совпадения с PyTorch `3.58e-07`).
-  3. **Движок «Deterministic XAI» (`ml/explainability/deterministic_xai.py`):**
-     - **Морфометрия `ABCDE` (`DS-5`):** Фильтрация волос `cv2.MORPH_BLACKHAT` + `cv2.inpaint` (снижение ложной изрезанности границ на `63.7–80.8` ед.) и сегментация `cv2.grabCut`, инициализируемая центром внимания `DINOv2` (`+9.7%` IoU при сдвиге очага к краю кадра).
-     - **Атлас биопсий (`BiopsyAtlasKNNRetriever`):** Косинусный поиск `Top-3` гистологически верифицированных близнецов (`artifacts/models/smartphone_clinical/biopsy_atlas_index.pt`, `2,027` референсных биопсий).
-  4. **3-зонная клиническая маршрутизация (`Red / Yellow / Green`) и фильтр `CIE L*a*b* OOD Gate`:**
-     - `🔴 Red Zone` (`urgent_referral`): `P(mel) >= 0.15` или `P(malig) >= 0.62` или `Glasgow >= 3`.
-     - `🟡 Yellow Zone` (`routine_consultation` / `inconclusive_quality`): `P(ack) >= 0.20` (перехват `99.73%` предракового актинического кератоза `ACK`), пограничный риск или отсев внедоменного изображения (`CIE L*a*b* Non-Skin OOD Gate`).
-     - `🟢 Green Zone` (`routine_no_high_risk`): низкий онкориск и отсутствие тревожных симптомов.
-- **Consequences**: Полная прослеживаемость каждого параметра, защита от доменного сдвига при отсутствии анкеты и сквозная интеграция во все уровни системы (`ML -> FastAPI -> Telegram Bot -> Mini App`).
-
-
-
-
+  1. Implement `TwoStagePatchLocalizer` (`ml/anomaly/patch_localizer.py`) combining a **PatchCore-style `k-Center Greedy Coreset Memory Bank` (`10%` normal skin patch prototypes)** at `448×448` scan resolution (`32×32` patch grid) with `DINOv2` self-attention and intra-image `CIE L*a*b*` skin-context contrast (plus physiological `ITA°` skin-tone estimation).
+  2. When a focal lesion occupies a small fraction of a wide-field frame (`regime == "distant_auto_cropped"`), apply adaptive thresholding + `25%` context padding to **crop the square macro ROI directly from the full-resolution original image (`data/raw/`)** before passing to the 6-class classifier (`+48.36 pp` `sub_Macro_F1` and `+27.50 pp` `Melanoma Red Recall` recovery at `3.0×` camera distance; `89.6%` ROI Center-Hit Rate).
+  3. Guard the Green zone against unknown dermatoses using `OpenSetSemanticAnomalyDetector` (`1920D Coreset + Class Centroid Distance + 95% Split-Conformal Prediction Sets`), validated via `Leave-One-Type-Out` (`LOTO`) and on all `1,220` real `ISIC Clinical (unmapped)` photographs with zero exposure to `Internal Test` or `Stanford DDI`.

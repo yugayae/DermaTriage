@@ -7,7 +7,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.memory import MemoryStorage, StorageKey
 from aiogram.types import CallbackQuery, Message, User
 
-from bot.handlers.analysis import _format_prediction_response
+from bot.handlers.analysis import _format_prediction_response, cb_download_pdf
 from bot.handlers.common import (
     cb_accept_disclaimer,
     cb_set_language,
@@ -43,7 +43,7 @@ async def test_cmd_start(mock_fsm_context: FSMContext, mock_user: User):
     await cmd_start(message, mock_fsm_context)
     message.answer.assert_called_once()
     args, kwargs = message.answer.call_args
-    assert "SkinAI" in args[0]
+    assert "DermaTriage" in args[0]
     assert "reply_markup" in kwargs
 
 
@@ -135,3 +135,104 @@ def test_format_prediction_response_cases():
     msg_succ = _format_prediction_response(succ, "ru")
     assert "Меланома" in msg_succ
     assert "Рекомендация специалиста" in msg_succ
+
+
+@pytest.mark.asyncio
+async def test_cb_download_pdf_with_skipped_glasgow(mock_fsm_context: FSMContext, mock_user: User):
+    """Verify cb_download_pdf succeeds even when anamnesis_evaluation is None (user skipped Glasgow)."""
+    import io
+    from PIL import Image
+    from aiogram.types import BufferedInputFile
+
+    buf = io.BytesIO()
+    Image.new("RGB", (256, 256), color=(205, 133, 63)).save(buf, format="JPEG")
+    img_bytes = buf.getvalue()
+
+    await mock_fsm_context.update_data(
+        image_bytes=img_bytes,
+        glasgow_answers={},
+        last_prediction={
+            "request_id": "abcdef12-3456-7890",
+            "status": "success",
+            "anamnesis_evaluation": None,
+            "localization": None,
+        },
+    )
+
+    cb = AsyncMock(spec=CallbackQuery)
+    cb.from_user = mock_user
+    cb.data = "pdf:download"
+    cb.answer = AsyncMock()
+    cb.message = AsyncMock()
+    cb.message.answer_document = AsyncMock()
+    cb.message.answer = AsyncMock()
+
+    await cb_download_pdf(cb, mock_fsm_context)
+
+    cb.message.answer_document.assert_called_once()
+    _, kwargs = cb.message.answer_document.call_args
+    doc = kwargs["document"]
+    assert isinstance(doc, BufferedInputFile)
+    assert doc.filename.startswith("DermaTriage_Memo_abcdef12_")
+    assert doc.filename.endswith(".pdf")
+    assert doc.data.startswith(b"%PDF-1.")
+
+
+@pytest.mark.asyncio
+async def test_cb_download_pdf_with_localization_and_glasgow(mock_fsm_context: FSMContext, mock_user: User):
+    """Verify cb_download_pdf handles distant_auto_cropped localization + Glasgow score."""
+    import io
+    from PIL import Image
+    from aiogram.types import BufferedInputFile
+
+    buf = io.BytesIO()
+    Image.new("RGB", (512, 512), color=(210, 150, 120)).save(buf, format="JPEG")
+    img_bytes = buf.getvalue()
+
+    await mock_fsm_context.update_data(
+        image_bytes=img_bytes,
+        glasgow_answers={"change_in_size": True, "irregular_shape": True},
+        last_prediction={
+            "request_id": "99887766-1122-3344",
+            "status": "success",
+            "anamnesis_evaluation": {"score": 4},
+            "localization": {
+                "regime": "distant_auto_cropped",
+                "padded_crop_xyxy_orig": [100, 100, 300, 300],
+                "resolution_gain_factor": 2.5,
+            },
+        },
+    )
+
+    cb = AsyncMock(spec=CallbackQuery)
+    cb.from_user = mock_user
+    cb.data = "pdf:download"
+    cb.answer = AsyncMock()
+    cb.message = AsyncMock()
+    cb.message.answer_document = AsyncMock()
+
+    await cb_download_pdf(cb, mock_fsm_context)
+
+    cb.message.answer_document.assert_called_once()
+    _, kwargs = cb.message.answer_document.call_args
+    doc = kwargs["document"]
+    assert isinstance(doc, BufferedInputFile)
+    assert doc.filename.startswith("DermaTriage_Memo_99887766_")
+    assert doc.data.startswith(b"%PDF-1.")
+
+
+@pytest.mark.asyncio
+async def test_cb_download_pdf_expired_session(mock_fsm_context: FSMContext, mock_user: User):
+    """Verify cb_download_pdf notifies user gracefully when image_bytes is missing."""
+    cb = AsyncMock(spec=CallbackQuery)
+    cb.from_user = mock_user
+    cb.data = "pdf:download"
+    cb.answer = AsyncMock()
+    cb.message = AsyncMock()
+    cb.message.answer = AsyncMock()
+    cb.message.answer_document = AsyncMock()
+
+    await cb_download_pdf(cb, mock_fsm_context)
+
+    cb.message.answer_document.assert_not_called()
+    cb.message.answer.assert_called_once()

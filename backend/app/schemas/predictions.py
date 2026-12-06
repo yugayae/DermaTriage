@@ -45,7 +45,7 @@ class GlasgowAnamnesisRequest(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    """Complete, structured prediction response from SkinAI backend."""
+    """Complete, structured prediction response from DermaTriage backend."""
 
     request_id: str = Field(..., description="Unique UUID for this prediction request")
     profile: str = Field(..., description="Classification profile evaluated")
@@ -57,7 +57,8 @@ class PredictionResponse(BaseModel):
     predicted_class_name_ko: Optional[str] = Field(None, description="Korean name of predicted condition")
 
     confidence: float = Field(0.0, description="Calibrated posterior probability for the top class (0.0 to 1.0)")
-    class_probabilities: Dict[str, float] = Field(default_factory=dict, description="Normalized probability distribution")
+    class_probabilities: Dict[str, float] = Field(default_factory=dict, description="Normalized 6-subtype probability distribution")
+    triage_probabilities: Dict[str, float] = Field(default_factory=dict, description="Calibrated 3-zone triage probability distribution")
 
     melanoma_risk_score: float = Field(0.0, description="Calibrated risk probability for melanoma")
     referral_recommended: bool = Field(False, description="Whether clinical evaluation threshold is triggered")
@@ -67,6 +68,9 @@ class PredictionResponse(BaseModel):
     latency_ms: float = Field(0.0, description="End-to-end inference execution time in milliseconds")
 
     quality_metrics: Optional[Dict[str, Any]] = Field(None, description="Empirical image quality evaluation scores")
+    localization: Optional[Dict[str, Any]] = Field(None, description="Two-Stage Patch-Anomaly Localizer (Auto-ROI) diagnostics and crop coordinates")
+    capture_guidance: Optional[Dict[str, Any]] = Field(None, description="Adaptive Capture Advisor quality diagnostics and localized retake tips")
+    multi_lesion_analysis: Optional[Dict[str, Any]] = Field(None, description="Personal Skin Map (Option A): multi-lesion Top-K detections and Ugly Duckling outlier scores")
     abcde_metrics: Optional[Dict[str, Any]] = Field(None, description="Deterministic ABCDE morphological biomarkers (DS-5)")
     ood_metrics: Optional[Dict[str, Any]] = Field(None, description="CIE L*a*b* skin chromaticity & OOD gate diagnostics (FS-5)")
     similar_biopsy_cases: Optional[List[Dict[str, Any]]] = Field(None, description="Top-3 histologically verified twin cases from Biopsy Atlas (Deterministic XAI #2)")

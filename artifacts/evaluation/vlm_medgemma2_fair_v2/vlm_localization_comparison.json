@@ -1,0 +1,275 @@
+[
+  {
+    "group": "internal",
+    "image_id": "ISIC_6346322",
+    "dataset": "pad_ufes_20",
+    "file_path": "data\\raw\\pad_ufes_20\\ISIC_6346322.jpg",
+    "true_subtype": "mel",
+    "true_triage": "malignant",
+    "disease": "mel",
+    "skin_tone": -1,
+    "onnx_pred": "mel",
+    "onnx_p_mal": 0.644,
+    "vlm_pred": "nev",
+    "vlm_zone": "green",
+    "vlm_p_mal": 0.0,
+    "vlm_box_pct": [
+      40.0,
+      33.0,
+      74.0,
+      67.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the center of the image.  {\"x_min\": 40, \"y_min\": 33, \"x_max\": 74, \"y_max\": 67}",
+    "our_localizer_box_pct": [
+      35.0,
+      42.2,
+      69.4,
+      69.0
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      40.0,
+      43.0,
+      65.0,
+      67.0
+    ],
+    "iou_vlm_vs_gradcam": 0.519,
+    "iou_vlm_vs_localizer": 0.541,
+    "vlm_center_on_gradcam_val": 0.776,
+    "cam_file": "cam_internal_ISIC_6346322.npy"
+  },
+  {
+    "group": "internal",
+    "image_id": "mednode_melanoma_1732302",
+    "dataset": "mednode",
+    "file_path": "data/raw/mednode/melanoma/1732302.jpg",
+    "true_subtype": "mel",
+    "true_triage": "malignant",
+    "disease": "mel",
+    "skin_tone": -1,
+    "onnx_pred": "mel",
+    "onnx_p_mal": 0.563,
+    "vlm_pred": "nev",
+    "vlm_zone": "green",
+    "vlm_p_mal": 0.1,
+    "vlm_box_pct": [
+      33.0,
+      14.0,
+      84.0,
+      84.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the center of the image.  {\"x_min\": 33, \"y_min\": 14, \"x_max\": 84, \"y_max\": 84}",
+    "our_localizer_box_pct": [
+      20.3,
+      19.9,
+      27.2,
+      29.6
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      47.0,
+      0.0,
+      99.0,
+      38.0
+    ],
+    "iou_vlm_vs_gradcam": 0.191,
+    "iou_vlm_vs_localizer": 0.0,
+    "vlm_center_on_gradcam_val": 0.104,
+    "cam_file": "cam_internal_mednode_melanoma_1732302.npy"
+  },
+  {
+    "group": "internal",
+    "image_id": "ISIC_7368785",
+    "dataset": "pad_ufes_20",
+    "file_path": "data\\raw\\pad_ufes_20\\ISIC_7368785.jpg",
+    "true_subtype": "bcc",
+    "true_triage": "malignant",
+    "disease": "bcc",
+    "skin_tone": -1,
+    "onnx_pred": "bcc",
+    "onnx_p_mal": 0.773,
+    "vlm_pred": "nev",
+    "vlm_zone": "green",
+    "vlm_p_mal": 0.0,
+    "vlm_box_pct": [
+      0.0,
+      0.0,
+      100.0,
+      100.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the center of the image.  {\"x_min\": 334, \"y_min\": 245, \"x_max\": 665, \"y_max\": 745}",
+    "our_localizer_box_pct": [
+      29.2,
+      17.2,
+      92.2,
+      84.6
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      35.0,
+      39.0,
+      69.0,
+      70.0
+    ],
+    "iou_vlm_vs_gradcam": 0.105,
+    "iou_vlm_vs_localizer": 0.425,
+    "vlm_center_on_gradcam_val": 0.976,
+    "cam_file": "cam_internal_ISIC_7368785.npy"
+  },
+  {
+    "group": "internal",
+    "image_id": "ISIC_0024221",
+    "dataset": "isic_clinical",
+    "file_path": "data/raw/isic_clinical/ISIC_0024221.jpg",
+    "true_subtype": "bcc",
+    "true_triage": "malignant",
+    "disease": "bcc",
+    "skin_tone": -1,
+    "onnx_pred": "bcc",
+    "onnx_p_mal": 0.988,
+    "vlm_pred": "bcc",
+    "vlm_zone": "red",
+    "vlm_p_mal": 0.7,
+    "vlm_box_pct": [
+      0.0,
+      0.0,
+      100.0,
+      100.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the center of the image.  {\"x_min\": 324, \"y_min\": 245, \"x_max\": 745, \"y_max\": 745}",
+    "our_localizer_box_pct": [
+      46.4,
+      48.7,
+      49.8,
+      51.1
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      39.0,
+      38.0,
+      67.0,
+      84.0
+    ],
+    "iou_vlm_vs_gradcam": 0.129,
+    "iou_vlm_vs_localizer": 0.001,
+    "vlm_center_on_gradcam_val": 0.974,
+    "cam_file": "cam_internal_ISIC_0024221.npy"
+  },
+  {
+    "group": "ddi",
+    "image_id": "66",
+    "dataset": "stanford_ddi",
+    "file_path": "data/raw/ddi/000066.png",
+    "true_subtype": "unmapped",
+    "true_triage": "malignant",
+    "disease": "mycosis-fungoides",
+    "skin_tone": 56,
+    "onnx_pred": "ack",
+    "onnx_p_mal": 0.044,
+    "vlm_pred": "mel",
+    "vlm_zone": "red",
+    "vlm_p_mal": 0.8,
+    "vlm_box_pct": [
+      25.0,
+      15.0,
+      55.0,
+      40.0
+    ],
+    "vlm_loc_text": "Based on the image, the primary skin lesion appears to be located in the upper-left portion of the frame.  ```json {\"x_min\": 25, \"y_min\": 15, \"x_max\": 55, \"y_max\": 40} ```",
+    "our_localizer_box_pct": [
+      74.0,
+      23.9,
+      77.1,
+      25.7
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      0.0,
+      0.0,
+      99.0,
+      99.0
+    ],
+    "iou_vlm_vs_gradcam": 0.077,
+    "iou_vlm_vs_localizer": 0.0,
+    "vlm_center_on_gradcam_val": 0.102,
+    "cam_file": "cam_ddi_66.npy"
+  },
+  {
+    "group": "ddi",
+    "image_id": "165",
+    "dataset": "stanford_ddi",
+    "file_path": "data/raw/ddi/000165.png",
+    "true_subtype": "unmapped",
+    "true_triage": "malignant",
+    "disease": "metastatic-carcinoma",
+    "skin_tone": 56,
+    "onnx_pred": "ack",
+    "onnx_p_mal": 0.073,
+    "vlm_pred": "bcc",
+    "vlm_zone": "red",
+    "vlm_p_mal": 0.6,
+    "vlm_box_pct": [
+      42.0,
+      34.0,
+      64.0,
+      57.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the center of the image.  {\"x_min\": 42, \"y_min\": 34, \"x_max\": 64, \"y_max\": 57}",
+    "our_localizer_box_pct": [
+      42.4,
+      39.1,
+      47.0,
+      41.3
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      0.0,
+      0.0,
+      99.0,
+      99.0
+    ],
+    "iou_vlm_vs_gradcam": 0.052,
+    "iou_vlm_vs_localizer": 0.02,
+    "vlm_center_on_gradcam_val": 0.518,
+    "cam_file": "cam_ddi_165.npy"
+  },
+  {
+    "group": "ddi",
+    "image_id": "487",
+    "dataset": "stanford_ddi",
+    "file_path": "data/raw/ddi/000487.png",
+    "true_subtype": "unmapped",
+    "true_triage": "malignant",
+    "disease": "mycosis-fungoides",
+    "skin_tone": 34,
+    "onnx_pred": "ack",
+    "onnx_p_mal": 0.038,
+    "vlm_pred": "mel",
+    "vlm_zone": "red",
+    "vlm_p_mal": 0.7,
+    "vlm_box_pct": [
+      0.0,
+      0.0,
+      100.0,
+      100.0
+    ],
+    "vlm_loc_text": "The primary skin lesion is located in the upper-left portion of the image.  ```json {\"x_min\": 12, \"y_min\": 145, \"x_max\": 445, \"y_max\": 477} ```",
+    "our_localizer_box_pct": [
+      35.2,
+      43.2,
+      45.2,
+      49.2
+    ],
+    "our_localizer_regime": "macro_already_centered",
+    "gradcam_box_pct": [
+      0.0,
+      0.0,
+      86.0,
+      99.0
+    ],
+    "iou_vlm_vs_gradcam": 0.851,
+    "iou_vlm_vs_localizer": 0.006,
+    "vlm_center_on_gradcam_val": 0.016,
+    "cam_file": "cam_ddi_487.npy"
+  }
+]

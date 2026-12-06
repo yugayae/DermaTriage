@@ -17,7 +17,7 @@ export function generateDoctorMemoPdf(caseData: CaseData, lang: Language) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(30, 41, 59);
-  doc.text('SkinAI - Clinical Encounter Patient Memo', pageWidth / 2, y, { align: 'center' });
+  doc.text('DermaTriage - Clinical Encounter Patient Memo', pageWidth / 2, y, { align: 'center' });
   y += 7;
 
   // Subtitle

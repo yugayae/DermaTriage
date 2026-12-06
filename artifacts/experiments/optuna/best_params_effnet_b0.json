@@ -1,0 +1,23 @@
+{
+  "short_name": "effnet_b0",
+  "backbone": "efficientnet_b0",
+  "n_trials_run": 15,
+  "n_trials_complete": 9,
+  "n_trials_pruned": 6,
+  "n_startup_trials": 5,
+  "tpe_completed": true,
+  "best_trial_number": 13,
+  "best_combo_score": 0.7081,
+  "best_sub_macro_f1": 0.6379,
+  "best_tri_macro_f1": 0.7784,
+  "best_mel_recall": 0.5492,
+  "best_params": {
+    "lr": 0.0006588136421398229,
+    "backbone_lr_mult": 0.2,
+    "weight_decay": 0.0018427583504777578,
+    "dropout": 0.15000000000000002,
+    "loss_type": "weighted_ce",
+    "lambda_triage": 0.5
+  },
+  "elapsed_sec": 1332.1
+}

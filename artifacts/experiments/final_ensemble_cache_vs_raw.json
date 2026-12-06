@@ -1,0 +1,11 @@
+{
+  "n_samples_fold0": 1395,
+  "mean_abs_prob_diff_subtype": 0.0033,
+  "mean_abs_prob_diff_triage": 0.00413,
+  "cache_320_sub_macro_f1": 0.8715,
+  "raw_sub_macro_f1": 0.8646,
+  "cache_320_triage_auc": 0.9765,
+  "raw_triage_auc": 0.9761,
+  "cache_320_mel_recall": 0.8443,
+  "raw_mel_recall": 0.8197
+}

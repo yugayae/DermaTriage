@@ -1,0 +1,69 @@
+{
+  "overall": {
+    "n_samples": 6924,
+    "subtype_macro_f1": 0.662,
+    "subtype_balanced_acc": 0.6495,
+    "mel_recall": 0.5702,
+    "triage_macro_f1": 0.7821,
+    "triage_binary_roc_auc": 0.8997,
+    "per_class_f1": {
+      "bcc": 0.8523,
+      "scc": 0.4992,
+      "ack": 0.695,
+      "sek": 0.5714,
+      "mel": 0.6076,
+      "nev": 0.7463
+    },
+    "per_class_recall": {
+      "bcc": 0.8813,
+      "scc": 0.4688,
+      "ack": 0.6609,
+      "sek": 0.5559,
+      "mel": 0.5702,
+      "nev": 0.7598
+    }
+  },
+  "by_dataset": {
+    "isic_clinical": {
+      "n_samples": 69,
+      "subtype_macro_f1": 0.6537,
+      "triage_macro_f1": 0.531,
+      "mel_recall": 0.4444,
+      "triage_binary_roc_auc": 0.9358
+    },
+    "isic_milk": {
+      "n_samples": 4744,
+      "subtype_macro_f1": 0.5781,
+      "triage_macro_f1": 0.6581,
+      "mel_recall": 0.5333,
+      "triage_binary_roc_auc": 0.8827
+    },
+    "mednode": {
+      "n_samples": 147,
+      "subtype_macro_f1": 0.8544,
+      "triage_macro_f1": 0.8319,
+      "mel_recall": 0.8095,
+      "triage_binary_roc_auc": 0.932
+    },
+    "pad_ufes_20": {
+      "n_samples": 1964,
+      "subtype_macro_f1": 0.6823,
+      "triage_macro_f1": 0.8116,
+      "mel_recall": 0.6522,
+      "triage_binary_roc_auc": 0.9088
+    }
+  },
+  "exp_name": "s35g_v2_autocrop_convnext_tiny_5fold",
+  "backbone": "convnext_tiny",
+  "mode": "fine_tuning",
+  "loss_type": "weighted_ce",
+  "augment_mode": "strong",
+  "folds_run": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "elapsed_sec": 1511.5
+}

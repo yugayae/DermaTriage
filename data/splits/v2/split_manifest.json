@@ -1,0 +1,25 @@
+{
+  "dev_pool_images": 6924,
+  "internal_test_images": 367,
+  "external_test_ddi_images": 656,
+  "patient_leakage_dev_vs_internal_test": 0,
+  "fold_leakage_total": 0,
+  "sha256_duplicates_in_pool": 0,
+  "sha256_overlap_with_ddi": 0,
+  "dev_class_counts": {
+    "bcc": 3261,
+    "nev": 1049,
+    "ack": 755,
+    "scc": 674,
+    "sek": 608,
+    "mel": 577
+  },
+  "internal_test_class_counts": {
+    "bcc": 135,
+    "ack": 98,
+    "nev": 65,
+    "sek": 30,
+    "scc": 24,
+    "mel": 15
+  }
+}

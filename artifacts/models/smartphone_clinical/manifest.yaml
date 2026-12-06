@@ -1,6 +1,20 @@
 profile: smartphone_clinical
-version: 2.0.0-fusion
-backbone: efficientnet_b0
+version: 1.0.0
+architecture: DermaTriageEnsembleONNX (ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small)
+ensemble_backbones:
+- convnext_tiny
+- swin_tiny_patch4_window7_224
+- vit_small_patch14_dinov2
+training_protocol: 100pct_dev_pool_retrained_from_5fold_cv_median_epoch
+median_epochs_per_backbone:
+  convnext_tiny: 8
+  swin_tiny: 10
+  dinov2_small: 11
+onnx_file: model.onnx
+onnx_sha256: fb666855effdf349d2dd174a51655a90c2b89f8781e0ecf841988559a0a37363
+knn_index_file: knn_index.npz
+knn_index_sha256: d87690cc4122dc76e7b0cb1ac5c0b62f853be8b8340b6f33376fecefbab4ce26
+knn_index_count: 2033
 classes:
 - bcc
 - scc
@@ -8,6 +22,10 @@ classes:
 - sek
 - mel
 - nev
+triage_zones:
+- malignant
+- precancer
+- benign
 input_size:
 - 3
 - 224
@@ -21,70 +39,24 @@ normalization:
   - 0.229
   - 0.224
   - 0.225
-temperature: 1.5812816619873047
+temperature: 1.0
+calibration_inside_onnx:
+  temperature_subtype: 0.8262
+  temperature_triage: 0.8583
+  oof_ece_subtype: 0.0096
+  oof_ece_triage: 0.0103
 thresholds:
   tau_abstain: 0.4
+  tau_malignant: 0.35
   tau_referral_melanoma: 0.2
-onnx_parity_max_diff: 3.6835670471191406e-05
-sha256: 9e66c808308df2a954b6da50bac262e6864997bfee7bb6dd79830da8de3faace
-metrics:
-  test_accuracy: 0.6445086705202312
-  test_macro_f1: 0.5081545420565879
-  val_best_f1: 0.5593184593184594
-  melanoma_recall: 0.25
-  test_report:
-    bcc:
-      precision: 0.732824427480916
-      recall: 0.7559055118110236
-      f1-score: 0.7441860465116279
-      support: 127.0
-    scc:
-      precision: 0.07407407407407407
-      recall: 0.07407407407407407
-      f1-score: 0.07407407407407407
-      support: 27.0
-    ack:
-      precision: 0.7578947368421053
-      recall: 0.6728971962616822
-      f1-score: 0.7128712871287128
-      support: 107.0
-    sek:
-      precision: 0.5454545454545454
-      recall: 0.6486486486486487
-      f1-score: 0.5925925925925926
-      support: 37.0
-    mel:
-      precision: 0.2857142857142857
-      recall: 0.25
-      f1-score: 0.26666666666666666
-      support: 8.0
-    nev:
-      precision: 0.6428571428571429
-      recall: 0.675
-      f1-score: 0.6585365853658537
-      support: 40.0
-    accuracy: 0.6445086705202312
-    macro avg:
-      precision: 0.5064698687371781
-      recall: 0.5127542384659048
-      f1-score: 0.5081545420565879
-      support: 346.0
-    weighted avg:
-      precision: 0.6483966974393057
-      recall: 0.6445086705202312
-      f1-score: 0.6450565846926081
-      support: 346.0
-fusion_head_onnx: fusion_head.onnx
-fusion_head_sha256: 5ea01b618947f2faecd3968ba0c07b607c35d755acffe528f33b81cf3f321b35
-biopsy_atlas_index: biopsy_atlas_index.pt
-fusion_metrics_exp018:
-  global_5fold_oof_macro_f1: 0.7161
-  pad_ufes20_5fold_oof_macro_f1: 0.7079
-  oof_triage_roc_auc_with_ack: 0.9453
-  oof_triage_roc_auc_no_ack: 0.9917
-  oof_melanoma_recall_tau015: 0.8944
-  oof_melanoma_specificity_tau015: 0.953
-  oof_melanoma_recall_tau005: 0.9577
-  stanford_ddi_in_scope_roc_auc: 0.825
-  stanford_ddi_all_656_roc_auc: 0.7348
-  onnx_fusion_parity_max_diff: 3.5762786865234375e-07
+  tau_precancer: 0.25
+  tau_benign: 0.75
+  triage_entropy_limit: 0.75
+quality_filters:
+  min_dimension: 128
+  blur_laplacian_threshold: 15.0
+cpu_benchmark_onnxruntime:
+  mean_ms: 106.05
+  p95_ms: 112.11
+  runs: 50
+  parity_max_abs_diff: 1.0e-06

@@ -1,0 +1,526 @@
+{
+  "coreset_and_resolution_ablation": [
+    {
+      "scan_resolution": 224,
+      "grid_dimension": "16x16",
+      "coreset_ratio_pct": 1.0,
+      "coreset_vectors": 19,
+      "memory_kb": 0.89,
+      "pixel_auroc_mean": 0.9146,
+      "pixel_iou_mean": 0.1532,
+      "roi_center_hit_rate_pct": 85.56,
+      "cpu_latency_ms": 93.04
+    },
+    {
+      "scan_resolution": 224,
+      "grid_dimension": "16x16",
+      "coreset_ratio_pct": 5.0,
+      "coreset_vectors": 96,
+      "memory_kb": 4.5,
+      "pixel_auroc_mean": 0.9566,
+      "pixel_iou_mean": 0.1749,
+      "roi_center_hit_rate_pct": 87.78,
+      "cpu_latency_ms": 92.84
+    },
+    {
+      "scan_resolution": 224,
+      "grid_dimension": "16x16",
+      "coreset_ratio_pct": 10.0,
+      "coreset_vectors": 192,
+      "memory_kb": 9.0,
+      "pixel_auroc_mean": 0.9553,
+      "pixel_iou_mean": 0.1719,
+      "roi_center_hit_rate_pct": 85.56,
+      "cpu_latency_ms": 92.29
+    },
+    {
+      "scan_resolution": 224,
+      "grid_dimension": "16x16",
+      "coreset_ratio_pct": 25.0,
+      "coreset_vectors": 480,
+      "memory_kb": 22.5,
+      "pixel_auroc_mean": 0.9538,
+      "pixel_iou_mean": 0.1696,
+      "roi_center_hit_rate_pct": 83.33,
+      "cpu_latency_ms": 92.97
+    },
+    {
+      "scan_resolution": 320,
+      "grid_dimension": "22x22",
+      "coreset_ratio_pct": 1.0,
+      "coreset_vectors": 19,
+      "memory_kb": 0.89,
+      "pixel_auroc_mean": 0.9089,
+      "pixel_iou_mean": 0.1475,
+      "roi_center_hit_rate_pct": 81.11,
+      "cpu_latency_ms": 173.89
+    },
+    {
+      "scan_resolution": 320,
+      "grid_dimension": "22x22",
+      "coreset_ratio_pct": 5.0,
+      "coreset_vectors": 96,
+      "memory_kb": 4.5,
+      "pixel_auroc_mean": 0.9486,
+      "pixel_iou_mean": 0.1701,
+      "roi_center_hit_rate_pct": 86.67,
+      "cpu_latency_ms": 175.32
+    },
+    {
+      "scan_resolution": 320,
+      "grid_dimension": "22x22",
+      "coreset_ratio_pct": 10.0,
+      "coreset_vectors": 192,
+      "memory_kb": 9.0,
+      "pixel_auroc_mean": 0.9489,
+      "pixel_iou_mean": 0.1689,
+      "roi_center_hit_rate_pct": 86.67,
+      "cpu_latency_ms": 176.85
+    },
+    {
+      "scan_resolution": 320,
+      "grid_dimension": "22x22",
+      "coreset_ratio_pct": 25.0,
+      "coreset_vectors": 480,
+      "memory_kb": 22.5,
+      "pixel_auroc_mean": 0.9463,
+      "pixel_iou_mean": 0.1662,
+      "roi_center_hit_rate_pct": 85.56,
+      "cpu_latency_ms": 177.57
+    },
+    {
+      "scan_resolution": 448,
+      "grid_dimension": "32x32",
+      "coreset_ratio_pct": 1.0,
+      "coreset_vectors": 19,
+      "memory_kb": 0.89,
+      "pixel_auroc_mean": 0.9111,
+      "pixel_iou_mean": 0.1478,
+      "roi_center_hit_rate_pct": 87.78,
+      "cpu_latency_ms": 357.37
+    },
+    {
+      "scan_resolution": 448,
+      "grid_dimension": "32x32",
+      "coreset_ratio_pct": 5.0,
+      "coreset_vectors": 96,
+      "memory_kb": 4.5,
+      "pixel_auroc_mean": 0.9451,
+      "pixel_iou_mean": 0.1653,
+      "roi_center_hit_rate_pct": 86.67,
+      "cpu_latency_ms": 356.49
+    },
+    {
+      "scan_resolution": 448,
+      "grid_dimension": "32x32",
+      "coreset_ratio_pct": 10.0,
+      "coreset_vectors": 192,
+      "memory_kb": 9.0,
+      "pixel_auroc_mean": 0.9452,
+      "pixel_iou_mean": 0.1648,
+      "roi_center_hit_rate_pct": 87.78,
+      "cpu_latency_ms": 358.25
+    },
+    {
+      "scan_resolution": 448,
+      "grid_dimension": "32x32",
+      "coreset_ratio_pct": 25.0,
+      "coreset_vectors": 480,
+      "memory_kb": 22.5,
+      "pixel_auroc_mean": 0.9431,
+      "pixel_iou_mean": 0.163,
+      "roi_center_hit_rate_pct": 87.78,
+      "cpu_latency_ms": 359.03
+    }
+  ],
+  "multiscale_distant_shot_recovery": [
+    {
+      "distance_scale": "1.0x",
+      "distance_factor": 1.0,
+      "approx_lesion_area_pct": 35.0,
+      "roi_center_hit_rate_pct": 100.0,
+      "baseline_sub_macro_f1": 0.9201,
+      "autocrop_sub_macro_f1": 0.9199,
+      "baseline_bal_acc": 0.9208,
+      "autocrop_bal_acc": 0.9208,
+      "baseline_triage_auc": 0.9983,
+      "autocrop_triage_auc": 0.9972,
+      "baseline_mel_red_recall": 1.0,
+      "autocrop_mel_red_recall": 1.0,
+      "delta_sub_macro_f1_pp": -0.02,
+      "delta_mel_red_recall_pp": 0.0
+    },
+    {
+      "distance_scale": "2.0x",
+      "distance_factor": 2.0,
+      "approx_lesion_area_pct": 8.75,
+      "roi_center_hit_rate_pct": 65.0,
+      "baseline_sub_macro_f1": 0.5524,
+      "autocrop_sub_macro_f1": 0.5965,
+      "baseline_bal_acc": 0.575,
+      "autocrop_bal_acc": 0.6,
+      "baseline_triage_auc": 0.8574,
+      "autocrop_triage_auc": 0.8696,
+      "baseline_mel_red_recall": 0.875,
+      "autocrop_mel_red_recall": 0.825,
+      "delta_sub_macro_f1_pp": 4.41,
+      "delta_mel_red_recall_pp": -5.0
+    },
+    {
+      "distance_scale": "3.0x",
+      "distance_factor": 3.0,
+      "approx_lesion_area_pct": 3.89,
+      "roi_center_hit_rate_pct": 88.75,
+      "baseline_sub_macro_f1": 0.3659,
+      "autocrop_sub_macro_f1": 0.7221,
+      "baseline_bal_acc": 0.4208,
+      "autocrop_bal_acc": 0.725,
+      "baseline_triage_auc": 0.7751,
+      "autocrop_triage_auc": 0.9376,
+      "baseline_mel_red_recall": 0.675,
+      "autocrop_mel_red_recall": 0.85,
+      "delta_sub_macro_f1_pp": 35.62,
+      "delta_mel_red_recall_pp": 17.5
+    },
+    {
+      "distance_scale": "4.0x",
+      "distance_factor": 4.0,
+      "approx_lesion_area_pct": 2.19,
+      "roi_center_hit_rate_pct": 88.75,
+      "baseline_sub_macro_f1": 0.314,
+      "autocrop_sub_macro_f1": 0.7807,
+      "baseline_bal_acc": 0.3667,
+      "autocrop_bal_acc": 0.7792,
+      "baseline_triage_auc": 0.7053,
+      "autocrop_triage_auc": 0.9494,
+      "baseline_mel_red_recall": 0.55,
+      "autocrop_mel_red_recall": 0.925,
+      "delta_sub_macro_f1_pp": 46.67,
+      "delta_mel_red_recall_pp": 37.5
+    }
+  ],
+  "real_wide_originals_summary": {
+    "total_audited": 99,
+    "distant_auto_cropped_count": 99,
+    "isic_5009385_case": {
+      "image_id": "ISIC_5009385",
+      "dataset": "isic_clinical",
+      "true_subtype": "nev",
+      "true_triage": "benign",
+      "original_resolution": "3264x2448",
+      "regime": "distant_auto_cropped",
+      "lesion_area_pct": 0.02,
+      "crop_area_pct": 0.91,
+      "resolution_gain_factor": 9.1,
+      "ita_degrees": 57.94,
+      "ita_group": "Very Light (FST I)",
+      "full_frame_true_subtype_prob": 0.7844,
+      "autocrop_true_subtype_prob": 0.8889,
+      "full_frame_true_triage_prob": 0.8035,
+      "autocrop_true_triage_prob": 0.9485,
+      "full_frame_pred": "nev",
+      "autocrop_pred": "nev",
+      "padded_crop_xyxy_orig": [
+        1654,
+        879,
+        1923,
+        1148
+      ],
+      "bbox_xyxy_orig": [
+        1763,
+        989,
+        1814,
+        1038
+      ]
+    },
+    "mean_resolution_gain_on_distant": 6.77
+  },
+  "fitzpatrick17k_distant_watermark_showcase": {
+    "n_evaluated": 7,
+    "mean_resolution_gain_factor": 2.31,
+    "mean_sfs_watermark_removed_pct": 91.1,
+    "mean_true_triage_prob_before": 0.8437,
+    "mean_true_triage_prob_after": 0.8285,
+    "top_cases": [
+      {
+        "image_id": "fitz_2023_8c3d26",
+        "true_subtype": "scc",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 4,
+        "original_resolution": "485x364",
+        "lesion_area_pct": 0.22,
+        "crop_area_pct": 14.5,
+        "resolution_gain_factor": 2.27,
+        "ita_degrees": -46.65,
+        "ita_group": "Dark (FST VI)",
+        "sfs_watermark_removed_pct": 98.4,
+        "full_frame_true_subtype_prob": 0.4134,
+        "autocrop_true_subtype_prob": 0.2319,
+        "full_frame_true_triage_prob": 0.8066,
+        "autocrop_true_triage_prob": 0.7777,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          266,
+          188,
+          426,
+          348
+        ],
+        "bbox_xyxy_orig": [
+          330,
+          257,
+          362,
+          280
+        ]
+      },
+      {
+        "image_id": "fitz_2347_52514f",
+        "true_subtype": "bcc",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 4,
+        "original_resolution": "485x364",
+        "lesion_area_pct": 0.1,
+        "crop_area_pct": 14.5,
+        "resolution_gain_factor": 2.27,
+        "ita_degrees": 14.13,
+        "ita_group": "Tan (FST IV)",
+        "sfs_watermark_removed_pct": 99.2,
+        "full_frame_true_subtype_prob": 0.8364,
+        "autocrop_true_subtype_prob": 0.9576,
+        "full_frame_true_triage_prob": 0.8171,
+        "autocrop_true_triage_prob": 0.9461,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          151,
+          90,
+          311,
+          250
+        ],
+        "bbox_xyxy_orig": [
+          222,
+          161,
+          240,
+          178
+        ]
+      },
+      {
+        "image_id": "fitz_2270_1aec33",
+        "true_subtype": "scc",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 3,
+        "original_resolution": "485x364",
+        "lesion_area_pct": 0.03,
+        "crop_area_pct": 14.5,
+        "resolution_gain_factor": 2.27,
+        "ita_degrees": 27.72,
+        "ita_group": "Tan (FST IV)",
+        "sfs_watermark_removed_pct": 93.4,
+        "full_frame_true_subtype_prob": 0.0641,
+        "autocrop_true_subtype_prob": 0.0731,
+        "full_frame_true_triage_prob": 0.9087,
+        "autocrop_true_triage_prob": 0.881,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          166,
+          130,
+          326,
+          290
+        ],
+        "bbox_xyxy_orig": [
+          238,
+          205,
+          255,
+          214
+        ]
+      },
+      {
+        "image_id": "fitz_1913_3fbb46",
+        "true_subtype": "nev",
+        "true_triage": "benign",
+        "fitzpatrick_scale": 5,
+        "original_resolution": "483x366",
+        "lesion_area_pct": 0.19,
+        "crop_area_pct": 14.48,
+        "resolution_gain_factor": 2.29,
+        "ita_degrees": 28.08,
+        "ita_group": "Intermediate (FST III)",
+        "sfs_watermark_removed_pct": 100.0,
+        "full_frame_true_subtype_prob": 0.852,
+        "autocrop_true_subtype_prob": 0.316,
+        "full_frame_true_triage_prob": 0.9201,
+        "autocrop_true_triage_prob": 0.6569,
+        "full_frame_pred": "nev",
+        "autocrop_pred": "mel",
+        "padded_crop_xyxy_orig": [
+          156,
+          122,
+          316,
+          282
+        ],
+        "bbox_xyxy_orig": [
+          221,
+          191,
+          252,
+          213
+        ]
+      },
+      {
+        "image_id": "fitz_1916_13aa2d",
+        "true_subtype": "mel",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 4,
+        "original_resolution": "473x374",
+        "lesion_area_pct": 0.07,
+        "crop_area_pct": 14.47,
+        "resolution_gain_factor": 2.34,
+        "ita_degrees": 19.56,
+        "ita_group": "Tan (FST IV)",
+        "sfs_watermark_removed_pct": 99.6,
+        "full_frame_true_subtype_prob": 0.0193,
+        "autocrop_true_subtype_prob": 0.0185,
+        "full_frame_true_triage_prob": 0.9612,
+        "autocrop_true_triage_prob": 0.7942,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          112,
+          118,
+          272,
+          278
+        ],
+        "bbox_xyxy_orig": [
+          187,
+          187,
+          197,
+          209
+        ]
+      },
+      {
+        "image_id": "fitz_2348_399d92",
+        "true_subtype": "bcc",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 4,
+        "original_resolution": "485x364",
+        "lesion_area_pct": 0.04,
+        "crop_area_pct": 14.5,
+        "resolution_gain_factor": 2.27,
+        "ita_degrees": 5.75,
+        "ita_group": "Brown (FST V)",
+        "sfs_watermark_removed_pct": 89.2,
+        "full_frame_true_subtype_prob": 0.5469,
+        "autocrop_true_subtype_prob": 0.8938,
+        "full_frame_true_triage_prob": 0.5164,
+        "autocrop_true_triage_prob": 0.7912,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          177,
+          130,
+          337,
+          290
+        ],
+        "bbox_xyxy_orig": [
+          250,
+          206,
+          264,
+          214
+        ]
+      },
+      {
+        "image_id": "fitz_2291_b18b6e",
+        "true_subtype": "bcc",
+        "true_triage": "malignant",
+        "fitzpatrick_scale": 1,
+        "original_resolution": "397x445",
+        "lesion_area_pct": 0.13,
+        "crop_area_pct": 14.49,
+        "resolution_gain_factor": 2.48,
+        "ita_degrees": 56.08,
+        "ita_group": "Very Light (FST I)",
+        "sfs_watermark_removed_pct": 57.9,
+        "full_frame_true_subtype_prob": 0.867,
+        "autocrop_true_subtype_prob": 0.9076,
+        "full_frame_true_triage_prob": 0.9757,
+        "autocrop_true_triage_prob": 0.9521,
+        "full_frame_pred": "bcc",
+        "autocrop_pred": "bcc",
+        "padded_crop_xyxy_orig": [
+          162,
+          160,
+          322,
+          320
+        ],
+        "bbox_xyxy_orig": [
+          230,
+          230,
+          253,
+          250
+        ]
+      }
+    ]
+  },
+  "leave_one_type_out_loto": [
+    {
+      "held_out_class": "mel",
+      "n_samples": 577,
+      "loto_anomaly_auroc_vs_benign": 0.6098,
+      "visual_only_capture_rate_pct": 83.19,
+      "coreset_anomaly_capture_rate_pct": 42.98,
+      "combined_fail_safe_capture_rate_pct": 85.96,
+      "false_reassurance_green_before_pct": 16.81,
+      "false_reassurance_green_after_pct": 14.04
+    },
+    {
+      "held_out_class": "scc",
+      "n_samples": 674,
+      "loto_anomaly_auroc_vs_benign": 0.7758,
+      "visual_only_capture_rate_pct": 98.81,
+      "coreset_anomaly_capture_rate_pct": 69.29,
+      "combined_fail_safe_capture_rate_pct": 99.41,
+      "false_reassurance_green_before_pct": 1.19,
+      "false_reassurance_green_after_pct": 0.59
+    },
+    {
+      "held_out_class": "bcc",
+      "n_samples": 3261,
+      "loto_anomaly_auroc_vs_benign": 0.6729,
+      "visual_only_capture_rate_pct": 99.54,
+      "coreset_anomaly_capture_rate_pct": 48.6,
+      "combined_fail_safe_capture_rate_pct": 99.82,
+      "false_reassurance_green_before_pct": 0.46,
+      "false_reassurance_green_after_pct": 0.18
+    },
+    {
+      "held_out_class": "ack",
+      "n_samples": 755,
+      "loto_anomaly_auroc_vs_benign": 0.7372,
+      "visual_only_capture_rate_pct": 98.94,
+      "coreset_anomaly_capture_rate_pct": 55.63,
+      "combined_fail_safe_capture_rate_pct": 99.47,
+      "false_reassurance_green_before_pct": 1.06,
+      "false_reassurance_green_after_pct": 0.53
+    }
+  ],
+  "conformal_prediction_5fold_oof": {
+    "target_coverage": 0.95,
+    "mean_qhat_5fold": 0.9445,
+    "empirical_coverage_all_6924": 0.9499,
+    "empirical_coverage_melanoma_577": 0.9116,
+    "mean_prediction_set_size": 2.104,
+    "melanoma_green_frr_before_conformal_pct": 16.81,
+    "melanoma_green_frr_after_conformal_pct": 5.55
+  },
+  "isic_clinical_unmapped_1220_ood_benchmark": {
+    "n_unmapped_evaluated": 346,
+    "n_in_distribution_reference": 1585,
+    "ood_anomaly_auroc": 0.948,
+    "mean_id_anomaly_score": 0.3855,
+    "mean_ood_anomaly_score": 0.6501,
+    "naive_green_zone_rate_on_unknown_diseases_pct": 9.54,
+    "anomaly_guarded_green_zone_rate_pct": 0.29,
+    "unknown_diseases_routed_to_doctor_review_pct": 99.71
+  },
+  "elapsed_sec": 1076.6
+}

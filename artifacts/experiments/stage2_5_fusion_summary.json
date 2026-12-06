@@ -1,0 +1,47 @@
+{
+  "fusion_method": "aligned_5fold_oof_probability_fusion",
+  "cpu_latency_ms_pytorch_fp32": {
+    "effnet_b0": 19.6,
+    "convnext_tiny": 41.6,
+    "swin_tiny": 48.8,
+    "dinov2_small": 42.4,
+    "biomedclip": 115.8
+  },
+  "best_single": {
+    "group": "1_single",
+    "n_models": 1,
+    "combo": "convnext_tiny",
+    "est_cpu_ms": 41.6,
+    "sub_Macro_F1": 0.6682,
+    "Bal_Acc": 0.6661,
+    "mel_Recall": 0.5477,
+    "mel_F1": 0.5951,
+    "tri_Macro_F1": 0.7939,
+    "Triage_ROC_AUC": 0.9054
+  },
+  "best_pair": {
+    "group": "2_pair",
+    "n_models": 2,
+    "combo": "convnext_tiny + swin_tiny",
+    "est_cpu_ms": 90.4,
+    "sub_Macro_F1": 0.6871,
+    "Bal_Acc": 0.6798,
+    "mel_Recall": 0.5754,
+    "mel_F1": 0.6276,
+    "tri_Macro_F1": 0.8021,
+    "Triage_ROC_AUC": 0.9178
+  },
+  "best_triple": {
+    "group": "3_triple",
+    "n_models": 3,
+    "combo": "convnext_tiny + swin_tiny + dinov2_small",
+    "est_cpu_ms": 132.8,
+    "sub_Macro_F1": 0.6898,
+    "Bal_Acc": 0.6801,
+    "mel_Recall": 0.5806,
+    "mel_F1": 0.6309,
+    "tri_Macro_F1": 0.8058,
+    "Triage_ROC_AUC": 0.9216
+  },
+  "elapsed_sec": 1.12
+}

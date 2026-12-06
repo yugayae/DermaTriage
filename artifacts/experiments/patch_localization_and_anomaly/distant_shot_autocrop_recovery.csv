@@ -1,0 +1,5 @@
+distance_scale,distance_factor,approx_lesion_area_pct,roi_center_hit_rate_pct,baseline_sub_macro_f1,autocrop_sub_macro_f1,baseline_bal_acc,autocrop_bal_acc,baseline_triage_auc,autocrop_triage_auc,baseline_mel_red_recall,autocrop_mel_red_recall,delta_sub_macro_f1_pp,delta_mel_red_recall_pp
+1.0x,1.0,35.0,100.0,0.9201,0.9199,0.9208,0.9208,0.9983,0.9972,1.0,1.0,-0.02,0.0
+2.0x,2.0,8.75,65.0,0.5524,0.5965,0.575,0.6,0.8574,0.8696,0.875,0.825,4.41,-5.0
+3.0x,3.0,3.89,88.75,0.3659,0.7221,0.4208,0.725,0.7751,0.9376,0.675,0.85,35.62,17.5
+4.0x,4.0,2.19,88.75,0.314,0.7807,0.3667,0.7792,0.7053,0.9494,0.55,0.925,46.67,37.5

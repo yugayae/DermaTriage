@@ -1,6 +1,6 @@
 {
-  "welcome_title": "👋 Welcome to SkinAI Research System!",
-  "disclaimer_text": "⚠️ **Important Clinical Notice:**\nSkinAI is an experimental research system for automated skin lesion image analysis powered by neural networks.\n\n• This bot is **NOT** a medical device;\n• This bot **DOES NOT** provide diagnoses or triage advice;\n• All outputs represent **model probability estimates**;\n• Under no circumstances does this bot replace an in-person consultation with a certified dermatologist or oncologist.",
+  "welcome_title": "👋 Welcome to DermaTriage Research System!",
+  "disclaimer_text": "⚠️ **Important Clinical Notice:**\nDermaTriage is an experimental research system for automated skin lesion image analysis powered by neural networks.\n\n• This bot is **NOT** a medical device;\n• This bot **DOES NOT** provide diagnoses or triage advice;\n• All outputs represent **model probability estimates**;\n• Under no circumstances does this bot replace an in-person consultation with a certified dermatologist or oncologist.",
   "disclaimer_agree_btn": "✅ Understood and agreed",
   "disclaimer_accepted": "Thank you! You may now send a close-up photo of the skin lesion.",
   "help_text": "📖 **Guidelines for Capturing Quality Skin Photos:**\n\n1. **Lighting:** Use natural diffused daylight without harsh shadows or flashlight glare.\n2. **Focus:** Ensure camera is sharply focused on the lesion (no motion blur).\n3. **Distance:** Hold phone 10–15 cm from skin. Lesion should occupy the center.\n4. **Format:** You can send standard photos or uncompressed documents.\n\n⚙️ **Commands:**\n/start — Restart and accept terms\n/help — Photo capture instructions\n/profile — Select profile (smartphone / dermoscopy)\n/language — Switch language (RU / EN / KO)",
@@ -39,7 +39,7 @@
   "pdf_expired_error": "⚠️ Session expired. Please send a new photo to generate a memo.",
   "session_expired": "⚠️ Session expired. Please send a new skin photo.",
   "invalid_image_format": "⚠️ Please send an image file (JPEG, PNG, or WebP).",
-  "pilot_mode_restricted": "🔒 **Closed Pilot Testing Mode**\n\nSkinAI Bot is currently restricted to participants of the closed clinical pilot.\n\nYour Telegram ID: `{user_id}`.\nTo request access, please share your ID with the project coordinator.",
+  "pilot_mode_restricted": "🔒 **Closed Pilot Testing Mode**\n\nDermaTriage Bot is currently restricted to participants of the closed clinical pilot.\n\nYour Telegram ID: `{user_id}`.\nTo request access, please share your ID with the project coordinator.",
   "btn_skip": "Skip",
   "age_step_prompt": "👤 **Clinical Context (Step 1/2):**\nSelect approximate patient age group:",
   "site_step_prompt": "📍 **Clinical Context (Step 2/2):**\nSelect anatomical lesion site:",

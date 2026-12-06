@@ -1,0 +1,13 @@
+{
+  "short_name": "dinov2_small",
+  "backbone": "vit_small_patch14_dinov2",
+  "training_samples": 6924,
+  "epochs": 11,
+  "loss_type": "weighted_ce",
+  "lr": 0.0003229017865534375,
+  "backbone_lr_mult": 0.05,
+  "weight_decay": 0.0194613758623959,
+  "dropout": 0.25,
+  "lambda_triage": 0.8,
+  "elapsed_sec": 444.0
+}

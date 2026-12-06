@@ -1,0 +1,366 @@
+{
+  "ensemble_models": [
+    "convnext_tiny",
+    "swin_tiny",
+    "dinov2_small"
+  ],
+  "calibration_subtype": {
+    "nll_before": 0.6932,
+    "nll_after": 0.6786,
+    "ece_before": 0.0576,
+    "ece_after": 0.0096,
+    "temp_global": 0.8262,
+    "temp_fold_mean": 0.8261,
+    "temp_fold_std": 0.0059
+  },
+  "calibration_triage": {
+    "nll_before": 0.4135,
+    "nll_after": 0.4075,
+    "ece_before": 0.0263,
+    "ece_after": 0.0103,
+    "temp_global": 0.8583,
+    "temp_fold_mean": 0.8583,
+    "temp_fold_std": 0.0052
+  },
+  "threshold_sweep": [
+    {
+      "tau_malignant": 0.15,
+      "malignant_recall": 0.9566,
+      "mel_triage_recall": 0.7695,
+      "benign_specificity": 0.6427,
+      "red_zone_rate": 0.7514
+    },
+    {
+      "tau_malignant": 0.2,
+      "malignant_recall": 0.9455,
+      "mel_triage_recall": 0.7296,
+      "benign_specificity": 0.7043,
+      "red_zone_rate": 0.7247
+    },
+    {
+      "tau_malignant": 0.25,
+      "malignant_recall": 0.9344,
+      "mel_triage_recall": 0.6846,
+      "benign_specificity": 0.7435,
+      "red_zone_rate": 0.7055
+    },
+    {
+      "tau_malignant": 0.3,
+      "malignant_recall": 0.9231,
+      "mel_triage_recall": 0.6395,
+      "benign_specificity": 0.7695,
+      "red_zone_rate": 0.6889
+    },
+    {
+      "tau_malignant": 0.35,
+      "malignant_recall": 0.9116,
+      "mel_triage_recall": 0.6031,
+      "benign_specificity": 0.7906,
+      "red_zone_rate": 0.6737
+    },
+    {
+      "tau_malignant": 0.4,
+      "malignant_recall": 0.8983,
+      "mel_triage_recall": 0.5702,
+      "benign_specificity": 0.8099,
+      "red_zone_rate": 0.6574
+    },
+    {
+      "tau_malignant": 0.45,
+      "malignant_recall": 0.8865,
+      "mel_triage_recall": 0.5459,
+      "benign_specificity": 0.8328,
+      "red_zone_rate": 0.6425
+    },
+    {
+      "tau_malignant": 0.5,
+      "malignant_recall": 0.8759,
+      "mel_triage_recall": 0.5199,
+      "benign_specificity": 0.8479,
+      "red_zone_rate": 0.6298
+    },
+    {
+      "tau_malignant": 0.55,
+      "malignant_recall": 0.8606,
+      "mel_triage_recall": 0.4853,
+      "benign_specificity": 0.863,
+      "red_zone_rate": 0.6144
+    },
+    {
+      "tau_malignant": 0.6,
+      "malignant_recall": 0.8457,
+      "mel_triage_recall": 0.4575,
+      "benign_specificity": 0.8739,
+      "red_zone_rate": 0.5995
+    }
+  ],
+  "operating_point": {
+    "tau_malignant": 0.35,
+    "tau_mel": 0.2,
+    "tau_precancer": 0.25,
+    "tau_benign": 0.75,
+    "triage_entropy_limit": 0.75,
+    "oof_malignant_in_red_recall": 0.9393,
+    "oof_melanoma_in_red_recall": 0.8111,
+    "oof_melanoma_missed_to_green_rate": 0.1681,
+    "oof_malignant_missed_to_green_rate": 0.0266,
+    "oof_benign_specificity_not_red": 0.6723,
+    "oof_benign_in_green_rate": 0.5951,
+    "oof_precancer_in_yellow_or_red_rate": 0.9894,
+    "zone_distribution_pct": {
+      "red": 72.07,
+      "yellow": 11.84,
+      "green": 16.09
+    }
+  },
+  "ensemble_oof_metrics": {
+    "overall": {
+      "n_samples": 6924,
+      "subtype_macro_f1": 0.6898,
+      "subtype_balanced_acc": 0.6801,
+      "mel_recall": 0.5806,
+      "triage_macro_f1": 0.8058,
+      "triage_binary_roc_auc": 0.9215,
+      "per_class_f1": {
+        "bcc": 0.8587,
+        "scc": 0.5149,
+        "ack": 0.7366,
+        "sek": 0.6098,
+        "mel": 0.6309,
+        "nev": 0.7876
+      },
+      "per_class_recall": {
+        "bcc": 0.874,
+        "scc": 0.5134,
+        "ack": 0.7205,
+        "sek": 0.5707,
+        "mel": 0.5806,
+        "nev": 0.8217
+      }
+    },
+    "by_dataset": {
+      "isic_clinical": {
+        "n_samples": 69,
+        "subtype_macro_f1": 0.7363,
+        "triage_macro_f1": 0.5029,
+        "mel_recall": 0.5,
+        "triage_binary_roc_auc": 0.9383
+      },
+      "isic_milk": {
+        "n_samples": 4744,
+        "subtype_macro_f1": 0.6008,
+        "triage_macro_f1": 0.6703,
+        "mel_recall": 0.5378,
+        "triage_binary_roc_auc": 0.9064
+      },
+      "mednode": {
+        "n_samples": 147,
+        "subtype_macro_f1": 0.8806,
+        "triage_macro_f1": 0.8459,
+        "mel_recall": 0.8413,
+        "triage_binary_roc_auc": 0.9465
+      },
+      "pad_ufes_20": {
+        "n_samples": 1964,
+        "subtype_macro_f1": 0.7165,
+        "triage_macro_f1": 0.8432,
+        "mel_recall": 0.6739,
+        "triage_binary_roc_auc": 0.9307
+      }
+    }
+  },
+  "domain_classifier_probe": {
+    "convnext_tiny": {
+      "domain_accuracy": 0.9473,
+      "domain_balanced_acc": 0.6539,
+      "domain_macro_f1": 0.6788,
+      "within_fold_single_basis_bal_acc_mean": 0.5995,
+      "within_fold_single_basis_bal_acc_std": 0.0385
+    },
+    "swin_tiny": {
+      "domain_accuracy": 0.9545,
+      "domain_balanced_acc": 0.6649,
+      "domain_macro_f1": 0.688,
+      "within_fold_single_basis_bal_acc_mean": 0.6015,
+      "within_fold_single_basis_bal_acc_std": 0.0144
+    },
+    "dinov2_small": {
+      "domain_accuracy": 0.9282,
+      "domain_balanced_acc": 0.6001,
+      "domain_macro_f1": 0.6375,
+      "within_fold_single_basis_bal_acc_mean": 0.5482,
+      "within_fold_single_basis_bal_acc_std": 0.0429
+    }
+  },
+  "prior_shift_analysis": {
+    "full_dev_pool": [
+      {
+        "malignancy_prevalence_pct": 1.0,
+        "expected_red_zone_volume_pct": 31.8,
+        "expected_green_zone_volume_pct": 40.83,
+        "expected_yellow_zone_volume_pct": 27.37,
+        "red_zone_ppv_pct": 2.95,
+        "green_zone_npv_pct": 99.93,
+        "green_zone_false_omission_pct": 0.07
+      },
+      {
+        "malignancy_prevalence_pct": 2.0,
+        "expected_red_zone_volume_pct": 32.43,
+        "expected_green_zone_volume_pct": 40.44,
+        "expected_yellow_zone_volume_pct": 27.13,
+        "red_zone_ppv_pct": 5.79,
+        "green_zone_npv_pct": 99.87,
+        "green_zone_false_omission_pct": 0.13
+      },
+      {
+        "malignancy_prevalence_pct": 5.0,
+        "expected_red_zone_volume_pct": 34.31,
+        "expected_green_zone_volume_pct": 39.28,
+        "expected_yellow_zone_volume_pct": 26.4,
+        "red_zone_ppv_pct": 13.69,
+        "green_zone_npv_pct": 99.66,
+        "green_zone_false_omission_pct": 0.34
+      },
+      {
+        "malignancy_prevalence_pct": 10.0,
+        "expected_red_zone_volume_pct": 37.45,
+        "expected_green_zone_volume_pct": 37.36,
+        "expected_yellow_zone_volume_pct": 25.19,
+        "red_zone_ppv_pct": 25.08,
+        "green_zone_npv_pct": 99.29,
+        "green_zone_false_omission_pct": 0.71
+      },
+      {
+        "malignancy_prevalence_pct": 20.0,
+        "expected_red_zone_volume_pct": 43.73,
+        "expected_green_zone_volume_pct": 33.5,
+        "expected_yellow_zone_volume_pct": 22.77,
+        "red_zone_ppv_pct": 42.96,
+        "green_zone_npv_pct": 98.41,
+        "green_zone_false_omission_pct": 1.59
+      },
+      {
+        "malignancy_prevalence_pct": 65.16,
+        "expected_red_zone_volume_pct": 72.07,
+        "expected_green_zone_volume_pct": 16.09,
+        "expected_yellow_zone_volume_pct": 11.84,
+        "red_zone_ppv_pct": 84.93,
+        "green_zone_npv_pct": 89.23,
+        "green_zone_false_omission_pct": 10.77
+      }
+    ],
+    "clean_patient_id_pool": [
+      {
+        "malignancy_prevalence_pct": 1.0,
+        "expected_red_zone_volume_pct": 18.75,
+        "expected_green_zone_volume_pct": 33.28,
+        "expected_yellow_zone_volume_pct": 47.97,
+        "red_zone_ppv_pct": 4.78,
+        "green_zone_npv_pct": 99.95,
+        "green_zone_false_omission_pct": 0.05
+      },
+      {
+        "malignancy_prevalence_pct": 2.0,
+        "expected_red_zone_volume_pct": 19.47,
+        "expected_green_zone_volume_pct": 32.96,
+        "expected_yellow_zone_volume_pct": 47.57,
+        "red_zone_ppv_pct": 9.21,
+        "green_zone_npv_pct": 99.9,
+        "green_zone_false_omission_pct": 0.1
+      },
+      {
+        "malignancy_prevalence_pct": 5.0,
+        "expected_red_zone_volume_pct": 21.62,
+        "expected_green_zone_volume_pct": 32.0,
+        "expected_yellow_zone_volume_pct": 46.38,
+        "red_zone_ppv_pct": 20.73,
+        "green_zone_npv_pct": 99.75,
+        "green_zone_false_omission_pct": 0.25
+      },
+      {
+        "malignancy_prevalence_pct": 10.0,
+        "expected_red_zone_volume_pct": 25.19,
+        "expected_green_zone_volume_pct": 30.4,
+        "expected_yellow_zone_volume_pct": 44.4,
+        "red_zone_ppv_pct": 35.57,
+        "green_zone_npv_pct": 99.47,
+        "green_zone_false_omission_pct": 0.53
+      },
+      {
+        "malignancy_prevalence_pct": 20.0,
+        "expected_red_zone_volume_pct": 32.35,
+        "expected_green_zone_volume_pct": 27.2,
+        "expected_yellow_zone_volume_pct": 40.45,
+        "red_zone_ppv_pct": 55.4,
+        "green_zone_npv_pct": 98.81,
+        "green_zone_false_omission_pct": 1.19
+      },
+      {
+        "malignancy_prevalence_pct": 48.12,
+        "expected_red_zone_volume_pct": 52.48,
+        "expected_green_zone_volume_pct": 18.21,
+        "expected_yellow_zone_volume_pct": 29.31,
+        "red_zone_ppv_pct": 82.17,
+        "green_zone_npv_pct": 95.72,
+        "green_zone_false_omission_pct": 4.28
+      }
+    ]
+  },
+  "vladimir_soft_glasgow_logit_shift": [
+    {
+      "glasgow_score": 0,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.5122,
+      "melanoma_red_recall_full_pool": 0.8111,
+      "melanoma_red_recall_clean_pid": 0.8976,
+      "melanoma_green_frr_full_pool": 0.1681,
+      "melanoma_green_frr_clean_pid": 0.0866
+    },
+    {
+      "glasgow_score": 1,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.5717,
+      "melanoma_red_recall_full_pool": 0.818,
+      "melanoma_red_recall_clean_pid": 0.8976,
+      "melanoma_green_frr_full_pool": 0.1646,
+      "melanoma_green_frr_clean_pid": 0.0866
+    },
+    {
+      "glasgow_score": 2,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.6303,
+      "melanoma_red_recall_full_pool": 0.8215,
+      "melanoma_red_recall_clean_pid": 0.9055,
+      "melanoma_green_frr_full_pool": 0.149,
+      "melanoma_green_frr_clean_pid": 0.0866
+    },
+    {
+      "glasgow_score": 3,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.6884,
+      "melanoma_red_recall_full_pool": 0.8423,
+      "melanoma_red_recall_clean_pid": 0.9055,
+      "melanoma_green_frr_full_pool": 0.1109,
+      "melanoma_green_frr_clean_pid": 0.063
+    },
+    {
+      "glasgow_score": 4,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.7429,
+      "melanoma_red_recall_full_pool": 0.87,
+      "melanoma_red_recall_clean_pid": 0.9213,
+      "melanoma_green_frr_full_pool": 0.0763,
+      "melanoma_green_frr_clean_pid": 0.0394
+    },
+    {
+      "glasgow_score": 5,
+      "alpha": 0.45,
+      "mean_p_malignant_on_melanoma": 0.7928,
+      "melanoma_red_recall_full_pool": 0.9151,
+      "melanoma_red_recall_clean_pid": 0.9606,
+      "melanoma_green_frr_full_pool": 0.0451,
+      "melanoma_green_frr_clean_pid": 0.0236
+    }
+  ],
+  "elapsed_sec": 14.0
+}

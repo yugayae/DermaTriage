@@ -1,0 +1,649 @@
+{
+  "nested_ece_verification": {
+    "subtype_nested_ece": {
+      "pooled_ece_before": 0.0576,
+      "pooled_ece_after_nested": 0.0096,
+      "per_fold_ece_before_mean": 0.061,
+      "per_fold_ece_before_std": 0.008,
+      "per_fold_ece_after_mean": 0.0283,
+      "per_fold_ece_after_std": 0.0034,
+      "temp_global": 0.8262,
+      "temp_fold_mean": 0.8261,
+      "temp_fold_std": 0.0059,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_val": 1395,
+          "fitted_temp": 0.8325,
+          "ece_before": 0.0607,
+          "ece_after": 0.0236,
+          "nll_before": 0.6972,
+          "nll_after": 0.6782
+        },
+        {
+          "fold": 1,
+          "n_val": 1394,
+          "fitted_temp": 0.8165,
+          "ece_before": 0.0506,
+          "ece_after": 0.0292,
+          "nll_before": 0.704,
+          "nll_after": 0.6964
+        },
+        {
+          "fold": 2,
+          "n_val": 1376,
+          "fitted_temp": 0.8222,
+          "ece_before": 0.0569,
+          "ece_after": 0.0288,
+          "nll_before": 0.6731,
+          "nll_after": 0.6611
+        },
+        {
+          "fold": 3,
+          "n_val": 1374,
+          "fitted_temp": 0.8298,
+          "ece_before": 0.0749,
+          "ece_after": 0.0339,
+          "nll_before": 0.7078,
+          "nll_after": 0.6902
+        },
+        {
+          "fold": 4,
+          "n_val": 1385,
+          "fitted_temp": 0.8296,
+          "ece_before": 0.062,
+          "ece_after": 0.0261,
+          "nll_before": 0.6835,
+          "nll_after": 0.6667
+        }
+      ]
+    },
+    "triage_nested_ece": {
+      "pooled_ece_before": 0.0263,
+      "pooled_ece_after_nested": 0.0103,
+      "per_fold_ece_before_mean": 0.0336,
+      "per_fold_ece_before_std": 0.0069,
+      "per_fold_ece_after_mean": 0.0218,
+      "per_fold_ece_after_std": 0.0042,
+      "temp_global": 0.8583,
+      "temp_fold_mean": 0.8583,
+      "temp_fold_std": 0.0052,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_val": 1395,
+          "fitted_temp": 0.8619,
+          "ece_before": 0.0282,
+          "ece_after": 0.0163,
+          "nll_before": 0.4177,
+          "nll_after": 0.4104
+        },
+        {
+          "fold": 1,
+          "n_val": 1394,
+          "fitted_temp": 0.8536,
+          "ece_before": 0.0335,
+          "ece_after": 0.0206,
+          "nll_before": 0.4239,
+          "nll_after": 0.4196
+        },
+        {
+          "fold": 2,
+          "n_val": 1376,
+          "fitted_temp": 0.8528,
+          "ece_before": 0.0239,
+          "ece_after": 0.0292,
+          "nll_before": 0.4136,
+          "nll_after": 0.4095
+        },
+        {
+          "fold": 3,
+          "n_val": 1374,
+          "fitted_temp": 0.8666,
+          "ece_before": 0.0416,
+          "ece_after": 0.0217,
+          "nll_before": 0.4007,
+          "nll_after": 0.3918
+        },
+        {
+          "fold": 4,
+          "n_val": 1385,
+          "fitted_temp": 0.8565,
+          "ece_before": 0.0407,
+          "ece_after": 0.0213,
+          "nll_before": 0.4113,
+          "nll_after": 0.4059
+        }
+      ]
+    }
+  },
+  "conformal_mondrian_and_crc": {
+    "q_marginal_mean": 0.9445,
+    "q_mondrian_fold0_sample": {
+      "bcc": 0.8115,
+      "scc": 0.9566,
+      "ack": 0.9821,
+      "sek": 0.9783,
+      "mel": 0.9757,
+      "nev": 0.9428
+    },
+    "baseline_no_conformal_frr_pct": {
+      "malignant_green_frr_pct": 2.66,
+      "melanoma_green_frr_pct": 16.81,
+      "green_zone_pct": 16.09
+    },
+    "marginal_95": {
+      "method": "Marginal 95% Split-Conformal",
+      "marginal_coverage_pct": 94.99,
+      "mean_set_size": 2.104,
+      "malignant_green_frr_pct": 0.84,
+      "melanoma_green_frr_pct": 5.55,
+      "green_zone_pct": 9.13,
+      "benign_specificity_not_red_pct": 67.23,
+      "per_class": {
+        "bcc": {
+          "n": 3261,
+          "coverage_pct": 98.5,
+          "mean_set_size": 2.069
+        },
+        "scc": {
+          "n": 674,
+          "coverage_pct": 93.32,
+          "mean_set_size": 2.414
+        },
+        "ack": {
+          "n": 755,
+          "coverage_pct": 91.26,
+          "mean_set_size": 1.944
+        },
+        "sek": {
+          "n": 608,
+          "coverage_pct": 86.35,
+          "mean_set_size": 2.253
+        },
+        "mel": {
+          "n": 577,
+          "coverage_pct": 91.16,
+          "mean_set_size": 2.161
+        },
+        "nev": {
+          "n": 1049,
+          "coverage_pct": 94.95,
+          "mean_set_size": 2.012
+        }
+      },
+      "per_ita_group": {
+        "Light (>41°)": {
+          "n": 1736,
+          "coverage_pct": 95.51,
+          "mel_coverage_pct": 90.79,
+          "mean_set_size": 2.102
+        },
+        "Intermediate (28°..41°)": {
+          "n": 1057,
+          "coverage_pct": 94.99,
+          "mel_coverage_pct": 90.24,
+          "mean_set_size": 2.112
+        },
+        "Tan (10°..28°)": {
+          "n": 2163,
+          "coverage_pct": 95.1,
+          "mel_coverage_pct": 89.22,
+          "mean_set_size": 2.087
+        },
+        "Brown/Dark (≤10°)": {
+          "n": 1968,
+          "coverage_pct": 94.41,
+          "mel_coverage_pct": 93.75,
+          "mean_set_size": 2.122
+        }
+      }
+    },
+    "mondrian_95": {
+      "method": "Class-Conditional (Mondrian) 95% Split-Conformal",
+      "marginal_coverage_pct": 95.13,
+      "mean_set_size": 2.449,
+      "malignant_green_frr_pct": 0.47,
+      "melanoma_green_frr_pct": 2.25,
+      "green_zone_pct": 7.06,
+      "benign_specificity_not_red_pct": 67.23,
+      "per_class": {
+        "bcc": {
+          "n": 3261,
+          "coverage_pct": 95.09,
+          "mean_set_size": 2.567
+        },
+        "scc": {
+          "n": 674,
+          "coverage_pct": 94.51,
+          "mean_set_size": 2.694
+        },
+        "ack": {
+          "n": 755,
+          "coverage_pct": 95.63,
+          "mean_set_size": 1.989
+        },
+        "sek": {
+          "n": 608,
+          "coverage_pct": 95.56,
+          "mean_set_size": 2.48
+        },
+        "mel": {
+          "n": 577,
+          "coverage_pct": 95.32,
+          "mean_set_size": 2.359
+        },
+        "nev": {
+          "n": 1049,
+          "coverage_pct": 94.95,
+          "mean_set_size": 2.289
+        }
+      },
+      "per_ita_group": {
+        "Light (>41°)": {
+          "n": 1736,
+          "coverage_pct": 95.16,
+          "mel_coverage_pct": 97.37,
+          "mean_set_size": 2.384
+        },
+        "Intermediate (28°..41°)": {
+          "n": 1057,
+          "coverage_pct": 95.08,
+          "mel_coverage_pct": 93.9,
+          "mean_set_size": 2.486
+        },
+        "Tan (10°..28°)": {
+          "n": 2163,
+          "coverage_pct": 95.65,
+          "mel_coverage_pct": 94.01,
+          "mean_set_size": 2.466
+        },
+        "Brown/Dark (≤10°)": {
+          "n": 1968,
+          "coverage_pct": 94.56,
+          "mel_coverage_pct": 95.45,
+          "mean_set_size": 2.468
+        }
+      }
+    },
+    "conformal_risk_control_5fold": [
+      {
+        "target_alpha_malignant_frr_pct": 5.0,
+        "selected_lambda_mean": 0.5,
+        "oof_malignant_green_frr_pct": 0.84,
+        "oof_melanoma_green_frr_pct": 5.55,
+        "oof_cohort_false_reassurance_pct": 0.55,
+        "oof_green_zone_pct": 9.14,
+        "oof_benign_in_green_pct": 35.43
+      },
+      {
+        "target_alpha_malignant_frr_pct": 3.0,
+        "selected_lambda_mean": 0.5,
+        "oof_malignant_green_frr_pct": 0.84,
+        "oof_melanoma_green_frr_pct": 5.55,
+        "oof_cohort_false_reassurance_pct": 0.55,
+        "oof_green_zone_pct": 9.14,
+        "oof_benign_in_green_pct": 35.43
+      },
+      {
+        "target_alpha_malignant_frr_pct": 2.0,
+        "selected_lambda_mean": 0.5,
+        "oof_malignant_green_frr_pct": 0.84,
+        "oof_melanoma_green_frr_pct": 5.55,
+        "oof_cohort_false_reassurance_pct": 0.55,
+        "oof_green_zone_pct": 9.14,
+        "oof_benign_in_green_pct": 35.43
+      },
+      {
+        "target_alpha_malignant_frr_pct": 1.0,
+        "selected_lambda_mean": 0.577,
+        "oof_malignant_green_frr_pct": 0.84,
+        "oof_melanoma_green_frr_pct": 5.55,
+        "oof_cohort_false_reassurance_pct": 0.55,
+        "oof_green_zone_pct": 9.08,
+        "oof_benign_in_green_pct": 35.24
+      }
+    ]
+  },
+  "decision_curve_analysis": {
+    "dev_pool_malignant_prevalence_pct": 65.16,
+    "red_rule_tpr_pct": 93.93,
+    "red_rule_fpr_pct": 31.18,
+    "deployment_table": [
+      {
+        "setting": "Mobile Self-Check (1%)",
+        "prevalence_pct": 1.0,
+        "threshold_pt_pct": 2.0,
+        "red_zone_volume_pct": 31.8,
+        "red_zone_ppv_pct": 2.95,
+        "green_zone_npv_pct": 99.93,
+        "net_benefit_dermatriage": 0.0031,
+        "net_benefit_refer_all": -0.0102,
+        "delta_nb_vs_refer_all": 0.0133,
+        "unnecessary_referrals_avoided_per_100": 68.2
+      },
+      {
+        "setting": "Primary Care (3%)",
+        "prevalence_pct": 3.0,
+        "threshold_pt_pct": 3.0,
+        "red_zone_volume_pct": 33.06,
+        "red_zone_ppv_pct": 8.52,
+        "green_zone_npv_pct": 99.8,
+        "net_benefit_dermatriage": 0.0188,
+        "net_benefit_refer_all": 0.0,
+        "delta_nb_vs_refer_all": 0.0188,
+        "unnecessary_referrals_avoided_per_100": 66.9
+      },
+      {
+        "setting": "High-Risk Primary (5%)",
+        "prevalence_pct": 5.0,
+        "threshold_pt_pct": 5.0,
+        "red_zone_volume_pct": 34.31,
+        "red_zone_ppv_pct": 13.69,
+        "green_zone_npv_pct": 99.66,
+        "net_benefit_dermatriage": 0.0314,
+        "net_benefit_refer_all": 0.0,
+        "delta_nb_vs_refer_all": 0.0314,
+        "unnecessary_referrals_avoided_per_100": 65.7
+      },
+      {
+        "setting": "Teledermatology Triage (10%)",
+        "prevalence_pct": 10.0,
+        "threshold_pt_pct": 10.0,
+        "red_zone_volume_pct": 37.45,
+        "red_zone_ppv_pct": 25.08,
+        "green_zone_npv_pct": 99.29,
+        "net_benefit_dermatriage": 0.0627,
+        "net_benefit_refer_all": 0.0,
+        "delta_nb_vs_refer_all": 0.0627,
+        "unnecessary_referrals_avoided_per_100": 62.5
+      },
+      {
+        "setting": "Dermatology Clinic (25%)",
+        "prevalence_pct": 25.0,
+        "threshold_pt_pct": 20.0,
+        "red_zone_volume_pct": 46.86,
+        "red_zone_ppv_pct": 50.11,
+        "green_zone_npv_pct": 97.89,
+        "net_benefit_dermatriage": 0.1764,
+        "net_benefit_refer_all": 0.0625,
+        "delta_nb_vs_refer_all": 0.1139,
+        "unnecessary_referrals_avoided_per_100": 53.1
+      },
+      {
+        "setting": "Oncology Referral (50%)",
+        "prevalence_pct": 50.0,
+        "threshold_pt_pct": 30.0,
+        "red_zone_volume_pct": 62.55,
+        "red_zone_ppv_pct": 75.08,
+        "green_zone_npv_pct": 93.94,
+        "net_benefit_dermatriage": 0.4028,
+        "net_benefit_refer_all": 0.2857,
+        "delta_nb_vs_refer_all": 0.1171,
+        "unnecessary_referrals_avoided_per_100": 37.4
+      }
+    ]
+  },
+  "risk_coverage_controller": {
+    "cohort_n": 6924,
+    "summary": [
+      {
+        "policy": "Softmax MSP",
+        "aurc_subtype_pct": 10.282,
+        "aurc_triage_pct": 6.732,
+        "risk_sub_at_80pct_cov": 17.46,
+        "risk_tri_at_80pct_cov": 11.05,
+        "risk_sub_at_60pct_cov": 11.99,
+        "risk_tri_at_60pct_cov": 7.97
+      },
+      {
+        "policy": "Softmax + 1920D OOD",
+        "aurc_subtype_pct": 10.177,
+        "aurc_triage_pct": 5.774,
+        "risk_sub_at_80pct_cov": 17.93,
+        "risk_tri_at_80pct_cov": 9.42,
+        "risk_sub_at_60pct_cov": 11.31,
+        "risk_tri_at_60pct_cov": 6.31
+      },
+      {
+        "policy": "Softmax + Conformal",
+        "aurc_subtype_pct": 10.893,
+        "aurc_triage_pct": 6.595,
+        "risk_sub_at_80pct_cov": 17.86,
+        "risk_tri_at_80pct_cov": 9.69,
+        "risk_sub_at_60pct_cov": 12.73,
+        "risk_tri_at_60pct_cov": 7.27
+      },
+      {
+        "policy": "Full ReliabilityController",
+        "aurc_subtype_pct": 10.802,
+        "aurc_triage_pct": 6.111,
+        "risk_sub_at_80pct_cov": 18.02,
+        "risk_tri_at_80pct_cov": 9.19,
+        "risk_sub_at_60pct_cov": 12.42,
+        "risk_tri_at_60pct_cov": 6.4
+      }
+    ]
+  },
+  "honest_autocrop_baselines": [
+    {
+      "distance_scale": "2.0x",
+      "n_images": 240,
+      "method": "Full-Frame Resize",
+      "sub_macro_f1": 0.5524,
+      "bal_acc": 0.575,
+      "mel_red_recall": 0.875,
+      "triage_roc_auc": 0.8574,
+      "cpu_latency_ms": 120.44
+    },
+    {
+      "distance_scale": "2.0x",
+      "n_images": 240,
+      "method": "Center-Crop (50%)",
+      "sub_macro_f1": 0.8453,
+      "bal_acc": 0.8458,
+      "mel_red_recall": 1.0,
+      "triage_roc_auc": 0.976,
+      "cpu_latency_ms": 120.61
+    },
+    {
+      "distance_scale": "2.0x",
+      "n_images": 240,
+      "method": "2x2 Tiling (4 tiles)",
+      "sub_macro_f1": 0.6934,
+      "bal_acc": 0.7083,
+      "mel_red_recall": 0.925,
+      "triage_roc_auc": 0.9513,
+      "cpu_latency_ms": 603.26
+    },
+    {
+      "distance_scale": "2.0x",
+      "n_images": 240,
+      "method": "3x3 Tiling (9 tiles)",
+      "sub_macro_f1": 0.5995,
+      "bal_acc": 0.625,
+      "mel_red_recall": 1.0,
+      "triage_roc_auc": 0.9751,
+      "cpu_latency_ms": 1205.37
+    },
+    {
+      "distance_scale": "2.0x",
+      "n_images": 240,
+      "method": "TwoStagePatchLocalizer",
+      "sub_macro_f1": 0.5862,
+      "bal_acc": 0.5875,
+      "mel_red_recall": 0.75,
+      "triage_roc_auc": 0.8722,
+      "cpu_latency_ms": 817.11
+    },
+    {
+      "distance_scale": "3.0x",
+      "n_images": 240,
+      "method": "Full-Frame Resize",
+      "sub_macro_f1": 0.3659,
+      "bal_acc": 0.4208,
+      "mel_red_recall": 0.675,
+      "triage_roc_auc": 0.7751,
+      "cpu_latency_ms": 120.44
+    },
+    {
+      "distance_scale": "3.0x",
+      "n_images": 240,
+      "method": "Center-Crop (50%)",
+      "sub_macro_f1": 0.6785,
+      "bal_acc": 0.6958,
+      "mel_red_recall": 0.875,
+      "triage_roc_auc": 0.931,
+      "cpu_latency_ms": 120.66
+    },
+    {
+      "distance_scale": "3.0x",
+      "n_images": 240,
+      "method": "2x2 Tiling (4 tiles)",
+      "sub_macro_f1": 0.5292,
+      "bal_acc": 0.5542,
+      "mel_red_recall": 0.85,
+      "triage_roc_auc": 0.8997,
+      "cpu_latency_ms": 603.07
+    },
+    {
+      "distance_scale": "3.0x",
+      "n_images": 240,
+      "method": "3x3 Tiling (9 tiles)",
+      "sub_macro_f1": 0.6197,
+      "bal_acc": 0.6292,
+      "mel_red_recall": 0.9,
+      "triage_roc_auc": 0.9559,
+      "cpu_latency_ms": 1205.36
+    },
+    {
+      "distance_scale": "3.0x",
+      "n_images": 240,
+      "method": "TwoStagePatchLocalizer",
+      "sub_macro_f1": 0.7572,
+      "bal_acc": 0.7542,
+      "mel_red_recall": 0.875,
+      "triage_roc_auc": 0.9503,
+      "cpu_latency_ms": 815.86
+    },
+    {
+      "distance_scale": "4.0x",
+      "n_images": 240,
+      "method": "Full-Frame Resize",
+      "sub_macro_f1": 0.314,
+      "bal_acc": 0.3667,
+      "mel_red_recall": 0.55,
+      "triage_roc_auc": 0.7055,
+      "cpu_latency_ms": 120.44
+    },
+    {
+      "distance_scale": "4.0x",
+      "n_images": 240,
+      "method": "Center-Crop (50%)",
+      "sub_macro_f1": 0.5039,
+      "bal_acc": 0.5292,
+      "mel_red_recall": 0.7,
+      "triage_roc_auc": 0.8697,
+      "cpu_latency_ms": 120.67
+    },
+    {
+      "distance_scale": "4.0x",
+      "n_images": 240,
+      "method": "2x2 Tiling (4 tiles)",
+      "sub_macro_f1": 0.4452,
+      "bal_acc": 0.4708,
+      "mel_red_recall": 0.725,
+      "triage_roc_auc": 0.8533,
+      "cpu_latency_ms": 603.06
+    },
+    {
+      "distance_scale": "4.0x",
+      "n_images": 240,
+      "method": "3x3 Tiling (9 tiles)",
+      "sub_macro_f1": 0.5084,
+      "bal_acc": 0.525,
+      "mel_red_recall": 0.825,
+      "triage_roc_auc": 0.918,
+      "cpu_latency_ms": 1205.32
+    },
+    {
+      "distance_scale": "4.0x",
+      "n_images": 240,
+      "method": "TwoStagePatchLocalizer",
+      "sub_macro_f1": 0.8237,
+      "bal_acc": 0.8208,
+      "mel_red_recall": 0.975,
+      "triage_roc_auc": 0.9721,
+      "cpu_latency_ms": 813.52
+    }
+  ],
+  "glasgow_sensitivity_table": [
+    {
+      "regime": "CV-Only (G=0)",
+      "mel_red_recall_full_pct": 81.11,
+      "mel_red_recall_clean_pid_pct": 89.76,
+      "mal_green_frr_full_pct": 2.66,
+      "benign_spec_not_red_full_pct": 67.23,
+      "benign_spec_not_red_clean_pid_pct": 86.57,
+      "red_zone_vol_full_pct": 72.07,
+      "triage_arg_macro_f1_full": 0.8058,
+      "zone_macro_f1_full": 0.7623
+    },
+    {
+      "regime": "Soft Logit Shift (G=1, α=0.45)",
+      "mel_red_recall_full_pct": 81.8,
+      "mel_red_recall_clean_pid_pct": 89.76,
+      "mal_green_frr_full_pct": 2.5,
+      "benign_spec_not_red_full_pct": 65.06,
+      "benign_spec_not_red_clean_pid_pct": 84.37,
+      "red_zone_vol_full_pct": 73.76,
+      "triage_arg_macro_f1_full": 0.8034,
+      "zone_macro_f1_full": 0.7536
+    },
+    {
+      "regime": "Soft Logit Shift (G=2, α=0.45)",
+      "mel_red_recall_full_pct": 82.15,
+      "mel_red_recall_clean_pid_pct": 90.55,
+      "mal_green_frr_full_pct": 2.17,
+      "benign_spec_not_red_full_pct": 62.34,
+      "benign_spec_not_red_clean_pid_pct": 80.96,
+      "red_zone_vol_full_pct": 75.13,
+      "triage_arg_macro_f1_full": 0.8014,
+      "zone_macro_f1_full": 0.73
+    },
+    {
+      "regime": "Soft Logit Shift (G=3, α=0.45)",
+      "mel_red_recall_full_pct": 84.23,
+      "mel_red_recall_clean_pid_pct": 90.55,
+      "mal_green_frr_full_pct": 1.64,
+      "benign_spec_not_red_full_pct": 56.61,
+      "benign_spec_not_red_clean_pid_pct": 74.35,
+      "red_zone_vol_full_pct": 77.73,
+      "triage_arg_macro_f1_full": 0.7896,
+      "zone_macro_f1_full": 0.7018
+    },
+    {
+      "regime": "Soft Logit Shift (G=5, α=0.45)",
+      "mel_red_recall_full_pct": 91.51,
+      "mel_red_recall_clean_pid_pct": 96.06,
+      "mal_green_frr_full_pct": 0.6,
+      "benign_spec_not_red_full_pct": 41.76,
+      "benign_spec_not_red_clean_pid_pct": 63.33,
+      "red_zone_vol_full_pct": 83.56,
+      "triage_arg_macro_f1_full": 0.7384,
+      "zone_macro_f1_full": 0.6089
+    },
+    {
+      "regime": "Hard NICE NG12 Rule (G>=3 -> Red)",
+      "mel_red_recall_full_pct": 100.0,
+      "mel_red_recall_clean_pid_pct": 100.0,
+      "mal_green_frr_full_pct": 0.0,
+      "benign_spec_not_red_full_pct": 0.0,
+      "benign_spec_not_red_clean_pid_pct": 0.0,
+      "red_zone_vol_full_pct": 100.0,
+      "triage_arg_macro_f1_full": 0.8058,
+      "zone_macro_f1_full": 0.263
+    }
+  ],
+  "elapsed_sec": 619.5
+}

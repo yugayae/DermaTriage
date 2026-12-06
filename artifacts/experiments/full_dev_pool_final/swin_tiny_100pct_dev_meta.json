@@ -1,0 +1,13 @@
+{
+  "short_name": "swin_tiny",
+  "backbone": "swin_tiny_patch4_window7_224",
+  "training_samples": 6924,
+  "epochs": 10,
+  "loss_type": "weighted_ce",
+  "lr": 0.0005466379387817031,
+  "backbone_lr_mult": 0.05,
+  "weight_decay": 0.0019448834130017549,
+  "dropout": 0.25,
+  "lambda_triage": 0.3,
+  "elapsed_sec": 469.2
+}

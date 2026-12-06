@@ -1,0 +1,160 @@
+{
+  "model": "medgemma2",
+  "metrics": {
+    "n_samples": 367,
+    "subtype_macro_f1": 0.1281,
+    "subtype_balanced_acc": 0.222,
+    "mel_recall_argmax": 0.0667,
+    "triage_macro_f1": 0.2751,
+    "triage_roc_auc": 0.5688,
+    "triage_pr_auc": 0.5499,
+    "brier_malignant": 0.3913,
+    "melanoma_red_recall": {
+      "k": 4,
+      "n": 15,
+      "rate": 0.2667
+    },
+    "melanoma_non_green_recall": {
+      "k": 4,
+      "n": 15,
+      "rate": 0.2667
+    },
+    "malignant_red_recall": {
+      "k": 31,
+      "n": 174,
+      "rate": 0.1782
+    },
+    "malignant_green_frr": {
+      "k": 142,
+      "n": 174,
+      "rate": 0.8161
+    },
+    "benign_non_red_spec": {
+      "k": 92,
+      "n": 95,
+      "rate": 0.9684
+    },
+    "benign_green_rate": {
+      "k": 91,
+      "n": 95,
+      "rate": 0.9579
+    },
+    "zone_distribution": {
+      "red": 35,
+      "yellow": 7,
+      "green": 325
+    },
+    "per_class": {
+      "bcc": {
+        "support": 135,
+        "precision": 0.75,
+        "recall": 0.1556,
+        "f1": 0.2577
+      },
+      "scc": {
+        "support": 24,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "ack": {
+        "support": 98,
+        "precision": 0.7143,
+        "recall": 0.051,
+        "f1": 0.0952
+      },
+      "sek": {
+        "support": 30,
+        "precision": 0.0927,
+        "recall": 0.9667,
+        "f1": 0.1691
+      },
+      "mel": {
+        "support": 15,
+        "precision": 0.1429,
+        "recall": 0.0667,
+        "f1": 0.0909
+      },
+      "nev": {
+        "support": 65,
+        "precision": 0.5,
+        "recall": 0.0923,
+        "f1": 0.1558
+      }
+    },
+    "confusion_matrix_subtype": [
+      [
+        21,
+        0,
+        1,
+        109,
+        3,
+        1
+      ],
+      [
+        3,
+        0,
+        0,
+        21,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        5,
+        90,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        29,
+        0,
+        1
+      ],
+      [
+        3,
+        0,
+        0,
+        9,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        55,
+        3,
+        6
+      ]
+    ],
+    "confusion_matrix_triage": [
+      [
+        31,
+        1,
+        142
+      ],
+      [
+        1,
+        5,
+        92
+      ],
+      [
+        3,
+        1,
+        91
+      ]
+    ],
+    "latency_mean_ms": 2103.5,
+    "latency_p95_ms": 2060.3
+  },
+  "agreement_with_onnx": {
+    "subtype_agreement_pct": 17.71,
+    "triage_agreement_pct": 32.7,
+    "prob_mal_pearson_r": 0.3186
+  }
+}

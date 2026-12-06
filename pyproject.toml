@@ -1,11 +1,11 @@
 [project]
-name = "skinai"
-version = "0.1.0"
-description = "Research-oriented skin lesion analysis system with Telegram bot and computer vision"
+name = "dermatriage"
+version = "1.0.0"
+description = "DermaTriage v1.0: Hybrid skin lesion analysis and clinical triage system"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "SkinAI Team" }]
+authors = [{ name = "DermaTriage Team" }]
 dependencies = [
     "pydantic>=2.7.0",
     "pyyaml>=6.0.1",

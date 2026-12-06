@@ -1,0 +1,1428 @@
+{
+  "phase": "Phase 4 (Part 1) — Internal Test Single Blind Evaluation",
+  "external_test_ddi_touched": false,
+  "bundle_version": "1.0.0",
+  "onnx_sha256": "fb666855effdf349d2dd174a51655a90c2b89f8781e0ecf841988559a0a37363",
+  "leakage_audit": {
+    "n_dev_pool": 6924,
+    "n_internal_test": 367,
+    "n_internal_unique_patients": 231,
+    "patient_id_overlap": 0,
+    "lesion_id_overlap": 0,
+    "image_id_overlap": 0,
+    "sha256_overlap": 0,
+    "knn_index_overlap": 0
+  },
+  "overall": {
+    "n_samples": 367,
+    "subtype_macro_f1": 0.6947,
+    "subtype_balanced_acc": 0.7053,
+    "mel_recall_argmax": 0.8,
+    "triage_macro_f1": 0.8698,
+    "triage_roc_auc": 0.9331,
+    "triage_pr_auc": 0.9197,
+    "brier_malignant": 0.0962
+  },
+  "cluster_bootstrap_95ci": {
+    "n_clusters_patients": 231,
+    "n_boot": 2000,
+    "subtype_macro_f1": {
+      "mean": 0.6907,
+      "ci95_low": 0.6217,
+      "ci95_high": 0.7607
+    },
+    "subtype_balanced_acc": {
+      "mean": 0.7068,
+      "ci95_low": 0.6347,
+      "ci95_high": 0.7757
+    },
+    "triage_macro_f1": {
+      "mean": 0.8691,
+      "ci95_low": 0.8265,
+      "ci95_high": 0.907
+    },
+    "triage_roc_auc": {
+      "mean": 0.9332,
+      "ci95_low": 0.8976,
+      "ci95_high": 0.9638
+    },
+    "triage_pr_auc": {
+      "mean": 0.9197,
+      "ci95_low": 0.8716,
+      "ci95_high": 0.9585
+    },
+    "mel_recall_argmax": {
+      "mean": 0.8052,
+      "ci95_low": 0.5333,
+      "ci95_high": 1.0
+    }
+  },
+  "per_class": {
+    "bcc": {
+      "support": 135,
+      "precision": 0.7973,
+      "recall": 0.8741,
+      "f1": 0.8339,
+      "ovr_roc_auc": 0.9455
+    },
+    "scc": {
+      "support": 24,
+      "precision": 0.3571,
+      "recall": 0.2083,
+      "f1": 0.2632,
+      "ovr_roc_auc": 0.8467
+    },
+    "ack": {
+      "support": 98,
+      "precision": 0.8557,
+      "recall": 0.8469,
+      "f1": 0.8513,
+      "ovr_roc_auc": 0.9447
+    },
+    "sek": {
+      "support": 30,
+      "precision": 0.7333,
+      "recall": 0.7333,
+      "f1": 0.7333,
+      "ovr_roc_auc": 0.9531
+    },
+    "mel": {
+      "support": 15,
+      "precision": 0.5714,
+      "recall": 0.8,
+      "f1": 0.6667,
+      "ovr_roc_auc": 0.9614
+    },
+    "nev": {
+      "support": 65,
+      "precision": 0.8772,
+      "recall": 0.7692,
+      "f1": 0.8197,
+      "ovr_roc_auc": 0.9861
+    }
+  },
+  "confusion_matrix_subtype": [
+    [
+      118,
+      7,
+      6,
+      0,
+      3,
+      1
+    ],
+    [
+      12,
+      5,
+      7,
+      0,
+      0,
+      0
+    ],
+    [
+      12,
+      1,
+      83,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      22,
+      0,
+      5
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      12,
+      1
+    ],
+    [
+      4,
+      0,
+      0,
+      5,
+      6,
+      50
+    ]
+  ],
+  "confusion_matrix_triage": [
+    [
+      152,
+      16,
+      6
+    ],
+    [
+      12,
+      84,
+      2
+    ],
+    [
+      12,
+      0,
+      83
+    ]
+  ],
+  "clinical_triage": {
+    "melanoma_red_recall": {
+      "k": 12,
+      "n": 15,
+      "rate": 0.8,
+      "wilson_ci95": [
+        0.5481,
+        0.9295
+      ]
+    },
+    "melanoma_non_green_recall": {
+      "k": 15,
+      "n": 15,
+      "rate": 1.0,
+      "wilson_ci95": [
+        0.7961,
+        1.0
+      ]
+    },
+    "melanoma_green_frr": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.2039
+      ]
+    },
+    "malignant_red_recall": {
+      "k": 161,
+      "n": 174,
+      "rate": 0.9253,
+      "wilson_ci95": [
+        0.8764,
+        0.9558
+      ]
+    },
+    "malignant_non_green_recall": {
+      "k": 174,
+      "n": 174,
+      "rate": 1.0,
+      "wilson_ci95": [
+        0.9784,
+        1.0
+      ]
+    },
+    "malignant_green_frr": {
+      "k": 0,
+      "n": 174,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.0216
+      ]
+    },
+    "precancer_red_or_yellow_recall": {
+      "k": 98,
+      "n": 98,
+      "rate": 1.0,
+      "wilson_ci95": [
+        0.9623,
+        1.0
+      ]
+    },
+    "benign_non_red_specificity": {
+      "k": 71,
+      "n": 95,
+      "rate": 0.7474,
+      "wilson_ci95": [
+        0.6516,
+        0.824
+      ]
+    },
+    "benign_green_rate": {
+      "k": 0,
+      "n": 95,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.0389
+      ]
+    },
+    "zone_distribution_all": {
+      "red": 202,
+      "yellow": 165,
+      "green": 0
+    },
+    "zone_by_true_triage": {
+      "malignant": {
+        "red": 161,
+        "yellow": 13,
+        "green": 0
+      },
+      "precancer": {
+        "red": 17,
+        "yellow": 81,
+        "green": 0
+      },
+      "benign": {
+        "red": 24,
+        "yellow": 71,
+        "green": 0
+      }
+    },
+    "zone_by_true_subtype": {
+      "bcc": {
+        "red": 130,
+        "yellow": 5,
+        "green": 0
+      },
+      "scc": {
+        "red": 19,
+        "yellow": 5,
+        "green": 0
+      },
+      "ack": {
+        "red": 17,
+        "yellow": 81,
+        "green": 0
+      },
+      "sek": {
+        "red": 8,
+        "yellow": 22,
+        "green": 0
+      },
+      "mel": {
+        "red": 12,
+        "yellow": 3,
+        "green": 0
+      },
+      "nev": {
+        "red": 16,
+        "yellow": 49,
+        "green": 0
+      }
+    }
+  },
+  "calibration": {
+    "subtype": {
+      "ece": 0.0382,
+      "bins": [
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 9,
+          "avg_conf": 0.3602,
+          "avg_acc": 0.2222
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 16,
+          "avg_conf": 0.463,
+          "avg_acc": 0.375
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 38,
+          "avg_conf": 0.5487,
+          "avg_acc": 0.5789
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 42,
+          "avg_conf": 0.6458,
+          "avg_acc": 0.6667
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 49,
+          "avg_conf": 0.7498,
+          "avg_acc": 0.7551
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 68,
+          "avg_conf": 0.8494,
+          "avg_acc": 0.8971
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 145,
+          "avg_conf": 0.9644,
+          "avg_acc": 0.9241
+        }
+      ]
+    },
+    "triage": {
+      "ece": 0.0315,
+      "bins": [
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 3,
+          "avg_conf": 0.4857,
+          "avg_acc": 0.3333
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 27,
+          "avg_conf": 0.5524,
+          "avg_acc": 0.6667
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 33,
+          "avg_conf": 0.6523,
+          "avg_acc": 0.697
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 40,
+          "avg_conf": 0.7516,
+          "avg_acc": 0.775
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 60,
+          "avg_conf": 0.8524,
+          "avg_acc": 0.8833
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 204,
+          "avg_conf": 0.9645,
+          "avg_acc": 0.9461
+        }
+      ]
+    },
+    "brier_malignant": 0.0962
+  },
+  "quality_and_ood_gates": {
+    "validator_pass_count": 278,
+    "validator_reject_count": 89,
+    "validator_reject_ids": [
+      "ISIC_9100814",
+      "ISIC_6202920",
+      "ISIC_9477128",
+      "ISIC_8904916",
+      "ISIC_1423008",
+      "ISIC_7967917",
+      "ISIC_2221106",
+      "ISIC_0544294",
+      "ISIC_9014019",
+      "ISIC_0394476",
+      "ISIC_3253147",
+      "ISIC_0517575",
+      "ISIC_6515252",
+      "ISIC_5276123",
+      "ISIC_4004307",
+      "ISIC_2199970",
+      "ISIC_0869946",
+      "ISIC_6606306",
+      "ISIC_3174198",
+      "ISIC_6499435",
+      "ISIC_6052974",
+      "ISIC_0217170",
+      "ISIC_9759692",
+      "ISIC_4750708",
+      "ISIC_2836583",
+      "ISIC_2622526",
+      "ISIC_3097043",
+      "ISIC_2184079",
+      "ISIC_3560546",
+      "ISIC_6740121",
+      "ISIC_7347312",
+      "ISIC_2204753",
+      "ISIC_1289813",
+      "ISIC_0618537",
+      "ISIC_2706851",
+      "ISIC_3903409",
+      "ISIC_8756661",
+      "ISIC_9945956",
+      "ISIC_2448817",
+      "ISIC_2408792",
+      "ISIC_0257880",
+      "ISIC_7276211",
+      "ISIC_9006552",
+      "ISIC_8747053",
+      "ISIC_5330037",
+      "ISIC_5095563",
+      "ISIC_6490140",
+      "ISIC_1964767",
+      "ISIC_1080545",
+      "ISIC_1159511",
+      "ISIC_4520021",
+      "ISIC_8559114",
+      "ISIC_4093423",
+      "ISIC_8966248",
+      "ISIC_5366024",
+      "ISIC_4880923",
+      "ISIC_4715566",
+      "ISIC_3030082",
+      "ISIC_7454400",
+      "ISIC_1433643",
+      "ISIC_9368599",
+      "ISIC_6850513",
+      "ISIC_1942605",
+      "ISIC_9612622",
+      "ISIC_6476435",
+      "ISIC_8758025",
+      "ISIC_6985961",
+      "ISIC_0424027",
+      "ISIC_9866510",
+      "ISIC_9904138",
+      "ISIC_6928664",
+      "ISIC_2175344",
+      "ISIC_6635972",
+      "ISIC_0473273",
+      "ISIC_2600126",
+      "ISIC_4396700",
+      "ISIC_2150416",
+      "ISIC_7901564",
+      "ISIC_8168650",
+      "ISIC_2231863",
+      "ISIC_4633961",
+      "ISIC_0024292",
+      "mednode_melanoma_1732302",
+      "mednode_melanoma_2190031",
+      "mednode_naevus_162029",
+      "mednode_naevus_2085287",
+      "mednode_naevus_2161172",
+      "mednode_naevus_2212286",
+      "mednode_naevus_457838"
+    ],
+    "ood_non_skin_count": 0,
+    "ood_non_skin_ids": [],
+    "onnx_cpu_latency_mean_ms": 109.72,
+    "onnx_cpu_latency_p95_ms": 125.63
+  },
+  "stratification": {
+    "by_dataset": {
+      "isic_clinical": {
+        "n": 10,
+        "subtype_macro_f1": 0.5524,
+        "triage_macro_f1": 1.0,
+        "triage_roc_auc": null,
+        "mal_red_recall": 1.0,
+        "ben_non_red_spec": null
+      },
+      "mednode": {
+        "n": 23,
+        "subtype_macro_f1": 0.8083,
+        "triage_macro_f1": 0.7946,
+        "triage_roc_auc": 0.9018,
+        "mal_red_recall": 0.8571,
+        "ben_non_red_spec": 0.6875
+      },
+      "pad_ufes_20": {
+        "n": 334,
+        "subtype_macro_f1": 0.6709,
+        "triage_macro_f1": 0.8706,
+        "triage_roc_auc": 0.9311,
+        "mal_red_recall": 0.9236,
+        "ben_non_red_spec": 0.7595
+      }
+    },
+    "by_ita_phototype": {
+      "FST I-II (Light, ITA>41°)": {
+        "n": 120,
+        "subtype_macro_f1": 0.6821,
+        "triage_macro_f1": 0.8554,
+        "triage_roc_auc": 0.9451,
+        "mal_red_recall": 0.9825,
+        "ben_non_red_spec": 0.8158
+      },
+      "FST III-IV (Intermediate/Tan, 10°..41°)": {
+        "n": 152,
+        "subtype_macro_f1": 0.7023,
+        "triage_macro_f1": 0.86,
+        "triage_roc_auc": 0.9271,
+        "mal_red_recall": 0.8846,
+        "ben_non_red_spec": 0.8125
+      },
+      "FST V-VI (Brown/Dark, ITA<=10°)": {
+        "n": 95,
+        "subtype_macro_f1": 0.6563,
+        "triage_macro_f1": 0.8887,
+        "triage_roc_auc": 0.9341,
+        "mal_red_recall": 0.9231,
+        "ben_non_red_spec": 0.56
+      }
+    },
+    "by_anatom_site": {
+      "Head and neck": {
+        "n": 126,
+        "subtype_macro_f1": 0.5855,
+        "triage_macro_f1": 0.7939,
+        "triage_roc_auc": 0.9014,
+        "mal_red_recall": 0.9231,
+        "ben_non_red_spec": 0.5833
+      },
+      "Lower extremity": {
+        "n": 12,
+        "subtype_macro_f1": 0.4929,
+        "triage_macro_f1": 0.7504,
+        "triage_roc_auc": 0.8571,
+        "mal_red_recall": 1.0,
+        "ben_non_red_spec": 0.25
+      },
+      "Trunk": {
+        "n": 106,
+        "subtype_macro_f1": 0.6804,
+        "triage_macro_f1": 0.8915,
+        "triage_roc_auc": 0.9419,
+        "mal_red_recall": 0.9412,
+        "ben_non_red_spec": 0.925
+      },
+      "Unknown": {
+        "n": 31,
+        "subtype_macro_f1": 0.6419,
+        "triage_macro_f1": 0.8708,
+        "triage_roc_auc": 0.95,
+        "mal_red_recall": 0.9333,
+        "ben_non_red_spec": 0.6875
+      },
+      "Upper extremity": {
+        "n": 92,
+        "subtype_macro_f1": 0.6899,
+        "triage_macro_f1": 0.893,
+        "triage_roc_auc": 0.9504,
+        "mal_red_recall": 0.88,
+        "ben_non_red_spec": 0.7273
+      }
+    },
+    "by_age_group": {
+      "50-69": {
+        "n": 140,
+        "subtype_macro_f1": 0.7465,
+        "triage_macro_f1": 0.8672,
+        "triage_roc_auc": 0.945,
+        "mal_red_recall": 0.9206,
+        "ben_non_red_spec": 0.6774
+      },
+      "70+": {
+        "n": 124,
+        "subtype_macro_f1": 0.6323,
+        "triage_macro_f1": 0.8109,
+        "triage_roc_auc": 0.9048,
+        "mal_red_recall": 0.9067,
+        "ben_non_red_spec": 0.7778
+      },
+      "<50": {
+        "n": 80,
+        "subtype_macro_f1": 0.75,
+        "triage_macro_f1": 0.941,
+        "triage_roc_auc": 0.9635,
+        "mal_red_recall": 1.0,
+        "ben_non_red_spec": 0.8205
+      },
+      "Unknown": {
+        "n": 23,
+        "subtype_macro_f1": 0.8083,
+        "triage_macro_f1": 0.7946,
+        "triage_roc_auc": 0.9018,
+        "mal_red_recall": 0.8571,
+        "ben_non_red_spec": 0.6875
+      }
+    }
+  },
+  "dca": [
+    {
+      "threshold": 0.01,
+      "nb_model": 0.4653,
+      "nb_refer_all": 0.4688,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": -34.88
+    },
+    {
+      "threshold": 0.02,
+      "nb_model": 0.4605,
+      "nb_refer_all": 0.4634,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": -14.17
+    },
+    {
+      "threshold": 0.03,
+      "nb_model": 0.4587,
+      "nb_refer_all": 0.4578,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 2.72
+    },
+    {
+      "threshold": 0.04,
+      "nb_model": 0.454,
+      "nb_refer_all": 0.4522,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 4.36
+    },
+    {
+      "threshold": 0.05,
+      "nb_model": 0.4523,
+      "nb_refer_all": 0.4464,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 11.17
+    },
+    {
+      "threshold": 0.06,
+      "nb_model": 0.45,
+      "nb_refer_all": 0.4405,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 14.8
+    },
+    {
+      "threshold": 0.07,
+      "nb_model": 0.4457,
+      "nb_refer_all": 0.4345,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 14.87
+    },
+    {
+      "threshold": 0.08,
+      "nb_model": 0.4419,
+      "nb_refer_all": 0.4284,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 15.53
+    },
+    {
+      "threshold": 0.09,
+      "nb_model": 0.44,
+      "nb_refer_all": 0.4221,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 18.07
+    },
+    {
+      "threshold": 0.1,
+      "nb_model": 0.4363,
+      "nb_refer_all": 0.4157,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 18.53
+    },
+    {
+      "threshold": 0.11,
+      "nb_model": 0.4345,
+      "nb_refer_all": 0.4091,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 20.54
+    },
+    {
+      "threshold": 0.12,
+      "nb_model": 0.4273,
+      "nb_refer_all": 0.4024,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 18.26
+    },
+    {
+      "threshold": 0.13,
+      "nb_model": 0.426,
+      "nb_refer_all": 0.3955,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 20.37
+    },
+    {
+      "threshold": 0.14,
+      "nb_model": 0.4248,
+      "nb_refer_all": 0.3885,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 22.27
+    },
+    {
+      "threshold": 0.15,
+      "nb_model": 0.4236,
+      "nb_refer_all": 0.3813,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 23.98
+    },
+    {
+      "threshold": 0.16,
+      "nb_model": 0.4216,
+      "nb_refer_all": 0.3739,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 25.0
+    },
+    {
+      "threshold": 0.17,
+      "nb_model": 0.4217,
+      "nb_refer_all": 0.3664,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 26.99
+    },
+    {
+      "threshold": 0.18,
+      "nb_model": 0.4197,
+      "nb_refer_all": 0.3587,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 27.79
+    },
+    {
+      "threshold": 0.19,
+      "nb_model": 0.4183,
+      "nb_refer_all": 0.3508,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 28.78
+    },
+    {
+      "threshold": 0.2,
+      "nb_model": 0.4176,
+      "nb_refer_all": 0.3426,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 29.97
+    },
+    {
+      "threshold": 0.21,
+      "nb_model": 0.417,
+      "nb_refer_all": 0.3343,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 31.1
+    },
+    {
+      "threshold": 0.22,
+      "nb_model": 0.4123,
+      "nb_refer_all": 0.3258,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 30.67
+    },
+    {
+      "threshold": 0.23,
+      "nb_model": 0.4102,
+      "nb_refer_all": 0.317,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 31.2
+    },
+    {
+      "threshold": 0.24,
+      "nb_model": 0.4081,
+      "nb_refer_all": 0.308,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 31.7
+    },
+    {
+      "threshold": 0.25,
+      "nb_model": 0.4078,
+      "nb_refer_all": 0.2988,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 32.7
+    },
+    {
+      "threshold": 0.26,
+      "nb_model": 0.4067,
+      "nb_refer_all": 0.2893,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 33.39
+    },
+    {
+      "threshold": 0.27,
+      "nb_model": 0.4055,
+      "nb_refer_all": 0.2796,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 34.05
+    },
+    {
+      "threshold": 0.28,
+      "nb_model": 0.4018,
+      "nb_refer_all": 0.2696,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 33.98
+    },
+    {
+      "threshold": 0.29,
+      "nb_model": 0.4018,
+      "nb_refer_all": 0.2593,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 34.9
+    },
+    {
+      "threshold": 0.3,
+      "nb_model": 0.397,
+      "nb_refer_all": 0.2487,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 34.6
+    },
+    {
+      "threshold": 0.31,
+      "nb_model": 0.3949,
+      "nb_refer_all": 0.2378,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 34.96
+    },
+    {
+      "threshold": 0.32,
+      "nb_model": 0.3938,
+      "nb_refer_all": 0.2266,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 35.52
+    },
+    {
+      "threshold": 0.33,
+      "nb_model": 0.3917,
+      "nb_refer_all": 0.2151,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 35.85
+    },
+    {
+      "threshold": 0.34,
+      "nb_model": 0.391,
+      "nb_refer_all": 0.2032,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 36.46
+    },
+    {
+      "threshold": 0.35,
+      "nb_model": 0.3878,
+      "nb_refer_all": 0.1909,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 36.55
+    },
+    {
+      "threshold": 0.36,
+      "nb_model": 0.3857,
+      "nb_refer_all": 0.1783,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 36.88
+    },
+    {
+      "threshold": 0.37,
+      "nb_model": 0.3809,
+      "nb_refer_all": 0.1653,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 36.72
+    },
+    {
+      "threshold": 0.38,
+      "nb_model": 0.3787,
+      "nb_refer_all": 0.1518,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 37.03
+    },
+    {
+      "threshold": 0.39,
+      "nb_model": 0.3783,
+      "nb_refer_all": 0.1379,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 37.6
+    },
+    {
+      "threshold": 0.4,
+      "nb_model": 0.3733,
+      "nb_refer_all": 0.1235,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 37.47
+    },
+    {
+      "threshold": 0.41,
+      "nb_model": 0.3702,
+      "nb_refer_all": 0.1087,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 37.63
+    },
+    {
+      "threshold": 0.42,
+      "nb_model": 0.3698,
+      "nb_refer_all": 0.0933,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 38.19
+    },
+    {
+      "threshold": 0.43,
+      "nb_model": 0.3675,
+      "nb_refer_all": 0.0774,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 38.46
+    },
+    {
+      "threshold": 0.44,
+      "nb_model": 0.3645,
+      "nb_refer_all": 0.0609,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 38.64
+    },
+    {
+      "threshold": 0.45,
+      "nb_model": 0.3666,
+      "nb_refer_all": 0.0438,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 39.45
+    },
+    {
+      "threshold": 0.46,
+      "nb_model": 0.3666,
+      "nb_refer_all": 0.0261,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 39.97
+    },
+    {
+      "threshold": 0.47,
+      "nb_model": 0.3616,
+      "nb_refer_all": 0.0078,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 39.9
+    },
+    {
+      "threshold": 0.48,
+      "nb_model": 0.3593,
+      "nb_refer_all": -0.0113,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 40.15
+    },
+    {
+      "threshold": 0.49,
+      "nb_model": 0.3513,
+      "nb_refer_all": -0.0311,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 39.81
+    },
+    {
+      "threshold": 0.5,
+      "nb_model": 0.3515,
+      "nb_refer_all": -0.0518,
+      "nb_refer_none": 0.0,
+      "avoided_referrals_per_100": 40.33
+    }
+  ],
+  "risk_coverage": {
+    "subtype_msp": {
+      "aurc_pct": 8.832,
+      "coverages": [
+        0.0981,
+        0.1335,
+        0.1717,
+        0.2098,
+        0.248,
+        0.2834,
+        0.3215,
+        0.3597,
+        0.3978,
+        0.436,
+        0.4714,
+        0.5095,
+        0.5477,
+        0.5858,
+        0.624,
+        0.6594,
+        0.6975,
+        0.7357,
+        0.7738,
+        0.812,
+        0.8474,
+        0.8856,
+        0.9237,
+        0.9619,
+        1.0
+      ],
+      "risks": [
+        0.0,
+        0.0408,
+        0.0476,
+        0.0519,
+        0.0659,
+        0.0673,
+        0.0763,
+        0.0682,
+        0.0753,
+        0.0813,
+        0.0751,
+        0.0802,
+        0.0746,
+        0.0837,
+        0.0961,
+        0.0992,
+        0.1133,
+        0.1185,
+        0.1338,
+        0.1309,
+        0.1479,
+        0.16,
+        0.174,
+        0.187,
+        0.2098
+      ]
+    },
+    "subtype_knn_cos": {
+      "aurc_pct": 12.128,
+      "coverages": [
+        0.0981,
+        0.1335,
+        0.1717,
+        0.2098,
+        0.248,
+        0.2834,
+        0.3215,
+        0.3597,
+        0.3978,
+        0.436,
+        0.4714,
+        0.5095,
+        0.5477,
+        0.5858,
+        0.624,
+        0.6594,
+        0.6975,
+        0.7357,
+        0.7738,
+        0.812,
+        0.8474,
+        0.8856,
+        0.9237,
+        0.9619,
+        1.0
+      ],
+      "risks": [
+        0.0,
+        0.0612,
+        0.0635,
+        0.0779,
+        0.0989,
+        0.1058,
+        0.0932,
+        0.0909,
+        0.1027,
+        0.125,
+        0.1329,
+        0.1283,
+        0.1343,
+        0.1349,
+        0.1441,
+        0.1529,
+        0.168,
+        0.1741,
+        0.1725,
+        0.1745,
+        0.1865,
+        0.1908,
+        0.2006,
+        0.1983,
+        0.2098
+      ]
+    },
+    "triage_msp": {
+      "aurc_pct": 5.698,
+      "coverages": [
+        0.0981,
+        0.1335,
+        0.1717,
+        0.2098,
+        0.248,
+        0.2834,
+        0.3215,
+        0.3597,
+        0.3978,
+        0.436,
+        0.4714,
+        0.5095,
+        0.5477,
+        0.5858,
+        0.624,
+        0.6594,
+        0.6975,
+        0.7357,
+        0.7738,
+        0.812,
+        0.8474,
+        0.8856,
+        0.9237,
+        0.9619,
+        1.0
+      ],
+      "risks": [
+        0.0556,
+        0.0408,
+        0.0317,
+        0.026,
+        0.022,
+        0.0385,
+        0.0339,
+        0.0303,
+        0.0411,
+        0.0437,
+        0.0462,
+        0.0481,
+        0.0498,
+        0.0605,
+        0.0611,
+        0.062,
+        0.0703,
+        0.0741,
+        0.081,
+        0.0839,
+        0.0868,
+        0.1015,
+        0.1091,
+        0.1133,
+        0.1308
+      ]
+    },
+    "triage_neg_entropy": {
+      "aurc_pct": 5.822,
+      "coverages": [
+        0.0981,
+        0.1335,
+        0.1717,
+        0.2098,
+        0.248,
+        0.2834,
+        0.3215,
+        0.3597,
+        0.3978,
+        0.436,
+        0.4714,
+        0.5095,
+        0.5477,
+        0.5858,
+        0.624,
+        0.6594,
+        0.6975,
+        0.7357,
+        0.7738,
+        0.812,
+        0.8474,
+        0.8856,
+        0.9237,
+        0.9619,
+        1.0
+      ],
+      "risks": [
+        0.0556,
+        0.0408,
+        0.0317,
+        0.026,
+        0.022,
+        0.0385,
+        0.0339,
+        0.0379,
+        0.0411,
+        0.0437,
+        0.0405,
+        0.0535,
+        0.0547,
+        0.0651,
+        0.0611,
+        0.062,
+        0.0703,
+        0.0778,
+        0.0775,
+        0.0872,
+        0.0932,
+        0.0985,
+        0.1121,
+        0.1218,
+        0.1308
+      ]
+    },
+    "triage_msp_plus_knn": {
+      "aurc_pct": 4.851,
+      "coverages": [
+        0.0981,
+        0.1335,
+        0.1717,
+        0.2098,
+        0.248,
+        0.2834,
+        0.3215,
+        0.3597,
+        0.3978,
+        0.436,
+        0.4714,
+        0.5095,
+        0.5477,
+        0.5858,
+        0.624,
+        0.6594,
+        0.6975,
+        0.7357,
+        0.7738,
+        0.812,
+        0.8474,
+        0.8856,
+        0.9237,
+        0.9619,
+        1.0
+      ],
+      "risks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0096,
+        0.0339,
+        0.0455,
+        0.0411,
+        0.0437,
+        0.0462,
+        0.0481,
+        0.0448,
+        0.0512,
+        0.0568,
+        0.0661,
+        0.0742,
+        0.0778,
+        0.0775,
+        0.0839,
+        0.09,
+        0.1077,
+        0.1121,
+        0.1161,
+        0.1308
+      ]
+    }
+  },
+  "degradation_stress_test": {
+    "clean": {
+      "n_tested": 100,
+      "validator_rejected_count": 19,
+      "validator_rejection_rate_pct": 19.0,
+      "unfiltered_triage_macro_f1": 0.8428,
+      "unfiltered_triage_auc": 0.9424,
+      "passed_count": 81,
+      "passed_triage_macro_f1": 0.8508
+    },
+    "motion_blur": {
+      "n_tested": 100,
+      "validator_rejected_count": 100,
+      "validator_rejection_rate_pct": 100.0,
+      "unfiltered_triage_macro_f1": 0.78,
+      "unfiltered_triage_auc": 0.9304,
+      "passed_count": 0,
+      "passed_triage_macro_f1": null
+    },
+    "severe_darkness": {
+      "n_tested": 100,
+      "validator_rejected_count": 94,
+      "validator_rejection_rate_pct": 94.0,
+      "unfiltered_triage_macro_f1": 0.4785,
+      "unfiltered_triage_auc": 0.8896,
+      "passed_count": 6,
+      "passed_triage_macro_f1": 0.6
+    },
+    "low_contrast": {
+      "n_tested": 100,
+      "validator_rejected_count": 88,
+      "validator_rejection_rate_pct": 88.0,
+      "unfiltered_triage_macro_f1": 0.7193,
+      "unfiltered_triage_auc": 0.9172,
+      "passed_count": 12,
+      "passed_triage_macro_f1": 0.6667
+    }
+  },
+  "error_cases": {
+    "non_red_melanomas_count": 3,
+    "non_red_melanomas": [
+      {
+        "image_id": "ISIC_1134683",
+        "dataset": "pad_ufes_20",
+        "triage_zone": "yellow",
+        "pred_subtype": "ack",
+        "prob_mel": 0.021335,
+        "prob_malignant": 0.032637,
+        "knn_top1_subtype": "ack"
+      },
+      {
+        "image_id": "ISIC_6501899",
+        "dataset": "pad_ufes_20",
+        "triage_zone": "yellow",
+        "pred_subtype": "sek",
+        "prob_mel": 0.143127,
+        "prob_malignant": 0.091019,
+        "knn_top1_subtype": "sek"
+      },
+      {
+        "image_id": "mednode_melanoma_2190031",
+        "dataset": "mednode",
+        "triage_zone": "yellow",
+        "pred_subtype": "nev",
+        "prob_mel": 0.032116,
+        "prob_malignant": 0.067514,
+        "knn_top1_subtype": "nev"
+      }
+    ],
+    "malignant_green_frr_count": 0,
+    "malignant_green_frr": [],
+    "benign_red_fp_count": 24,
+    "top8_benign_red_fp": [
+      {
+        "image_id": "ISIC_9927771",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "sek",
+        "pred_subtype": "scc",
+        "prob_malignant": 0.826565,
+        "prob_mel": 0.012544,
+        "knn_top1_subtype": "scc"
+      },
+      {
+        "image_id": "ISIC_8987682",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "nev",
+        "pred_subtype": "bcc",
+        "prob_malignant": 0.817091,
+        "prob_mel": 0.103043,
+        "knn_top1_subtype": "bcc"
+      },
+      {
+        "image_id": "ISIC_0214287",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "sek",
+        "pred_subtype": "bcc",
+        "prob_malignant": 0.781808,
+        "prob_mel": 0.029953,
+        "knn_top1_subtype": "bcc"
+      },
+      {
+        "image_id": "ISIC_6028787",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "nev",
+        "pred_subtype": "nev",
+        "prob_malignant": 0.728479,
+        "prob_mel": 0.103184,
+        "knn_top1_subtype": "bcc"
+      },
+      {
+        "image_id": "ISIC_5916181",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "nev",
+        "pred_subtype": "bcc",
+        "prob_malignant": 0.723008,
+        "prob_mel": 0.027603,
+        "knn_top1_subtype": "bcc"
+      },
+      {
+        "image_id": "mednode_naevus_2161172",
+        "dataset": "mednode",
+        "true_subtype": "nev",
+        "pred_subtype": "mel",
+        "prob_malignant": 0.715069,
+        "prob_mel": 0.814359,
+        "knn_top1_subtype": "mel"
+      },
+      {
+        "image_id": "mednode_naevus_162029",
+        "dataset": "mednode",
+        "true_subtype": "nev",
+        "pred_subtype": "mel",
+        "prob_malignant": 0.663847,
+        "prob_mel": 0.725218,
+        "knn_top1_subtype": "mel"
+      },
+      {
+        "image_id": "ISIC_8765008",
+        "dataset": "pad_ufes_20",
+        "true_subtype": "nev",
+        "pred_subtype": "bcc",
+        "prob_malignant": 0.663043,
+        "prob_mel": 0.236726,
+        "knn_top1_subtype": "bcc"
+      }
+    ]
+  },
+  "elapsed_sec": 137.23
+}

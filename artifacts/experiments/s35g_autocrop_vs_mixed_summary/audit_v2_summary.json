@@ -1,0 +1,26 @@
+{
+  "n_total": 6924,
+  "regime_counts": {
+    "macro_already_centered": 4918,
+    "distant_auto_cropped": 2006
+  },
+  "by_dataset_counts": {
+    "isic_clinical": {
+      "macro_already_centered": 52,
+      "distant_auto_cropped": 17
+    },
+    "isic_milk": {
+      "macro_already_centered": 2985,
+      "distant_auto_cropped": 1759
+    },
+    "mednode": {
+      "macro_already_centered": 146,
+      "distant_auto_cropped": 1
+    },
+    "pad_ufes_20": {
+      "macro_already_centered": 1735,
+      "distant_auto_cropped": 229
+    }
+  },
+  "elapsed_min": 18.65
+}

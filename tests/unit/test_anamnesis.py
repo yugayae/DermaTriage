@@ -103,3 +103,31 @@ def test_triage_decision_tiers():
     )
     assert inconclusive.tier == "inconclusive_quality"
 
+
+def test_partial_glasgow_questionnaire_blocks_green_zone():
+    """Verify CB-3 fix: answering only 1 of 7 questions as False must route to Yellow, never Green."""
+    partial_inp = GlasgowChecklistInput(change_in_size=False)
+    decision = AnamnesisEngine.determine_triage(
+        image_probabilities={"nev": 0.95, "mel": 0.01},
+        triage_probabilities={"malignant": 0.02, "precancer": 0.03, "benign": 0.95},
+        anamnesis=partial_inp,
+        entropy=0.20,
+    )
+    assert decision.triage_zone == "yellow"
+    assert decision.tier == "routine_consultation"
+    assert decision.is_benign_observation is False
+
+
+def test_soft_glasgow_logit_shift_monotonically_increases_malignant_prob():
+    """Verify mentor Vladimir's soft Glasgow logit boost monotonically increases P(malignant)."""
+    base_triage = {"malignant": 0.18, "precancer": 0.12, "benign": 0.70}
+    p0 = AnamnesisEngine.apply_soft_glasgow_logit_shift(base_triage, glasgow_score=0)
+    p1 = AnamnesisEngine.apply_soft_glasgow_logit_shift(base_triage, glasgow_score=1)
+    p3 = AnamnesisEngine.apply_soft_glasgow_logit_shift(base_triage, glasgow_score=3)
+
+    assert p0["malignant"] == 0.18
+    assert p1["malignant"] > p0["malignant"]
+    assert p3["malignant"] > p1["malignant"]
+    assert p3["malignant"] >= 0.35  # Escalates borderline 0.18 above 0.35 Red threshold at Glasgow=3
+    assert abs(sum(p3.values()) - 1.0) < 1e-3
+

@@ -1,0 +1,186 @@
+{
+  "A_no_milk": {
+    "overall": {
+      "n_samples": 2180,
+      "subtype_macro_f1": 0.7148,
+      "subtype_balanced_acc": 0.7152,
+      "mel_recall": 0.7717,
+      "triage_macro_f1": 0.8362,
+      "triage_binary_roc_auc": 0.9224,
+      "per_class_f1": {
+        "bcc": 0.7769,
+        "scc": 0.3662,
+        "ack": 0.7981,
+        "sek": 0.774,
+        "mel": 0.7656,
+        "nev": 0.8082
+      },
+      "per_class_recall": {
+        "bcc": 0.7916,
+        "scc": 0.3552,
+        "ack": 0.7848,
+        "sek": 0.7854,
+        "mel": 0.7717,
+        "nev": 0.8027
+      }
+    },
+    "by_dataset": {
+      "isic_clinical": {
+        "n_samples": 69,
+        "subtype_macro_f1": 0.6387,
+        "triage_macro_f1": 0.5047,
+        "mel_recall": 0.6111,
+        "triage_binary_roc_auc": 0.9111
+      },
+      "mednode": {
+        "n_samples": 147,
+        "subtype_macro_f1": 0.8685,
+        "triage_macro_f1": 0.5756,
+        "mel_recall": 0.8095,
+        "triage_binary_roc_auc": 0.9412
+      },
+      "pad_ufes_20": {
+        "n_samples": 1964,
+        "subtype_macro_f1": 0.697,
+        "triage_macro_f1": 0.8397,
+        "mel_recall": 0.7826,
+        "triage_binary_roc_auc": 0.9244
+      }
+    }
+  },
+  "B_with_milk_clean": {
+    "overall": {
+      "n_samples": 2180,
+      "subtype_macro_f1": 0.7123,
+      "subtype_balanced_acc": 0.7149,
+      "mel_recall": 0.7008,
+      "triage_macro_f1": 0.8258,
+      "triage_binary_roc_auc": 0.9179,
+      "per_class_f1": {
+        "bcc": 0.7652,
+        "scc": 0.4063,
+        "ack": 0.7864,
+        "sek": 0.7727,
+        "mel": 0.7355,
+        "nev": 0.8076
+      },
+      "per_class_recall": {
+        "bcc": 0.7497,
+        "scc": 0.4208,
+        "ack": 0.7896,
+        "sek": 0.8293,
+        "mel": 0.7008,
+        "nev": 0.7993
+      }
+    },
+    "by_dataset": {
+      "isic_clinical": {
+        "n_samples": 69,
+        "subtype_macro_f1": 0.6859,
+        "triage_macro_f1": 0.5083,
+        "mel_recall": 0.5,
+        "triage_binary_roc_auc": 0.9321
+      },
+      "mednode": {
+        "n_samples": 147,
+        "subtype_macro_f1": 0.8664,
+        "triage_macro_f1": 0.8459,
+        "mel_recall": 0.7937,
+        "triage_binary_roc_auc": 0.9367
+      },
+      "pad_ufes_20": {
+        "n_samples": 1964,
+        "subtype_macro_f1": 0.6904,
+        "triage_macro_f1": 0.8283,
+        "mel_recall": 0.6522,
+        "triage_binary_roc_auc": 0.9172
+      }
+    }
+  },
+  "C_ensemble_clean": {
+    "overall": {
+      "n_samples": 2180,
+      "subtype_macro_f1": 0.7353,
+      "subtype_balanced_acc": 0.7295,
+      "mel_recall": 0.7323,
+      "triage_macro_f1": 0.8387,
+      "triage_binary_roc_auc": 0.9305,
+      "per_class_f1": {
+        "bcc": 0.7946,
+        "scc": 0.3904,
+        "ack": 0.8006,
+        "sek": 0.8152,
+        "mel": 0.7815,
+        "nev": 0.8297
+      },
+      "per_class_recall": {
+        "bcc": 0.8038,
+        "scc": 0.3552,
+        "ack": 0.8101,
+        "sek": 0.839,
+        "mel": 0.7323,
+        "nev": 0.8367
+      }
+    },
+    "by_dataset": {
+      "isic_clinical": {
+        "n_samples": 69,
+        "subtype_macro_f1": 0.7363,
+        "triage_macro_f1": 0.5029,
+        "mel_recall": 0.5,
+        "triage_binary_roc_auc": 0.9383
+      },
+      "mednode": {
+        "n_samples": 147,
+        "subtype_macro_f1": 0.8806,
+        "triage_macro_f1": 0.8459,
+        "mel_recall": 0.8413,
+        "triage_binary_roc_auc": 0.9465
+      },
+      "pad_ufes_20": {
+        "n_samples": 1964,
+        "subtype_macro_f1": 0.7165,
+        "triage_macro_f1": 0.8432,
+        "mel_recall": 0.6739,
+        "triage_binary_roc_auc": 0.9307
+      }
+    }
+  },
+  "bootstrap_B_minus_A": {
+    "n_patients": 1378,
+    "delta_sub_f1_mean": -0.0021,
+    "delta_sub_f1_ci95": [
+      -0.0226,
+      0.0182
+    ],
+    "p_sub_f1_b_gt_a": 0.429,
+    "delta_auc_mean": -0.0046,
+    "delta_auc_ci95": [
+      -0.0142,
+      0.0051
+    ],
+    "p_auc_b_gt_a": 0.163
+  },
+  "bootstrap_C_minus_B": {
+    "n_patients": 1378,
+    "delta_sub_f1_mean": 0.0234,
+    "delta_sub_f1_ci95": [
+      0.0083,
+      0.0394
+    ],
+    "p_sub_f1_b_gt_a": 1.0,
+    "delta_auc_mean": 0.0138,
+    "delta_auc_ci95": [
+      0.0081,
+      0.02
+    ],
+    "p_auc_b_gt_a": 1.0
+  },
+  "milk_cross_fold_check": {
+    "n_milk": 4744,
+    "cross_fold_sim_gt_0.95": 0,
+    "cross_fold_sim_gt_0.90": 0,
+    "cross_fold_sim_p99": 0.4657,
+    "cross_fold_sim_max": 0.5117
+  }
+}

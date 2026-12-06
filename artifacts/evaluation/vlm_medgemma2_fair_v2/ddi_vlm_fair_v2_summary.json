@@ -1,0 +1,66 @@
+{
+  "model": "medgemma2",
+  "dataset": "ddi",
+  "metrics": {
+    "n_samples": 656,
+    "json_parse_rate_pct": 99.85,
+    "all_656_triage_roc_auc": 0.6464,
+    "all_656_triage_pr_auc": 0.3643,
+    "mapped_341_triage_roc_auc": 0.6673,
+    "unmapped_315_triage_roc_auc": 0.6211,
+    "melanoma_red_recall": {
+      "k": 3,
+      "n": 21,
+      "rate": 0.1429
+    },
+    "melanoma_non_green_recall": {
+      "k": 5,
+      "n": 21,
+      "rate": 0.2381
+    },
+    "malignant_red_recall": {
+      "k": 67,
+      "n": 171,
+      "rate": 0.3918
+    },
+    "malignant_green_frr": {
+      "k": 94,
+      "n": 171,
+      "rate": 0.5497
+    },
+    "benign_non_red_spec": {
+      "k": 396,
+      "n": 481,
+      "rate": 0.8233
+    },
+    "zone_distribution": {
+      "red": 154,
+      "yellow": 16,
+      "green": 486
+    },
+    "by_fitzpatrick_skin_tone": {
+      "FST I-II (Light)": {
+        "n": 208,
+        "triage_roc_auc": 0.6525,
+        "malignant_red_recall": 0.3265,
+        "malignant_green_frr": 0.5714,
+        "benign_non_red_spec": 0.8418
+      },
+      "FST III-IV (Medium)": {
+        "n": 241,
+        "triage_roc_auc": 0.6727,
+        "malignant_red_recall": 0.4459,
+        "malignant_green_frr": 0.527,
+        "benign_non_red_spec": 0.8659
+      },
+      "FST V-VI (Dark)": {
+        "n": 207,
+        "triage_roc_auc": 0.6125,
+        "malignant_red_recall": 0.375,
+        "malignant_green_frr": 0.5625,
+        "benign_non_red_spec": 0.761
+      }
+    },
+    "latency_steady_mean_ms": 2349.3
+  }
+}
