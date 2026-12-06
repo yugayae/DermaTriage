@@ -11,13 +11,13 @@ import urllib.request
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-headers = {"User-Agent": "SkinAI/1.0"}
+headers = {"User-Agent": "DermaTriage/1.0"}
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def map_diagnosis(diag_str: str) -> str | None:
-    """Map ISIC diagnosis text to SkinAI 6-class taxonomy."""
+    """Map ISIC diagnosis text to DermaTriage 6-class taxonomy."""
     if not diag_str or diag_str.lower() in ("none", "null", "unknown", "nan"):
         return None
     d = diag_str.lower().strip()

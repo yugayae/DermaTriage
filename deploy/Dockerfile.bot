@@ -1,4 +1,4 @@
-# SkinAI Telegram Bot Container
+# DermaTriage Telegram Bot Container
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -28,7 +28,7 @@ RUN pip install --no-cache-dir \
 COPY bot/ ./bot/
 
 # Non-root user for security
-RUN useradd -m -u 1000 skinai && chown -R skinai:skinai /app
-USER skinai
+RUN useradd -m -u 1000 dermatriage && chown -R dermatriage:dermatriage /app
+USER dermatriage
 
 CMD ["python", "-m", "bot.main"]

@@ -1,4 +1,4 @@
-"""Explainability, Visual Case Retrieval, and Quantitative ABCDE Morphometry modules for SkinAI."""
+"""Explainability, Visual Case Retrieval, and Quantitative ABCDE Morphometry modules for DermaTriage."""
 
 from ml.explainability.deterministic_xai import (
     ABCDEMetrics,

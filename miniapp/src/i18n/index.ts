@@ -13,12 +13,12 @@ export function getLanguage(): Language {
 
 export function setLanguage(lang: Language) {
   currentLang = lang;
-  localStorage.setItem('skinai_lang', lang);
+  localStorage.setItem('dermatriage_lang', lang);
   document.documentElement.lang = lang;
 }
 
 export function initLanguage(): Language {
-  const saved = localStorage.getItem('skinai_lang') as Language;
+  const saved = localStorage.getItem('dermatriage_lang') as Language;
   if (saved && (saved === 'ru' || saved === 'en' || saved === 'ko')) {
     currentLang = saved;
   } else {

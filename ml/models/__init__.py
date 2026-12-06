@@ -1,4 +1,4 @@
-"""SkinAI neural network models, datasets, transforms, and loss functions."""
+"""DermaTriage neural network models, datasets, transforms, and loss functions."""
 
 from ml.models.classifier import SkinClassifier
 from ml.models.dataset import (

@@ -1,1 +1,1 @@
-"""SkinAI Telegram Bot root package."""
+"""DermaTriage Telegram Bot root package."""

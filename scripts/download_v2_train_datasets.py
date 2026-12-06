@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 META_DIR = ROOT / "data" / "metadata"
 CAND_DIR = META_DIR / "candidates"
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SkinAI/2.0"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DermaTriage/2.0"}
 
 
 def map_isic_6cls(row: pd.Series) -> str:

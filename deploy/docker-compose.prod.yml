@@ -1,7 +1,7 @@
 services:
   nginx:
     image: nginx:1.25-alpine
-    container_name: skinai_nginx
+    container_name: dermatriage_nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -14,13 +14,13 @@ services:
       api:
         condition: service_healthy
     networks:
-      - skinai_net
+      - dermatriage_net
 
   api:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.api
-    container_name: skinai_api
+    container_name: dermatriage_api
     restart: unless-stopped
     expose:
       - "8000"
@@ -28,7 +28,7 @@ services:
       - API_HOST=0.0.0.0
       - API_PORT=8000
       - DEBUG=false
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-skinai_user}:${POSTGRES_PASSWORD:-skinai_password}@db:5432/${POSTGRES_DB:-skinai_db}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-dermatriage_user}:${POSTGRES_PASSWORD:-dermatriage_password}@db:5432/${POSTGRES_DB:-dermatriage_db}
       - TELEMETRY_SALT=${TELEMETRY_SALT}
       - API_SECRET_KEY=${API_SECRET_KEY}
       - ARTIFACTS_DIR=artifacts
@@ -44,31 +44,31 @@ services:
       retries: 3
       start_period: 15s
     networks:
-      - skinai_net
+      - dermatriage_net
 
   db:
     image: postgres:16-alpine
-    container_name: skinai_postgres
+    container_name: dermatriage_postgres
     restart: unless-stopped
     environment:
-      - POSTGRES_USER=${POSTGRES_USER:-skinai_user}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-skinai_password}
-      - POSTGRES_DB=${POSTGRES_DB:-skinai_db}
+      - POSTGRES_USER=${POSTGRES_USER:-dermatriage_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-dermatriage_password}
+      - POSTGRES_DB=${POSTGRES_DB:-dermatriage_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-skinai_user} -d ${POSTGRES_DB:-skinai_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dermatriage_user} -d ${POSTGRES_DB:-dermatriage_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - skinai_net
+      - dermatriage_net
 
   bot:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.bot
-    container_name: skinai_bot
+    container_name: dermatriage_bot
     restart: unless-stopped
     environment:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
@@ -76,10 +76,10 @@ services:
     depends_on:
       - api
     networks:
-      - skinai_net
+      - dermatriage_net
 
 networks:
-  skinai_net:
+  dermatriage_net:
     driver: bridge
 
 volumes:

@@ -1,16 +1,16 @@
-"""Unit tests for the bot SkinAIClient."""
+"""Unit tests for the bot DermaTriageClient."""
 
 import httpx
 import pytest
 
-from bot.services.api_client import SkinAIClient
+from bot.services.api_client import DermaTriageClient
 
 _ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
 
 
 @pytest.mark.asyncio
 async def test_api_client_health(monkeypatch):
-    """Verify SkinAIClient.get_health returns parsed payload."""
+    """Verify DermaTriageClient.get_health returns parsed payload."""
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"status": "healthy", "version": "0.1.0"})
 
@@ -22,7 +22,7 @@ async def test_api_client_health(monkeypatch):
 
     monkeypatch.setattr(httpx, "AsyncClient", mock_async_client)
 
-    client = SkinAIClient(base_url="http://testserver")
+    client = DermaTriageClient(base_url="http://testserver")
     res = await client.get_health()
     assert res["status"] == "healthy"
     assert res["version"] == "0.1.0"
@@ -30,7 +30,7 @@ async def test_api_client_health(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_api_client_predict(monkeypatch):
-    """Verify SkinAIClient.predict_image posts data and files properly."""
+    """Verify DermaTriageClient.predict_image posts data and files properly."""
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "POST"
         assert "/v1/predictions" in str(request.url)
@@ -44,7 +44,7 @@ async def test_api_client_predict(monkeypatch):
 
     monkeypatch.setattr(httpx, "AsyncClient", mock_async_client)
 
-    client = SkinAIClient(base_url="http://testserver")
+    client = DermaTriageClient(base_url="http://testserver")
     res = await client.predict_image(
         image_bytes=b"fake_bytes",
         filename="sample.jpg",

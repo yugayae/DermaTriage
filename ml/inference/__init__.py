@@ -1,4 +1,4 @@
-"""SkinAI inference package."""
+"""DermaTriage inference package."""
 
 from ml.inference.predictor import OnnxPredictor, PredictionResult, PredictionStatus
 

@@ -144,7 +144,7 @@ export function generateDoctorMemoPdf(caseData: CaseData, lang: Language) {
   doc.setFontSize(7.5);
   doc.setTextColor(185, 28, 28);
   doc.text(
-    'SkinAI is an open-source experimental research tool, NOT a diagnostic medical device. This memo does NOT ' +
+    'DermaTriage is an open-source experimental research tool, NOT a diagnostic medical device. This memo does NOT ' +
       'contain model class probabilities to prevent cognitive anchoring. It does not replace clinical dermoscopy ' +
       'or biopsy by a certified specialist.',
     20,
@@ -153,5 +153,5 @@ export function generateDoctorMemoPdf(caseData: CaseData, lang: Language) {
   );
 
   // Save the PDF
-  doc.save(`SkinAI_Doctor_Memo_${caseData.id}.pdf`);
+  doc.save(`DermaTriage_Doctor_Memo_${caseData.id}.pdf`);
 }

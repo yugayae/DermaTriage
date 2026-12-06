@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Environment and CUDA audit script for SkinAI workstation."""
+"""Environment and CUDA audit script for DermaTriage workstation."""
 
 import platform
 import sys
@@ -46,12 +46,12 @@ def check_disk_space() -> None:
     )
     if free / (1024**3) < 20:
         print("[!] Caution: Low free space on primary drive (< 20 GB).")
-        print("    Ensure SKINAI_DATA_DIR in .env points to an external drive (e.g. G:\\).")
+        print("    Ensure DERMATRIAGE_DATA_DIR in .env points to an external drive (e.g. G:\\).")
 
 
 def main():
     print("=" * 60)
-    print(" SkinAI System Environment Audit")
+    print(" DermaTriage System Environment Audit")
     print("=" * 60)
     py_ok = check_python()
     check_disk_space()

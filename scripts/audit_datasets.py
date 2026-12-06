@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit script for SkinAI datasets (ISIC Archive and PAD-UFES-20).
+"""Audit script for DermaTriage datasets (ISIC Archive and PAD-UFES-20).
 
 Queries API metadata and inspects license breakdowns and diagnostic categories.
 """
@@ -19,7 +19,7 @@ def audit_isic_archive():
     try:
         req = urllib.request.Request(
             f"{base_url}/images/?limit=1",
-            headers={"User-Agent": "SkinAI-Research-Agent/1.0"}
+            headers={"User-Agent": "DermaTriage-Research-Agent/1.0"}
         )
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -38,7 +38,7 @@ def audit_isic_archive():
         query_str = urllib.parse.quote(f"copyright_license:{lic}")
         url = f"{base_url}/images/?query={query_str}&limit=1"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "SkinAI-Research-Agent/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "DermaTriage-Research-Agent/1.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 res = json.loads(resp.read().decode("utf-8"))
                 cnt = res.get("count", 0)
@@ -64,7 +64,7 @@ def audit_isic_archive():
             q = urllib.parse.quote(f"copyright_license:{lic} AND diagnosis:\"{diag_name}\"")
             url = f"{base_url}/images/?query={q}&limit=1"
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "SkinAI-Research-Agent/1.0"})
+                req = urllib.request.Request(url, headers={"User-Agent": "DermaTriage-Research-Agent/1.0"})
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     res = json.loads(resp.read().decode("utf-8"))
                     cnt = res.get("count", 0)
@@ -81,7 +81,7 @@ def audit_pad_ufes_20():
     # Mendeley Data ID: zr7vgbcyr2 version 1
     mendeley_api = "https://data.mendeley.com/api/datasets/zr7vgbcyr2?version=1"
     try:
-        req = urllib.request.Request(mendeley_api, headers={"User-Agent": "SkinAI-Research-Agent/1.0"})
+        req = urllib.request.Request(mendeley_api, headers={"User-Agent": "DermaTriage-Research-Agent/1.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             print(f"[+] Dataset Title: {data.get('name')}")

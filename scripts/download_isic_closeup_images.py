@@ -30,7 +30,7 @@ def download_one(row_dict: dict, out_dir: Path) -> dict:
         }
 
     temp_path = dest_path.with_suffix(".tmp")
-    headers = {"User-Agent": "SkinAI/1.0"}
+    headers = {"User-Agent": "DermaTriage/1.0"}
     req = urllib.request.Request(source_url, headers=headers)
 
     try:

@@ -1,4 +1,4 @@
-"""SkinAI model training package."""
+"""DermaTriage model training package."""
 
 from ml.training.trainer import SkinTrainer
 

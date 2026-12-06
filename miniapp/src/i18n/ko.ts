@@ -1,5 +1,5 @@
 export const ko = {
-  appName: 'SkinAI Clinical',
+  appName: 'DermaTriage Clinical',
   appSubtitle: '피부 병변 임상 분류 및 트리아지 가이드',
   profileBadge: '스마트폰 임상 프로필',
   demoCases: '임상 증례',
@@ -46,7 +46,7 @@ export const ko = {
     downloadPdfBtn: '📄 의사 상담 메모 다운로드 (PDF)',
     preparingPdf: '메모 생성 중...',
     disclaimerTitle: '의학적 비진단 고지',
-    disclaimerText: 'SkinAI는 연구용 도구이며 의학적 진단을 제공하지 않습니다. 본 메모는 피부과 전문의 또는 종양학 전문의의 대면 진료를 대체하지 않습니다.',
+    disclaimerText: 'DermaTriage는 연구용 도구이며 의학적 진단을 제공하지 않습니다. 본 메모는 피부과 전문의 또는 종양학 전문의의 대면 진료를 대체하지 않습니다.',
   },
 
   glasgow: {

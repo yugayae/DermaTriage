@@ -1,4 +1,4 @@
-# SkinAI Inference API Container
+# DermaTriage Inference API Container
 FROM python:3.11-slim
 
 # System setup
@@ -44,8 +44,8 @@ COPY artifacts/ ./artifacts/
 COPY configs/ ./configs/
 
 # Non-root user for security
-RUN useradd -m -u 1000 skinai && chown -R skinai:skinai /app
-USER skinai
+RUN useradd -m -u 1000 dermatriage && chown -R dermatriage:dermatriage /app
+USER dermatriage
 
 EXPOSE 8000
 

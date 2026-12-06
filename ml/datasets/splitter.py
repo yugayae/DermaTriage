@@ -1,4 +1,4 @@
-"""Group-level dataset splitter for SkinAI.
+"""Group-level dataset splitter for DermaTriage.
 
 Strictly enforces patient-level and lesion-level isolation between Train,
 Validation, and Test sets to prevent data leakage. Verifies that no patient

@@ -24,7 +24,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-logger = logging.getLogger("skinai.bot")
+logger = logging.getLogger("dermatriage.bot")
 
 
 def build_dispatcher() -> Dispatcher:
@@ -52,7 +52,7 @@ async def main() -> None:
     )
     dp = build_dispatcher()
 
-    logger.info("Starting SkinAI Telegram Bot polling...")
+    logger.info("Starting DermaTriage Telegram Bot polling...")
     try:
         await dp.start_polling(bot)
     finally:

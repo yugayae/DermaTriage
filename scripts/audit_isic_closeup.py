@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8")
-headers = {"User-Agent": "SkinAI/1.0"}
+headers = {"User-Agent": "DermaTriage/1.0"}
 
 
 def query_count(query_str: str) -> int:

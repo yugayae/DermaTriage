@@ -1,4 +1,4 @@
-"""SkinAI dataset governance, manifest, split, and validation package."""
+"""DermaTriage dataset governance, manifest, split, and validation package."""
 
 from ml.datasets.downloader import DatasetDownloader, DownloadStats
 from ml.datasets.manifest import DatasetItem, DatasetManifest, DatasetSplit, LicenseScope

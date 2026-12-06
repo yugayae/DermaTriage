@@ -192,19 +192,19 @@ def _initialize_pdf_fonts() -> Tuple[str, str]:
     # Candidates prioritized by multilingual coverage
     font_candidates = [
         # Windows standard (covers Korean, Cyrillic, Latin)
-        ("C:/Windows/Fonts/malgun.ttf", "C:/Windows/Fonts/malgunbd.ttf", "SkinAIMalgun"),
+        ("C:/Windows/Fonts/malgun.ttf", "C:/Windows/Fonts/malgunbd.ttf", "DermaTriageMalgun"),
         # Windows Arial
-        ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf", "SkinAIArial"),
+        ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf", "DermaTriageArial"),
         # Linux standard (Debian/Ubuntu)
         (
             "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
             "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf",
-            "SkinAINanum",
+            "DermaTriageNanum",
         ),
         (
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "SkinAIDejaVu",
+            "DermaTriageDejaVu",
         ),
     ]
 

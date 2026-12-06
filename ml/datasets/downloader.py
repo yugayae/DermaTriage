@@ -1,4 +1,4 @@
-"""Managed image downloader for SkinAI datasets.
+"""Managed image downloader for DermaTriage datasets.
 
 Features:
 - Disk quota safety enforcement (prevents filling up local C: drive).
@@ -89,7 +89,7 @@ class DatasetDownloader:
                 f"disk_space_low ({free_b / (1024**3):.2f} GB free < {self.min_free_space_bytes / (1024**3):.2f} GB required)",
             )
 
-        headers = {"User-Agent": "SkinAI/1.0"}
+        headers = {"User-Agent": "DermaTriage/1.0"}
         req = urllib.request.Request(item.source_url, headers=headers)
 
         temp_path = dest_path.with_suffix(".tmp")

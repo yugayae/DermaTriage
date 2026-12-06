@@ -1,1 +1,1 @@
-"""Pydantic schemas for SkinAI API."""
+"""Pydantic schemas for DermaTriage API."""

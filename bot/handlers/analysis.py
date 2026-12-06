@@ -26,15 +26,15 @@ from bot.keyboards.inline import (
     get_glasgow_question_keyboard,
 )
 from bot.locales.loader import t
-from bot.services.api_client import SkinAIClient
+from bot.services.api_client import DermaTriageClient
 from bot.services.pdf_report import generate_clinical_memo_pdf
 from bot.services.visual_card import render_analysis_visual_card
 
-logger = logging.getLogger("skinai.bot.analysis")
+logger = logging.getLogger("dermatriage.bot.analysis")
 router = Router(name="analysis")
 
 # Initialize shared API client
-api_client = SkinAIClient()
+api_client = DermaTriageClient()
 
 # Glasgow Checklist Question definitions
 GLASGOW_QUESTIONS: List[Tuple[str, str]] = [

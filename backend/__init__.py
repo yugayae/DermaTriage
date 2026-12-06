@@ -1,1 +1,1 @@
-"""SkinAI backend root package."""
+"""DermaTriage backend root package."""

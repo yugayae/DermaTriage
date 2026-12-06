@@ -11,7 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "metadata" / "candidates"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-HEADERS = {"User-Agent": "SkinAI/2.0"}
+HEADERS = {"User-Agent": "DermaTriage/2.0"}
 
 
 def fetch_scin() -> None:

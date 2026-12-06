@@ -1,4 +1,4 @@
-"""SkinAI canonical dataset loader and image transform pipeline.
+"""DermaTriage canonical dataset loader and image transform pipeline.
 
 Provides:
 1. Canonical transforms for training (with augmentations) and validation/inference.

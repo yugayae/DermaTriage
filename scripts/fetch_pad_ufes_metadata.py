@@ -18,7 +18,7 @@ def fetch_pad_ufes_metadata(output_path: Path):
     print(" Fetching PAD-UFES-20 metadata from ISIC Archive API (Collection 406)")
     print("=" * 60, flush=True)
 
-    headers = {"User-Agent": "SkinAI-Dataset-Engine/1.0"}
+    headers = {"User-Agent": "DermaTriage-Dataset-Engine/1.0"}
     base_url = "https://api.isic-archive.com/api/v2/images/search/?collections=406&limit=250"
     all_records = []
     next_url = base_url

@@ -1,4 +1,4 @@
-"""Canonical dataset item and manifest schema for SkinAI.
+"""Canonical dataset item and manifest schema for DermaTriage.
 
 Defines Pydantic models for single dataset records (DatasetItem) and full
 manifests (DatasetManifest) with export/import to CSV and JSON, validation,

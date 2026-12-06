@@ -10,7 +10,7 @@ from backend.app.core.config import settings
 from backend.app.schemas.profiles import ProfileDetail
 from ml.inference.predictor import CLASS_DISPLAY_NAMES, OnnxPredictor
 
-logger = logging.getLogger("skinai.registry")
+logger = logging.getLogger("dermatriage.registry")
 
 
 class ModelRegistry:

@@ -1,4 +1,4 @@
-"""Deterministic Explainability and Case-Based Reasoning Engine for SkinAI.
+"""Deterministic Explainability and Case-Based Reasoning Engine for DermaTriage.
 
 Provides three deterministic capabilities for clinical interpretability:
 1. Quantitative ABCDE Computer Vision Morphometry (Asymmetry, Border, Color CIE L*a*b*, Geometry)

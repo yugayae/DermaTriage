@@ -1,4 +1,4 @@
-"""SkinAI model export package."""
+"""DermaTriage model export package."""
 
 from ml.export.exporter import ModelExporter
 

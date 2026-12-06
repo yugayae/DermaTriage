@@ -1,4 +1,4 @@
-"""Image quality and integrity validation engine for SkinAI.
+"""Image quality and integrity validation engine for DermaTriage.
 
 Validates:
 1. File magic bytes (JPEG, PNG, WebP)

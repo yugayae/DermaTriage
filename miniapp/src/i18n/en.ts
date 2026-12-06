@@ -1,5 +1,5 @@
 export const en = {
-  appName: 'SkinAI Clinical',
+  appName: 'DermaTriage Clinical',
   appSubtitle: 'Clinical Triage & Skin Lesion Route Guide',
   profileBadge: 'Smartphone Profile',
   demoCases: 'Clinical Cases',
@@ -46,7 +46,7 @@ export const en = {
     downloadPdfBtn: '📄 Download Doctor Memo (PDF)',
     preparingPdf: 'Generating memo...',
     disclaimerTitle: 'Medical Non-Claim Disclaimer',
-    disclaimerText: 'SkinAI is an experimental research tool and does NOT provide medical diagnosis. This memo does not replace an in-person consultation with a certified dermatologist.',
+    disclaimerText: 'DermaTriage is an experimental research tool and does NOT provide medical diagnosis. This memo does not replace an in-person consultation with a certified dermatologist.',
   },
 
   glasgow: {

@@ -25,7 +25,7 @@ def download_blob(blob_name: str) -> Tuple[str, bool, int]:
         return blob_name, True, dest_path.stat().st_size
 
     try:
-        req = urllib.request.Request(blob_url, headers={"User-Agent": "SkinAI-Downloader/1.0"})
+        req = urllib.request.Request(blob_url, headers={"User-Agent": "DermaTriage-Downloader/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = resp.read()
         with open(dest_path, "wb") as f:
@@ -47,7 +47,7 @@ def main():
     # 1. List Blobs
     print("[*] Querying container blob listing...")
     list_url = f"{BASE_URL}?restype=container&comp=list&{SAS_QUERY}"
-    req = urllib.request.Request(list_url, headers={"User-Agent": "SkinAI-Downloader/1.0"})
+    req = urllib.request.Request(list_url, headers={"User-Agent": "DermaTriage-Downloader/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         xml_content = resp.read()
 

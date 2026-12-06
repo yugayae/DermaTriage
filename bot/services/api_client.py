@@ -1,4 +1,4 @@
-"""Asynchronous HTTP client communicating with SkinAI FastAPI backend."""
+"""Asynchronous HTTP client communicating with DermaTriage FastAPI backend."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ from typing import Any, Dict, Optional
 
 import httpx
 
-logger = logging.getLogger("skinai.bot.client")
+logger = logging.getLogger("dermatriage.bot.client")
 
 
-class SkinAIClient:
-    """Client for SkinAI inference API."""
+class DermaTriageClient:
+    """Client for DermaTriage inference API."""
 
     def __init__(self, base_url: Optional[str] = None, timeout: float = 30.0):
         self.base_url = (base_url or os.getenv("API_URL", "http://127.0.0.1:8000")).rstrip("/")

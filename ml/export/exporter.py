@@ -1,4 +1,4 @@
-"""ONNX export and numerical parity verification engine for SkinAI."""
+"""ONNX export and numerical parity verification engine for DermaTriage."""
 
 from __future__ import annotations
 

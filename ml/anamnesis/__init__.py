@@ -1,4 +1,4 @@
-"""Clinical anamnesis and questionnaire module for SkinAI."""
+"""Clinical anamnesis and questionnaire module for DermaTriage."""
 
 from ml.anamnesis.questionnaire import (
     AnamnesisEngine,
