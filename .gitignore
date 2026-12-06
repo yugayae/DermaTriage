@@ -55,6 +55,8 @@ tmp/
 temp/
 *.log
 /*.pdf
+docs/*.pptx
+docs/SPEAKER_SCRIPT_AND_QA.md
 
 # ---------- Testing & linting ----------
 .ipynb_checkpoints/

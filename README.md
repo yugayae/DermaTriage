@@ -28,12 +28,17 @@ Research-oriented hybrid skin lesion analysis and clinical routing (triage) plat
 
 ## Final Evaluation Results (`DermaTriage v1.0`, Phase 4 Blind Tests)
 
-Frozen production bundle: `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` (`model.onnx`, CPU mean `109.7 ms`, p95 `125.6 ms`, `105 passed` in `pytest`, `0%` test leakage). Full details in [docs/TECH_REPORT.md](docs/TECH_REPORT.md), [09a_phase4_internal_test_blind_evaluation.ipynb](notebooks/09a_phase4_internal_test_blind_evaluation.ipynb), and [09b_phase4_external_test_stanford_ddi.ipynb](notebooks/09b_phase4_external_test_stanford_ddi.ipynb).
+Frozen production bundle: `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` (`model.onnx`, CPU mean `109.7 ms`, p95 `125.6 ms`, `106 passed` in `pytest`, `0%` test leakage). Full details in [docs/TECH_REPORT.md](docs/TECH_REPORT.md), [09a_phase4_internal_test_blind_evaluation.ipynb](notebooks/09a_phase4_internal_test_blind_evaluation.ipynb), [09b_phase4_external_test_stanford_ddi.ipynb](notebooks/09b_phase4_external_test_stanford_ddi.ipynb), and [10_vlm_medgemma2_vs_dermatriage_onnx.ipynb](notebooks/10_vlm_medgemma2_vs_dermatriage_onnx.ipynb).
 
 | Benchmark (Blind Originals) | `n` | `Subtype Macro-F1` | `Triage Macro-F1` | `Triage ROC-AUC (95% CI)` | `Melanoma Non-Green` | `Malignant Green FRR (G=0)` |
 |---|---:|---:|---:|---|---|---|
 | **`Internal Test` (231 unseen patients)** | **367** | **`0.6947`** | **`0.8698`** | **`0.9331 [0.898, 0.964]`** | **`86.7%` (`100%` no-form)** | **`1.15% (2/174)`** |
 | **`Stanford DDI` (External Stress-Test)** | **656** | `0.2647` *(341 mapped)* | `0.4834` | **`0.5672 [0.511, 0.622]`** *(Mapped: `0.6532`)* | **`100.0% (21/21)`** | **`0.58% (1/171)`** |
+
+### Fair Zero-Shot VLM Comparison (`Google MedGemma 2 E4B` vs `DermaTriage ONNX`, `n = 1 023`)
+Evaluated read-only with a `describe-first` prompt in [10_vlm_medgemma2_vs_dermatriage_onnx.ipynb](notebooks/10_vlm_medgemma2_vs_dermatriage_onnx.ipynb):
+- **In-Domain (`Internal Test 367`):** `DermaTriage ONNX` outperforms Zero-Shot `MedGemma 2 E4B` (`Triage AUC 0.9331 vs 0.7520`, `Sub F1 0.6947 vs 0.3433`, `Mal Green FRR 1.15% vs 9.77%`, `19×` faster on CPU `109.7 ms` vs RTX 3060 GPU `2 096 ms`).
+- **Out-of-Domain (`Stanford DDI 656`):** `MedGemma 2 E4B` ranks better on rare OOD / `FST V–VI` (`All AUC 0.6464 vs 0.5672`, `FST V–VI AUC 0.6125 vs 0.4368`), but fails clinical safety (`Malignant Green FRR = 55.0%`, `Melanoma Green FRR = 76.2% [16/21]` vs `0.58%` and `0.0%` for `DermaTriage`).
 
 ---
 
