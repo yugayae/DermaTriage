@@ -1,0 +1,39 @@
+{
+  "dataset": "ddi",
+  "model": "gpt-5",
+  "n_images": 656,
+  "parse_ok_rate": 0.9497,
+  "triage_roc_auc": 0.6468,
+  "triage_pr_auc": 0.4226,
+  "malignant_green_frr": 0.3099,
+  "malignant_green_n": 53,
+  "malignant_total": 171,
+  "melanoma_green_frr": 0.6667,
+  "melanoma_green_n": 14,
+  "melanoma_total": 21,
+  "mean_latency_ms": 6901.4,
+  "total_prompt_tokens": 351616,
+  "total_completion_tokens": 257172,
+  "estimated_cost_usd": 3.0112,
+  "mapped_n": 341,
+  "mapped_triage_roc_auc": 0.7504,
+  "ood_n": 315,
+  "ood_triage_roc_auc": 0.4292,
+  "by_fitzpatrick": {
+    "12": {
+      "n": 208,
+      "auc": 0.6382,
+      "mal_frr": 0.1837
+    },
+    "34": {
+      "n": 241,
+      "auc": 0.7304,
+      "mal_frr": 0.2027
+    },
+    "56": {
+      "n": 207,
+      "auc": 0.51,
+      "mal_frr": 0.6042
+    }
+  }
+}

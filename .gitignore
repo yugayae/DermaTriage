@@ -21,6 +21,7 @@ env/
 # ---------- Secrets & local configuration ----------
 .env
 .env.*
+*.env
 !.env.example
 *.pem
 *.key

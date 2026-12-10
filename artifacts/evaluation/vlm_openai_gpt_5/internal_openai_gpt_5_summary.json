@@ -1,0 +1,21 @@
+{
+  "dataset": "internal",
+  "model": "gpt-5",
+  "n_images": 367,
+  "parse_ok_rate": 0.9946,
+  "triage_roc_auc": 0.8588,
+  "triage_pr_auc": 0.8465,
+  "malignant_green_frr": 0.0345,
+  "malignant_green_n": 6,
+  "malignant_total": 174,
+  "melanoma_green_frr": 0.2667,
+  "melanoma_green_n": 4,
+  "melanoma_total": 15,
+  "mean_latency_ms": 6754.9,
+  "total_prompt_tokens": 201850,
+  "total_completion_tokens": 128885,
+  "estimated_cost_usd": 1.5412,
+  "subtype_macro_f1": 0.4948,
+  "subtype_balanced_acc": 0.5002,
+  "triage_macro_f1": 0.7359
+}

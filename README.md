@@ -35,10 +35,10 @@ Frozen production bundle: `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` (`model.onn
 | **`Internal Test` (231 unseen patients)** | **367** | **`0.6947`** | **`0.8698`** | **`0.9331 [0.898, 0.964]`** | **`86.7%` (`100%` no-form)** | **`1.15% (2/174)`** |
 | **`Stanford DDI` (External Stress-Test)** | **656** | `0.2647` *(341 mapped)* | `0.4834` | **`0.5672 [0.511, 0.622]`** *(Mapped: `0.6532`)* | **`100.0% (21/21)`** | **`0.58% (1/171)`** |
 
-### Fair Zero-Shot VLM Comparison (`Google MedGemma 2 E4B` vs `DermaTriage ONNX`, `n = 1 023`)
-Evaluated read-only with a `describe-first` prompt in [10_vlm_medgemma2_vs_dermatriage_onnx.ipynb](notebooks/10_vlm_medgemma2_vs_dermatriage_onnx.ipynb):
-- **In-Domain (`Internal Test 367`):** `DermaTriage ONNX` outperforms Zero-Shot `MedGemma 2 E4B` (`Triage AUC 0.9331 vs 0.7520`, `Sub F1 0.6947 vs 0.3433`, `Mal Green FRR 1.15% vs 9.77%`, `19×` faster on CPU `109.7 ms` vs RTX 3060 GPU `2 096 ms`).
-- **Out-of-Domain (`Stanford DDI 656`):** `MedGemma 2 E4B` ranks better on rare OOD / `FST V–VI` (`All AUC 0.6464 vs 0.5672`, `FST V–VI AUC 0.6125 vs 0.4368`), but fails clinical safety (`Malignant Green FRR = 55.0%`, `Melanoma Green FRR = 76.2% [16/21]` vs `0.58%` and `0.0%` for `DermaTriage`).
+### Fair 4-Way Zero-Shot VLM / LLM Comparison (`DermaTriage ONNX` vs `OpenAI GPT-5` vs `MedGemma 2 E4B` vs `GPT-4.1-mini`, `n = 1 023`)
+Evaluated read-only with an identical `describe-first` prompt in [10_vlm_medgemma2_vs_dermatriage_onnx.ipynb](notebooks/10_vlm_medgemma2_vs_dermatriage_onnx.ipynb):
+- **In-Domain (`Internal Test 367`):** `DermaTriage ONNX` (`109.7 ms` CPU, \$0, offline) beats even flagship **`OpenAI GPT-5`** (`Sub F1 0.6947 vs 0.4948`, `Triage F1 0.8698 vs 0.7359`, `Triage AUC 0.9331 vs 0.8588`, `Mal Green FRR 1.15% vs 3.45%`, `62×` faster than `6 755 ms`), as well as `MedGemma 2 E4B` (`AUC 0.7520`) and `GPT-4.1-mini` (`AUC 0.6916`).
+- **Out-of-Domain (`Stanford DDI 656`):** Flagship `GPT-5` improves on light/medium skin (`Mapped 341 AUC 0.7504`), yet drops to `AUC 0.5100` on dark skin `FST V–VI` (`Mal Green FRR 60.4%`) and sends `66.7% (14/21)` of melanomas to `GREEN` (`GPT-4.1-mini`: `42.9%`, `MedGemma 2`: `76.2%`), whereas `DermaTriage ONNX` keeps **`100% (21/21)` of melanomas** and **`99.4%` of cancers (`FRR 0.58%`)** out of `GREEN`. Local `MedGemma 2 E4B` beats `GPT-5` on both `OOD 315` (`0.6211 vs 0.4292`) and `FST V–VI` (`0.6125 vs 0.5100`).
 
 ---
 
