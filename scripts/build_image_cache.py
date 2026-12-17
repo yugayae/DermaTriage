@@ -31,7 +31,7 @@ def _process_one(args: Tuple[str, str]) -> int:
     dst = CACHE_DIR / f"{image_id}.jpg"
     if dst.exists():
         return 0
-    src = PROJECT_ROOT / rel_path
+    src = PROJECT_ROOT / rel_path.replace("\\", "/")
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
         im = im.resize(TARGET_SIZE, Image.Resampling.LANCZOS)

@@ -141,8 +141,9 @@ def test_format_prediction_response_cases():
 async def test_cb_download_pdf_with_skipped_glasgow(mock_fsm_context: FSMContext, mock_user: User):
     """Verify cb_download_pdf succeeds even when anamnesis_evaluation is None (user skipped Glasgow)."""
     import io
-    from PIL import Image
+
     from aiogram.types import BufferedInputFile
+    from PIL import Image
 
     buf = io.BytesIO()
     Image.new("RGB", (256, 256), color=(205, 133, 63)).save(buf, format="JPEG")
@@ -182,8 +183,9 @@ async def test_cb_download_pdf_with_skipped_glasgow(mock_fsm_context: FSMContext
 async def test_cb_download_pdf_with_localization_and_glasgow(mock_fsm_context: FSMContext, mock_user: User):
     """Verify cb_download_pdf handles distant_auto_cropped localization + Glasgow score."""
     import io
-    from PIL import Image
+
     from aiogram.types import BufferedInputFile
+    from PIL import Image
 
     buf = io.BytesIO()
     Image.new("RGB", (512, 512), color=(210, 150, 120)).save(buf, format="JPEG")

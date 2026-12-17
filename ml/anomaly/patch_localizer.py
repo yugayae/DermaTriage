@@ -204,7 +204,7 @@ class PatchCoreCoresetMemoryBank:
 
 
 class TwoStagePatchLocalizer:
-    """Two-Stage Patch-Anomaly Localizer + Auto-ROI Macro Cropper (Mentor Vladimir + PatchCore hybrid).
+    """Two-Stage Patch-Anomaly Localizer + Auto-ROI Macro Cropper (PatchCore-inspired Coreset + CIE L*a*b* hybrid).
 
     Fuses:
     1. PatchCore Coreset distance map against Normal Skin Memory Bank (or Intra-Image Skin Coreset),
@@ -238,7 +238,6 @@ class TwoStagePatchLocalizer:
     def extract_dense_lab_patch_descriptors(rgb_scan: np.ndarray, grid_size: int) -> Tuple[np.ndarray, np.ndarray]:
         """Extract local multi-statistic CIE L*a*b* + gradient patch vectors of shape (G, G, 12) and full LAB."""
         h, w, _ = rgb_scan.shape
-        lab = ABCDEMorphometryEngine.rgb_to_cielab(rgb_scan)
         # Hair-cleaned LAB for robust skin contrast without hair spikes
         clean_rgb, _ = ABCDEMorphometryEngine.remove_hairs_blackhat(rgb_scan)
         clean_lab = ABCDEMorphometryEngine.rgb_to_cielab(clean_rgb)
@@ -662,9 +661,9 @@ class TwoStagePatchLocalizer:
         max_aspect_ratio: float = 3.2,
         min_center_dist_ratio: float = 0.28,
     ) -> Tuple[List[Image.Image], np.ndarray, List[Dict[str, Any]], Dict[str, Any]]:
-        """Detect up to `max_rois` distinct, well-separated focal lesions with NMS, healthy-skin
-        valley verification, and linear-crease rejection.
+        """Detect up to `max_rois` distinct, well-separated focal lesions.
 
+        Applies NMS, healthy-skin valley verification, and linear-crease rejection.
         Designed for Personal Skin Map (Option A): prevents over-segmenting a single large
         heterogeneous macro lesion while capturing genuinely separated lesions on wide-field photos.
         """

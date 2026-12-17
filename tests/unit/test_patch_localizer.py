@@ -5,10 +5,8 @@ from PIL import Image, ImageDraw
 
 from ml.anomaly.patch_localizer import (
     OpenSetSemanticAnomalyDetector,
-    PatchCoreCoresetMemoryBank,
     TwoStagePatchLocalizer,
     compute_pixel_auroc,
-    compute_skin_ita_angle,
     select_greedy_coreset,
 )
 

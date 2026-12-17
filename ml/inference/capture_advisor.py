@@ -60,6 +60,7 @@ class AdaptiveCaptureAdvisor:
         bright_thresh: float = 232.0,
         glare_ratio_thresh: float = 0.18,
     ) -> Dict[str, Any]:
+        """Evaluate blur, exposure, glare, and lesion framing, returning localized capture tips."""
         rgb = np.array(pil_img.convert("RGB"), dtype=np.uint8)
         h, w, _ = rgb.shape
         min_dim = min(h, w)

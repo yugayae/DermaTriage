@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "project": "DermaTriage",
+  "release_tag": "v1.0.0",
+  "generated_utc": "2026-12-17T15:17:15Z",
+  "weights_archive_name": "dermatriage-v1.0-weights.zip",
+  "weights_default_url": "https://github.com/yugayae/DermaTriage/releases/download/v1.0.0/dermatriage-v1.0-weights.zip",
+  "weights_size_bytes": 652859968,
+  "weights_sha256": "f58f927b8bd39297c0dccb2ae87394db98d69bc0eafda1128a2c0f3c5daaaff4",
+  "files": [
+    {
+      "path": "artifacts/models/smartphone_clinical/model.onnx",
+      "size_bytes": 311060096,
+      "sha256": "fb666855effdf349d2dd174a51655a90c2b89f8781e0ecf841988559a0a37363"
+    },
+    {
+      "path": "artifacts/models/smartphone_clinical/knn_index.npz",
+      "size_bytes": 14470583,
+      "sha256": "d87690cc4122dc76e7b0cb1ac5c0b62f853be8b8340b6f33376fecefbab4ce26"
+    },
+    {
+      "path": "artifacts/models/smartphone_clinical/manifest.yaml",
+      "size_bytes": 1359,
+      "sha256": "c8bc25ffb6b1db1e2b21f004da396842f59b43de74e6525f44d6fec259fdb1f6"
+    },
+    {
+      "path": "artifacts/experiments/exp01_baseline_effnet_b0_ce_basic/fold_0_best.pt",
+      "size_bytes": 16378902,
+      "sha256": "446431736f6d6ce19a85d8c4c42b06d38e08c45d829cd7b6609d2a5c4c050c8f"
+    },
+    {
+      "path": "artifacts/experiments/s24c_convnext_tiny_5fold/fold_0_best.pt",
+      "size_bytes": 111383346,
+      "sha256": "a96be5f2f87f1f15c3e1ad483c5ed3e66c9b03f9e0f39ff49d23ea1a695b8c66"
+    },
+    {
+      "path": "artifacts/experiments/s24c_swin_tiny_5fold/fold_0_best.pt",
+      "size_bytes": 110177440,
+      "sha256": "c6f4f6f6a301cc6f9687cd889a9a4c3e10099e0db96fd99202ef8f750b6f02d3"
+    },
+    {
+      "path": "artifacts/experiments/s24c_dinov2_small_5fold/fold_0_best.pt",
+      "size_bytes": 88310118,
+      "sha256": "1ce333c403e3e98159c656405fa915f1e75500501b29a5bc69950f5a34544dd4"
+    },
+    {
+      "path": "artifacts/experiments/s24c_convnext_tiny_5fold/oof_embeddings.npz",
+      "size_bytes": 19759996,
+      "sha256": "85102741ca401b7f159a320d45504d9bf7c97981f23b421479ea13ce1cfc6c6f"
+    },
+    {
+      "path": "artifacts/experiments/s24c_swin_tiny_5fold/oof_embeddings.npz",
+      "size_bytes": 19772195,
+      "sha256": "6650a5583a383c0cd0c01d60e91b1c858c69ebc8ea14f73be9df340b1af6032e"
+    },
+    {
+      "path": "artifacts/experiments/s24c_dinov2_small_5fold/oof_embeddings.npz",
+      "size_bytes": 9906126,
+      "sha256": "4918374f189e12e1e9873dc016ec40fcff8022eb8e36308a61d5ae39ce76a7f2"
+    }
+  ]
+}

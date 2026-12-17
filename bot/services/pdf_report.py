@@ -20,7 +20,8 @@ import os
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
 
-from PIL import Image as PILImage, ImageDraw
+from PIL import Image as PILImage
+from PIL import ImageDraw
 from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4

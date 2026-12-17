@@ -48,24 +48,33 @@ Evaluated read-only with an identical `describe-first` prompt in [10_vlm_medgemm
 
 ---
 
-## Quickstart
+## Quickstart (New Machine — One-Command Bootstrap)
 
-### 1. Verify Environment
+All 25 notebooks in `notebooks/` ship **pre-executed with outputs and figures**, so they can be inspected immediately after extracting the archive or cloning the repository.
+
+To restore model weights (`model.onnx`, `knn_index.npz`, `fold_0_best.pt`, OOF embeddings), download the 4 open datasets (`PAD-UFES-20`, `ISIC Clinical`, `ISIC MILK`, `MED-NODE` — 7,291 images), rebuild `data/cache_320/`, and verify all tests on a fresh machine:
+
+```bash
+python scripts/setup_project.py
+```
+
+Useful options:
+- `python scripts/setup_project.py --check-only` — inspect current status without downloading.
+- `python scripts/setup_project.py --weights-url "<URL>"` — pull `dermatriage-v1.0-weights.zip` from a custom HTTPS or Google Drive link.
+- `python scripts/setup_project.py --weights-zip path/to/dermatriage-v1.0-weights.zip` — install weights offline from a local archive.
+- `python scripts/setup_project.py --ddi-sas "sv=..."` — optionally download Stanford DDI (requires a personal Stanford AIMI SAS token).
+
+### Manual Launch & Tests
 ```powershell
+# 1. Check environment & run test suite (106 tests)
 python scripts/check_environment.py
-```
-
-### 2. Configure Environment Variables
-```powershell
-Copy-Item .env.example .env
-```
-
-### 3. Run Automated Tests
-```powershell
 pytest -v
+
+# 2. Launch FastAPI Backend + Telegram Bot locally (after setting TELEGRAM_BOT_TOKEN in .env)
+.\start_dermatriage.bat
 ```
 
-### 4. Production Docker Deployment
+### Production Docker Deployment
 ```bash
 docker compose --env-file .env -f deploy/docker-compose.prod.yml up -d --build
 ```

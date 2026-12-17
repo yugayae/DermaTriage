@@ -521,7 +521,7 @@ class AnamnesisEngine:
     ) -> Dict[str, float]:
         """Apply continuous Softmax logit boost to P(malignant) proportional to Glasgow score.
 
-        Implements the soft logit weighting formulation suggested during mentor review:
+        Implements continuous soft logit weighting for clinical symptom integration:
         given calibrated 3-zone probabilities (malignant, precancer, benign), converts them
         to log-odds (logits), shifts logit_malignant by +alpha * glasgow_score (and precancer
         by +0.25 * alpha * min(glasgow_score, 2)), and re-applies Softmax. Unilateral:

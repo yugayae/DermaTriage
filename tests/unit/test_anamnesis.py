@@ -119,7 +119,7 @@ def test_partial_glasgow_questionnaire_blocks_green_zone():
 
 
 def test_soft_glasgow_logit_shift_monotonically_increases_malignant_prob():
-    """Verify mentor Vladimir's soft Glasgow logit boost monotonically increases P(malignant)."""
+    """Verify soft Glasgow logit boost monotonically increases P(malignant)."""
     base_triage = {"malignant": 0.18, "precancer": 0.12, "benign": 0.70}
     p0 = AnamnesisEngine.apply_soft_glasgow_logit_shift(base_triage, glasgow_score=0)
     p1 = AnamnesisEngine.apply_soft_glasgow_logit_shift(base_triage, glasgow_score=1)

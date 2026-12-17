@@ -136,7 +136,9 @@ def test_phase3_knn_index_zero_test_leakage():
 
 def test_phase3_validator_exposure_rejection():
     import io
+
     from PIL import Image
+
     from ml.datasets.validator import ImageValidator
 
     validator = ImageValidator(min_dimension=128, min_blur_score=1.0)

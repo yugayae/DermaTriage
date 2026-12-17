@@ -54,6 +54,7 @@ artifacts/experiments/autocrop_pretraining_08d/cache_*/
 scratch/
 tmp/
 temp/
+release_dist/
 *.log
 /*.pdf
 docs/*.pptx

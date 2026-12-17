@@ -282,8 +282,11 @@ def run_optuna_for_backbone(short_name: str, bb_name: str, df_all: pd.DataFrame,
     best_json_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Best for {short_name}: combo={result['best_combo_score']} | params={result['best_params']}", flush=True)
 
-    # Explicitly shut down persistent DataLoader workers before moving to the next backbone
-    del train_loader, val_loader, train_ds, val_ds
+    # Explicitly release DataLoader references before moving to the next backbone
+    train_loader = None
+    val_loader = None
+    train_ds = None
+    val_ds = None
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
