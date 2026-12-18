@@ -106,6 +106,10 @@ EXCLUDED_EXTENSIONS = {
     ".pyo",
     ".log",
     ".tmp",
+    ".mp4",
+    ".mov",
+    ".mkv",
+    ".avi",
 }
 
 

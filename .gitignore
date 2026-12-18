@@ -56,6 +56,9 @@ tmp/
 temp/
 release_dist/
 *.log
+*.mp4
+*.mov
+*.mkv
 /*.pdf
 docs/*.pptx
 docs/SPEAKER_SCRIPT_AND_QA.md

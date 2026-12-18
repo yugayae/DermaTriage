@@ -55,6 +55,8 @@ All 25 notebooks in `notebooks/` ship **pre-executed with outputs and figures**,
 To restore model weights (`model.onnx`, `knn_index.npz`, `fold_0_best.pt`, OOF embeddings), download the 4 open datasets (`PAD-UFES-20`, `ISIC Clinical`, `ISIC MILK`, `MED-NODE` — 7,291 images), rebuild `data/cache_320/`, and verify all tests on a fresh machine:
 
 ```bash
+# Optional: install dependencies directly via requirements.txt, or let setup_project.py install via pyproject.toml
+pip install -r requirements.txt
 python scripts/setup_project.py
 ```
 
@@ -82,16 +84,22 @@ docker compose --env-file .env -f deploy/docker-compose.prod.yml up -d --build
 ---
 
 ## Repository Structure
+All production code is structured into modular Python packages (`ml/`, `backend/`, `bot/`, `scripts/`), while `notebooks/` preserves the 25 reproducible research and audit notebooks with pre-executed outputs and charts. Key deliverables:
+- **Final Technical Report:** [docs/TECH_REPORT.md](docs/TECH_REPORT.md)
+- **Defense Presentation:** [docs/DermaTriage_v1_Defense_Presentation_DS13.pptx](docs/DermaTriage_v1_Defense_Presentation_DS13.pptx)
+- **Dependencies:** [requirements.txt](requirements.txt) and [pyproject.toml](pyproject.toml)
+
 ```text
 DermaTriage/
-├── artifacts/                 # Saved experiment configs, weights (.pt/.onnx), predictions.csv
-├── backend/app/               # FastAPI inference service, ImageValidator & PostgreSQL telemetry
-├── bot/                       # aiogram 3 Telegram bot, locales (ru/en/ko) & PDF generator
-├── configs/                   # Profile YAML configurations
+├── artifacts/                 # Saved experiment configs, manifest.yaml, predictions.csv & figures
+├── backend/app/               # FastAPI inference service, ImageValidator & SQLAlchemy telemetry
+├── bot/                       # aiogram 3 Telegram bot, locales (ru/en/ko), visual cards & PDF memo
+├── configs/                   # Profile YAML configurations & release_manifest.json
 ├── data/                      # Immutable raw data, metadata & zero-leakage splits (data/splits/v2/)
 ├── deploy/                    # Dockerfile.api, Dockerfile.bot, docker-compose.prod.yml, Nginx
-├── docs/                      # Project documentation
+├── docs/                      # Final Technical Report, Proposal, Governance, Architecture & Slides
 │   ├── TECH_REPORT.md         # Final Technical Report (Phase 1–4 summary & limitations)
+│   ├── DermaTriage_v1_Defense_Presentation_DS13.pptx  # Final Defense Presentation (13 slides)
 │   ├── PROJECT_PROPOSAL.md    # Project proposal (v1.0) + PROJECT_PROPOSAL.pdf
 │   ├── PLAN.md                # Development & evidence protocol (v1.0)
 │   ├── STATUS.md              # Phase tracking & acceptance gates
@@ -101,8 +109,10 @@ DermaTriage/
 │   ├── DECISIONS.md           # Architectural Decision Records (ADRs)
 │   └── DEPLOYMENT.md          # Staging & production runbook
 ├── miniapp/                   # Telegram Mini App (Vite + TypeScript)
-├── ml/                        # Canonical preprocessing, PyTorch models, training, ONNX export
-├── notebooks/                 # Reproducible Jupyter notebooks (01–04 EDA & splits, Phase 2–4 experiments)
-├── scripts/                   # Dataset download & environment audit scripts
-└── tests/                     # Unit, API, bot, integration & security test suites
+├── ml/                        # Canonical preprocessing, PyTorch models, localizer, training, ONNX export
+├── notebooks/                 # 25 pre-executed Jupyter notebooks (01–10 EDA, splits, Phase 2–4 & VLM)
+├── pyproject.toml             # PEP 621 package metadata & extras
+├── requirements.txt           # Flat dependency list for pip install -r requirements.txt
+├── scripts/                   # setup_project.py bootstrap, dataset downloaders & evaluation scripts
+└── tests/                     # 106 unit, API, bot, integration & security tests
 ```

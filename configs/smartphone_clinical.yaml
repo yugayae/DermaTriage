@@ -26,8 +26,8 @@ classes:
     name_ru: "Меланоцитарный невус"
 triage_zones: [malignant, precancer, benign]
 calibration:
-  temperature_subtype: 0.7902
-  temperature_triage: 0.7673
+  temperature_subtype: 0.8262
+  temperature_triage: 0.8583
 thresholds:
   tau_abstain: 0.40
   tau_malignant: 0.35

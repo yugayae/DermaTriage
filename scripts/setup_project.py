@@ -421,10 +421,14 @@ def build_cache_320() -> None:
 
 
 def run_verification() -> None:
-    """Verify ONNX bundle loading, sample inference, and pytest suite."""
-    print("\n[6/6] Running end-to-end verification (OnnxPredictor + pytest)...")
+    """Verify ONNX bundle loading, FastAPI/DB initialization, sample inference, and pytest suite."""
+    print("\n[6/6] Running end-to-end verification (OnnxPredictor + FastAPI/DB + pytest)...")
     smoke_code = (
         "from pathlib import Path; "
+        "from backend.app.main import app; "
+        "from backend.app.db.database import init_db; "
+        "init_db(); "
+        "print('      FastAPI + DB init OK:', app.title, app.version); "
         "from ml.inference.predictor import OnnxPredictor; "
         "p = OnnxPredictor(Path('artifacts/models/smartphone_clinical')); "
         "print('      ONNX bundle OK:', p.profile, '| classes:', len(p.classes), '| k-NN:', p.knn_index is not None); "

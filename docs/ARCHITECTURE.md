@@ -70,8 +70,8 @@ flowchart TD
 ### 2.3 ML Core & Decoupled Triage Engine (`ml/`)
 - **Unified 3-Model Multi-Task Ensemble (`ONNX Runtime`, CPU, `~106.9 ms/img` FP32)**:
   - **Heterogeneous Ensemble (`Soft Voting`)**: `ConvNeXt-Tiny` (Modern CNN, `768D`) + `Swin-Tiny` (Hierarchical ViT, `768D`) + `DINOv2-Small` (Self-Supervised ViT, `384D`) — unified ImageNet normalization (`224×224`), `0%` pretraining data contamination.
-  - **Классификатор 1 (6 подтипов):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev` (Linear head over backbone features, calibrated with $T_{\text{sub}} = 0.7902$, `ECE = 0.0156`).
-  - **Классификатор 2 (3 зоны триажа):** `malignant` (`mel`, `bcc`, `scc`), `precancer` (`ack`), `benign` (`nev`, `sek`) (calibrated with $T_{\text{tri}} = 0.7673$, `ECE = 0.0094`).
+  - **Классификатор 1 (6 подтипов):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev` (Linear head over backbone features, calibrated with $T_{\text{sub}} = 0.8262$, blind `Internal Test ECE = 0.0382`).
+  - **Классификатор 2 (3 зоны триажа):** `malignant` (`mel`, `bcc`, `scc`), `precancer` (`ack`), `benign` (`nev`, `sek`) (calibrated with $T_{\text{tri}} = 0.8583$, blind `Internal Test ECE = 0.0315`).
   - **Выход `embedding`:** L2-normalized concatenated vector (`1920D`) shared with `k-NN` retrieval (no destructive morphological hair removal).
 - **Clinical Operating Thresholds (fitted strictly on `5-Fold OOF`):**
   - `tau_malignant = 0.35`, `tau_mel = 0.20` (Red zone `urgent_referral`), `tau_precancer = 0.25`, `tau_benign = 0.75`, `triage_entropy_limit = 0.75` (Green zone `self_monitoring`).
