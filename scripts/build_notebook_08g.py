@@ -29,22 +29,22 @@ def code_cell(code: str) -> dict:
 
 cells = [
     md_cell(
-        """# 08g. Полный 5-Fold эксперимент на `Dev Pool` (`n = 6 924`): `Raw` vs `Auto-Crop (v1 → v2)` vs `Mixed (Raw + Auto-Crop)`
+        """# 08g. Full 5-Fold Dev Pool Ablation (`n = 6,924`): `Raw` vs `Auto-Crop (v1 -> v2)` vs `Mixed (Raw + Auto-Crop)`
 
-## 1. Постановка задачи, гипотеза ментора и эволюция эксперимента (`v1 → v2`)
-В экспериментах `08c` и `08d` двухступенчатый патч-локализатор (`TwoStagePatchLocalizer`) показал резкий прирост на **дальних снимках** (`2×–4×` удаление) и при удалении водяных знаков `SFS`.
+## 1. Problem Setup, Hypothesis, and Experiment Evolution (`v1 -> v2`)
+In experiments `08c` and `08d`, our two-stage patch localizer (`TwoStagePatchLocalizer`) delivered strong gains on **distant shots** (`2x-4x` camera distance) and when stripping `SFS` watermarks.
 
-**Гипотеза ментора:**
-> *Обучить все 3 модели нашего ансамбля (`ConvNeXt-Tiny`, `Swin-Tiny`, `DINOv2-Small`) на локализованных (приближённых) фото, сравнить с `Raw` и мультимасштабным вариантом `Mixed (50% Raw + 50% Auto-Crop)`, и решить — выводить ли новый ансамбль в боевую модель (`model.onnx`).*
+**Research Hypothesis:**
+> *Train all 3 backbones of our ensemble (`ConvNeXt-Tiny`, `Swin-Tiny`, `DINOv2-Small`) on localized (auto-cropped) inputs, compare against the `Raw` champion and a multiscale `Mixed (50% Raw + 50% Auto-Crop)` variant, and decide whether to promote a new ensemble into production (`model.onnx`).*
 
-### Две итерации эксперимента (строго на `Dev Pool n = 6 924`, `0%` утечки `Internal Test` и `Stanford DDI`):
-1. **Итерация `v1` (выявление скрытого бага локализатора):**
-   - Из-за порога `np.percentile(amap, 92.0)` в `patch_localizer.py` вычисляемая площадь очага никогда не превышала `8%` (`<= 0.08 << 0.22`), поэтому локализатор обрезал **`99.88%` (`6 916 / 6 924`)** кадров — включая готовые макро-снимки `MED-NODE` (`4.8×` зум), `PAD-UFES-20` (`4.7×`) и `ISIC MILK` (`2.8×`).
-   - Избыточный кроп отрезал контекст окружающей кожи, из-за чего `100% Auto-Crop v1` проиграл `Raw`-чемпиону на **`-7.68 п.п.`** (`0.6898 → 0.6127`, `p < 0.001`).
-2. **Итерация `v2` (исправленный адаптивный локализатор по `CIE L*a*b* ΔE`):**
-   - В [patch_localizer.py](../ml/anomaly/patch_localizer.py) добавлена оценка реальной протяжённости очага по цветовому контрасту `ΔE` относительно кольца здоровой кожи (+ юнит-тест на сохранение макро-снимков нетронутыми).
-   - Результат аудита всех `6 924` оригиналов `data/raw/`: **`4 918` (`71.03%`) макро-фото оставлены как `Raw`**, и только **`2 006` (`28.97%`) действительно мелких/дальних очагов** аккуратно вырезаны напрямую из полноразмерных оригиналов `data/raw/` (`MED-NODE`: `99.32%` сохранено `Raw`, `PAD-UFES-20`: `88.34%` `Raw`, `ISIC Clinical`: `24.64%` дальних, `ISIC MILK`: `37.08%`).
-   - На этом чистом гибридном кэше `data/cache_320_autocrop_v2/` заново обучены все **6 пятифолдовых моделей** (`Auto-Crop v2` и `Mixed v2` × 3 бэкбона) с **ровно теми же** `Optuna`-гиперпараметрами `s24c`.
+### Two Iterations (strictly on `Dev Pool n = 6,924`, `0%` leakage into `Internal Test` and `Stanford DDI`):
+1. **Iteration `v1` (uncovering a hidden localizer threshold bug):**
+   - Because of `np.percentile(amap, 92.0)` in `patch_localizer.py`, estimated lesion area could never exceed `8%` (`<= 0.08 << 0.22`), causing the localizer to crop **`99.88%` (`6,916 / 6,924`)** of frames — including already well-framed macro photos from `MED-NODE` (`4.8x` zoom), `PAD-UFES-20` (`4.7x`), and `ISIC MILK` (`2.8x`).
+   - Over-cropping stripped surrounding skin context, making `100% Auto-Crop v1` trail the `Raw` champion by **`-7.68 pp`** (`0.6898 -> 0.6127`, `p < 0.001`).
+2. **Iteration `v2` (fixed adaptive localizer via `CIE L*a*b* DeltaE`):**
+   - Added lesion extent estimation in [patch_localizer.py](../ml/anomaly/patch_localizer.py) using `CIE L*a*b* DeltaE` contrast against the surrounding healthy skin ring (+ unit test ensuring macro photos remain uncropped).
+   - Audit across all `6,924` `data/raw/` originals: **`4,918` (`71.03%`) macro photos kept as `Raw`**, and only **`2,006` (`28.97%`) truly small/distant lesions** cleanly cropped from full-resolution originals (`MED-NODE`: `99.32%` kept `Raw`, `PAD-UFES-20`: `88.34%` `Raw`, `ISIC Clinical`: `24.64%` distant, `ISIC MILK`: `37.08%`).
+   - On this clean hybrid cache (`data/cache_320_autocrop_v2/`), all **6 five-fold models** (`Auto-Crop v2` and `Mixed v2` x 3 backbones) were retrained from scratch with the **exact same** `Optuna` hyperparameters from `s24c`.
 """
     ),
     code_cell(
@@ -76,9 +76,9 @@ with open(V2_DIR / "summary_08g_v2.json", "r", encoding="utf-8") as f:
 
 df_meta_v2 = pd.read_csv(V1_DIR / "devpool_macro_vs_distant_audit_v2.csv")
 
-print("=== Распределение режимов локализации (v1 vs v2) на Dev Pool (n = 6 924) ===")
-print("v1 (баг 92-го перцентиля):", sum_v1["autocrop_regime_counts"])
-print("v2 (фикс CIE L*a*b* ΔE):  ", sum_v2["autocrop_v2_regime_counts"])
+print("=== Localization Regime Counts (v1 vs v2) on Dev Pool (n = 6,924) ===")
+print("v1 (92nd percentile bug):", sum_v1["autocrop_regime_counts"])
+print("v2 (CIE L*a*b* DeltaE): ", sum_v2["autocrop_v2_regime_counts"])
 
 ct = pd.crosstab(df_meta_v2["dataset"], df_meta_v2["regime"], margins=True)
 ct["distant_%"] = (ct["distant_auto_cropped"] / ct["All"] * 100.0).round(2)
@@ -86,10 +86,10 @@ display(ct)
 """
     ),
     md_cell(
-        """## 2. Визуальный аудит исправленного локализатора `v2` (проверка глазами)
-Ниже показаны сохранённые галереи визуального аудита по всем 4 датасетам:
-- **Сверху:** кадры, признанные **дальними (`distant_auto_cropped`)** — зелёная рамка на оригинале и вырезанный из `data/raw/` кроп.
-- **Снизу:** **макро-кадры (`macro_already_centered`)**, которые исправленный детектор оставил **100% нетронутыми (`Raw`)**.
+        """## 2. Visual Audit of Fixed Localizer `v2` (Human Inspection)
+Saved visual audit galleries across all 4 datasets:
+- **Top:** frames classified as **distant (`distant_auto_cropped`)** — green bounding box on the original and high-res crop from `data/raw/`.
+- **Bottom:** **macro frames (`macro_already_centered`)** preserved **100% untouched (`Raw`)** by the fixed detector.
 """
     ),
     code_cell(
@@ -106,11 +106,11 @@ plt.show()
 """
     ),
     md_cell(
-        """## 3. Сводная таблица ансамблей (`Raw` vs `v1` vs `v2` vs `Mixed v2`, `n = 6 924` OOF)
-Сравним в одной таблице:
-- Текущего чемпиона **`Raw → Raw (s24c)`**,
-- Сломанную итерацию **`100% Auto-Crop v1`** (для демонстрации эффекта фикса `+7.08 п.п.`),
-- Все режимы исправленной итерации **`v2`**: `Auto-Crop v2`, `Mixed v2 → Raw`, `Mixed v2 → Auto-Crop v2` и **`Mixed v2 → 2-View TTA`**.
+        """## 3. Ensemble Summary Table (`Raw` vs `v1` vs `v2` vs `Mixed v2`, `n = 6,924` OOF)
+Side-by-side comparison of:
+- The production champion **`Raw -> Raw (s24c)`**,
+- The buggy **`100% Auto-Crop v1`** run (highlighting the `+7.08 pp` fix recovery),
+- All regimes of fixed iteration **`v2`**: `Auto-Crop v2`, `Mixed v2 -> Raw`, `Mixed v2 -> Auto-Crop v2`, and **`Mixed v2 -> 2-View TTA`**.
 """
     ),
     code_cell(
@@ -122,11 +122,11 @@ def _add_row(label, res, boot=None):
     cal = res["calibration_and_triage"]
     dist_f1 = res["by_regime"].get("distant_auto_cropped", {}).get("subtype_macro_f1", np.nan)
     mac_f1 = res["by_regime"].get("macro_already_centered", {}).get("subtype_macro_f1", np.nan)
-    delta_str = "baseline" if boot is None else f"{boot['delta_sub_macro_f1']['delta_pp']:+.2f} п.п. (p={boot['delta_sub_macro_f1']['p_value']:.3f})"
+    delta_str = "baseline" if boot is None else f"{boot['delta_sub_macro_f1']['delta_pp']:+.2f} pp (p={boot['delta_sub_macro_f1']['p_value']:.3f})"
     rows.append({
-        "Ансамбль (Train → Eval)": label,
+        "Ensemble (Train -> Eval)": label,
         "Sub F1 (All)": ov["subtype_macro_f1"],
-        "Δ Sub F1 vs Raw": delta_str,
+        "Delta Sub F1 vs Raw": delta_str,
         "Sub F1 (pid)": pid["subtype_macro_f1"],
         "Sub F1 (dist 2006)": dist_f1,
         "Sub F1 (mac 4918)": mac_f1,
@@ -137,21 +137,21 @@ def _add_row(label, res, boot=None):
         "Mel Green FRR": cal["frozen_thresh_mel_green_frr"],
     })
 
-_add_row("1. Raw → Raw (Чемпион s24c)", sum_v2["ensembles"]["raw_on_raw"], None)
-_add_row("2. [v1] 100% Auto-Crop v1 → AC v1 (до фикса)", sum_v1["ensembles"]["autocrop_on_autocrop"], sum_v1["bootstrap_vs_raw_ensemble"]["autocrop_on_autocrop"])
-_add_row("3. [v2] Raw → Auto-Crop v2 (Mismatch)", sum_v2["ensembles"]["raw_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["raw_on_autocrop_v2"])
-_add_row("4. [v2] Adaptive Auto-Crop v2 → AC v2", sum_v2["ensembles"]["autocrop_v2_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["autocrop_v2_on_autocrop_v2"])
-_add_row("5. [v2] Adaptive Auto-Crop v2 → Raw", sum_v2["ensembles"]["autocrop_v2_on_raw"], sum_v2["bootstrap_vs_raw_ensemble"]["autocrop_v2_on_raw"])
-_add_row("6. [v2] Mixed v2 → Raw", sum_v2["ensembles"]["mixed_v2_on_raw"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_raw"])
-_add_row("7. [v2] Mixed v2 → Auto-Crop v2", sum_v2["ensembles"]["mixed_v2_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_autocrop_v2"])
-_add_row("8. [v2] Mixed v2 → 2-View TTA", sum_v2["ensembles"]["mixed_v2_on_2view_tta"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_2view_tta"])
+_add_row("1. Raw -> Raw (Champion s24c)", sum_v2["ensembles"]["raw_on_raw"], None)
+_add_row("2. [v1] 100% Auto-Crop v1 -> AC v1 (pre-fix)", sum_v1["ensembles"]["autocrop_on_autocrop"], sum_v1["bootstrap_vs_raw_ensemble"]["autocrop_on_autocrop"])
+_add_row("3. [v2] Raw -> Auto-Crop v2 (Mismatch)", sum_v2["ensembles"]["raw_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["raw_on_autocrop_v2"])
+_add_row("4. [v2] Adaptive Auto-Crop v2 -> AC v2", sum_v2["ensembles"]["autocrop_v2_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["autocrop_v2_on_autocrop_v2"])
+_add_row("5. [v2] Adaptive Auto-Crop v2 -> Raw", sum_v2["ensembles"]["autocrop_v2_on_raw"], sum_v2["bootstrap_vs_raw_ensemble"]["autocrop_v2_on_raw"])
+_add_row("6. [v2] Mixed v2 -> Raw", sum_v2["ensembles"]["mixed_v2_on_raw"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_raw"])
+_add_row("7. [v2] Mixed v2 -> Auto-Crop v2", sum_v2["ensembles"]["mixed_v2_on_autocrop_v2"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_autocrop_v2"])
+_add_row("8. [v2] Mixed v2 -> 2-View TTA", sum_v2["ensembles"]["mixed_v2_on_2view_tta"], sum_v2["bootstrap_vs_raw_ensemble"]["mixed_v2_on_2view_tta"])
 
 df_summary = pd.DataFrame(rows)
 display(df_summary)
 """
     ),
     md_cell(
-        """## 4. Визуализация: эффект фикса (`v1 → v2`), матрица масштабов и разбивка `Дальние (2 006) vs Макро (4 918)`
+        """## 4. Visualization: Fix Impact (`v1 -> v2`), Cross-Scale Matrix, and `Distant (2,006) vs Macro (4,918)` Breakdown
 """
     ),
     code_cell(
@@ -159,10 +159,10 @@ display(df_summary)
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4.8))
 
 bar_specs = [
-    ("Raw → Raw\\n(Чемпион)", sum_v2["ensembles"]["raw_on_raw"], "#2b5c8f"),
-    ("Auto-Crop v1\\n(до фикса 99.9%)", sum_v1["ensembles"]["autocrop_on_autocrop"], "#d95f02"),
-    ("Auto-Crop v2\\n(фикс 29%)", sum_v2["ensembles"]["autocrop_v2_on_autocrop_v2"], "#e6ab02"),
-    ("Mixed v2\\n→ 2-View TTA", sum_v2["ensembles"]["mixed_v2_on_2view_tta"], "#1b9e77"),
+    ("Raw -> Raw\\n(Champion)", sum_v2["ensembles"]["raw_on_raw"], "#2b5c8f"),
+    ("Auto-Crop v1\\n(pre-fix 99.9%)", sum_v1["ensembles"]["autocrop_on_autocrop"], "#d95f02"),
+    ("Auto-Crop v2\\n(fixed 29%)", sum_v2["ensembles"]["autocrop_v2_on_autocrop_v2"], "#e6ab02"),
+    ("Mixed v2\\n-> 2-View TTA", sum_v2["ensembles"]["mixed_v2_on_2view_tta"], "#1b9e77"),
 ]
 
 labels = [b[0] for b in bar_specs]
@@ -180,7 +180,7 @@ for b in list(b1) + list(b2):
 ax1.set_xticks(x)
 ax1.set_xticklabels(labels, fontsize=9)
 ax1.set_ylim(0.55, 0.98)
-ax1.set_title("Эффект фикса v1 → v2: Subtype Macro-F1 и Triage AUC", fontweight="bold")
+ax1.set_title("Fix Impact (v1 -> v2): Subtype Macro-F1 & Triage AUC", fontweight="bold")
 ax1.legend(loc="lower right")
 
 b3 = ax2.bar(x - w/2, mel_reds, width=w, label="Melanoma Red Recall", color="#c0392b")
@@ -190,10 +190,10 @@ for b in list(b3) + list(b4):
 ax2.set_xticks(x)
 ax2.set_xticklabels(labels, fontsize=9)
 ax2.set_ylim(0.50, 0.92)
-ax2.set_title("Клинический баланс: Melanoma Red Recall vs Benign Specificity", fontweight="bold")
+ax2.set_title("Clinical Balance: Melanoma Red Recall vs Benign Specificity", fontweight="bold")
 ax2.legend(loc="lower right")
 
-plt.suptitle("Рис. 1. Сравнение ансамблей (ConvNeXt + Swin + DINOv2, n = 6 924 OOF)", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 1. Ensemble Comparison (ConvNeXt + Swin + DINOv2, n = 6,924 OOF)", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(V2_DIR / "fig1_v1_vs_v2_vs_raw.png", dpi=150, bbox_inches="tight")
 plt.show()
@@ -216,12 +216,12 @@ sns.heatmap(mat_f1_v2, annot=True, fmt=".4f", cmap="YlGnBu", vmin=0.66, vmax=0.6
             xticklabels=["Eval: Raw", "Eval: Auto-Crop v2", "Eval: 2-View TTA"],
             yticklabels=["Train: Raw (s24c)", "Train: Auto-Crop v2", "Train: Mixed v2"],
             ax=ax1, cbar_kws={"label": "Sub Macro-F1"})
-ax1.set_title("Матрица v2: Subtype Macro-F1 (Train × Eval View)", fontweight="bold")
+ax1.set_title("v2 Matrix: Subtype Macro-F1 (Train x Eval View)", fontweight="bold")
 
 reg_modes = [
-    ("raw_on_raw", "Raw → Raw", "#2b5c8f"),
-    ("autocrop_v2_on_autocrop_v2", "Auto-Crop v2 → AC v2", "#e6ab02"),
-    ("mixed_v2_on_2view_tta", "Mixed v2 → 2-View TTA", "#1b9e77"),
+    ("raw_on_raw", "Raw -> Raw", "#2b5c8f"),
+    ("autocrop_v2_on_autocrop_v2", "Auto-Crop v2 -> AC v2", "#e6ab02"),
+    ("mixed_v2_on_2view_tta", "Mixed v2 -> 2-View TTA", "#1b9e77"),
 ]
 xr = np.arange(2)
 wr = 0.25
@@ -234,35 +234,35 @@ for i, (mk, ml, col) in enumerate(reg_modes):
     for bar in bars:
         ax2.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.005, f"{bar.get_height():.4f}", ha="center", fontsize=8)
 ax2.set_xticks(xr)
-ax2.set_xticklabels(["Дальние / мелкие (n=2 006)", "Макро-кадры (n=4 918)"], fontsize=9.5)
+ax2.set_xticklabels(["Distant / Small (n=2,006)", "Macro Frames (n=4,918)"], fontsize=9.5)
 ax2.set_ylim(0.58, 0.74)
 ax2.set_ylabel("Subtype Macro-F1")
-ax2.set_title("Разбивка по типу кадра: Дальние vs Макро", fontweight="bold")
+ax2.set_title("Breakdown by Framing Regime: Distant vs Macro", fontweight="bold")
 ax2.legend(loc="lower right", fontsize=8.5)
 
-plt.suptitle("Рис. 2. Кросс-масштабная устойчивость v2 и сравнение на дальних vs макро кадрах", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 2. Cross-Scale Stability (v2) and Distant vs Macro Comparison", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(V2_DIR / "fig2_cross_scale_and_regime_v2.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 5. Парный `Cluster Bootstrap (B = 1 000, 6 122 кластеров)` против `Raw`-чемпиона (`v2`)
+        """## 5. Paired `Cluster Bootstrap (B = 1,000, 6,122 clusters)` vs `Raw` Champion (`v2`)
 """
     ),
     code_cell(
         """cand_order = [
-    ("mixed_v2_on_2view_tta", "Mixed v2 → 2-View TTA"),
-    ("mixed_v2_on_raw", "Mixed v2 → Raw"),
-    ("mixed_v2_on_autocrop_v2", "Mixed v2 → Auto-Crop v2"),
-    ("autocrop_v2_on_autocrop_v2", "Adaptive Auto-Crop v2 → AC v2"),
-    ("autocrop_v2_on_raw", "Adaptive Auto-Crop v2 → Raw"),
-    ("raw_on_autocrop_v2", "Raw → Auto-Crop v2 (Mismatch)"),
+    ("mixed_v2_on_2view_tta", "Mixed v2 -> 2-View TTA"),
+    ("mixed_v2_on_raw", "Mixed v2 -> Raw"),
+    ("mixed_v2_on_autocrop_v2", "Mixed v2 -> Auto-Crop v2"),
+    ("autocrop_v2_on_autocrop_v2", "Adaptive Auto-Crop v2 -> AC v2"),
+    ("autocrop_v2_on_raw", "Adaptive Auto-Crop v2 -> Raw"),
+    ("raw_on_autocrop_v2", "Raw -> Auto-Crop v2 (Mismatch)"),
 ]
 metrics_to_plot = [
-    ("delta_sub_macro_f1", "Δ Subtype Macro-F1 (п.п.)"),
-    ("delta_triage_auc", "Δ Triage ROC-AUC (п.п.)"),
-    ("delta_mel_recall", "Δ Melanoma Recall (п.п.)"),
+    ("delta_sub_macro_f1", "Delta Subtype Macro-F1 (pp)"),
+    ("delta_triage_auc", "Delta Triage ROC-AUC (pp)"),
+    ("delta_mel_recall", "Delta Melanoma Recall (pp)"),
 ]
 
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), sharey=True)
@@ -276,29 +276,29 @@ for ax, (mf, mt) in zip(axes, metrics_to_plot):
         ax.errorbar(d, idx, xerr=[[d - lo], [hi - d]], fmt="o", color=col, ecolor=col, elinewidth=2.2, capsize=4, markersize=6)
         ax.text(hi + 0.15, idx, f"{d:+.2f} (p={pv:.3f})", va="center", fontsize=8)
     ax.set_title(mt, fontweight="bold")
-    ax.set_xlabel("Разница vs Raw-чемпион (п.п.)")
+    ax.set_xlabel("Difference vs Raw Champion (pp)")
 
 axes[0].set_yticks(y_pos)
 axes[0].set_yticklabels([lbl for _, lbl in cand_order], fontsize=9.5)
 axes[0].invert_yaxis()
-plt.suptitle("Рис. 3. Парный Cluster Bootstrap (v2, B=1000, 6 122 кластеров) vs Raw-чемпион", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 3. Paired Cluster Bootstrap (v2, B=1,000, 6,122 clusters) vs Raw Champion", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(V2_DIR / "fig3_cluster_bootstrap_v2.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 6. Итоговый научно-инженерный вывод (для решения по боевой модели)
+        """## 6. Final Scientific & Engineering Decision (Production Model Selection)
 
-1. **Фикс порога локализации (`v1 → v2`) полностью подтвердил диагноз:**
-   - Сохранение `71.03%` макро-кадров нетронутыми подняло `Auto-Crop`-ансамбль на **`+7.08 п.п.`** по `Sub Macro-F1` (`0.6127 → 0.6835`), на **`+2.81 п.п.`** по `Triage AUC` (`0.8912 → 0.9193`) и на **`+8.39 п.п.`** по `Benign Specificity` (`56.91% → 65.30%`), полностью устранив деградацию при кросс-масштабном инференсе.
-2. **Даже после идеального фикса `Auto-Crop v2` не превосходит `Raw`-ансамбль (`s24c`) по общим метрикам `Dev Pool (6 924)`:**
-   - `Raw → Raw`: `Sub F1 = 0.6898` (`patient_id = 0.7353`), `Triage F1 = 0.8058`, `Triage AUC = 0.9216`, `Benign Spec = 67.23%`, **`106 мс` CPU**.
-   - `Auto-Crop v2 → AC v2`: `Sub F1 = 0.6835` (`Δ = -0.59 п.п., p = 0.242`), `Triage F1 = 0.7972` (`p = 0.032`), `Triage AUC = 0.9193` (`p = 0.128`), `Mel Red Recall = 82.84%` (`+1.73 п.п.`).
-   - **`Mixed v2 → 2-View TTA`**: практически **паритет** с `Raw` по `Sub F1 = 0.6894` (`p = 0.958`) и `Triage AUC = 0.9215` (`p = 0.972`), при более высоком **`Melanoma Red Recall = 83.02%`** (`+1.91 п.п.`, `Mel Green FRR 16.81% → 15.08%`) и **полной инвариантности к масштабу**.
-3. **Матрица выбора боевой модели перед `Phase 4`:**
-   - **Вариант 1 (Рекомендуемый для `v1.0` CPU VPS):** оставить текущий замороженный **`Raw`-ансамбль (`model.onnx`, `106 мс` CPU)** как основную боевую модель (максимальный `Sub F1 = 0.6898 / 0.7353`, `Triage F1 = 0.8058`, `AUC = 0.9216`, `Benign Spec = 67.23%`, простейший 1-проходный пайплайн без задержки локализатора на макро-фото).
-   - **Вариант 2 (Если приоритет — максимальная защита от дальних кадров и `+1.9 п.п.` `Melanoma Red Recall`):** переобучить и экспортировать в `model.onnx` **`Mixed v2`** и запускать `2-View TTA` (только когда `CaptureAdvisor` / `PatchLocalizer v2` фиксирует дальний кадр `distant_auto_cropped`, а на макро-кадрах — 1 проход `Raw`).
+1. **The localization threshold fix (`v1 -> v2`) completely confirmed the root cause:**
+   - Preserving `71.03%` of macro shots untouched lifted the `Auto-Crop` ensemble by **`+7.08 pp`** in `Sub Macro-F1` (`0.6127 -> 0.6835`), **`+2.81 pp`** in `Triage AUC` (`0.8912 -> 0.9193`), and **`+8.39 pp`** in `Benign Specificity` (`56.91% -> 65.30%`), eliminating cross-scale degradation.
+2. **Even after the clean `v2` fix, `Auto-Crop v2` does not surpass the `Raw` champion (`s24c`) on aggregate `Dev Pool (6,924)` metrics:**
+   - `Raw -> Raw`: `Sub F1 = 0.6898` (`patient_id = 0.7353`), `Triage F1 = 0.8058`, `Triage AUC = 0.9216`, `Benign Spec = 67.23%`, **`106 ms` CPU**.
+   - `Auto-Crop v2 -> AC v2`: `Sub F1 = 0.6835` (`Delta = -0.59 pp, p = 0.242`), `Triage F1 = 0.7972` (`p = 0.032`), `Triage AUC = 0.9193` (`p = 0.128`), `Mel Red Recall = 82.84%` (`+1.73 pp`).
+   - **`Mixed v2 -> 2-View TTA`**: statistical **parity** with `Raw` on `Sub F1 = 0.6894` (`p = 0.958`) and `Triage AUC = 0.9215` (`p = 0.972`), with higher **`Melanoma Red Recall = 83.02%`** (`+1.91 pp`, `Mel Green FRR 16.81% -> 15.08%`) and **full scale invariance**.
+3. **Production Selection Matrix Prior to `Phase 4`:**
+   - **Option 1 (Recommended for `v1.0` CPU VPS):** keep the frozen **`Raw` ensemble (`model.onnx`, `106 ms` CPU)** as the primary production model (top `Sub F1 = 0.6898 / 0.7353`, `Triage F1 = 0.8058`, `AUC = 0.9216`, `Benign Spec = 67.23%`, single-pass inference with zero localizer overhead on macro shots).
+   - **Option 2 (v1.1 candidate if distant-shot robustness & `+1.9 pp` `Melanoma Red Recall` take top priority):** export **`Mixed v2`** to `model.onnx` and trigger `2-View TTA` selectively when `CaptureAdvisor` / `PatchLocalizer v2` flags a distant frame (`distant_auto_cropped`), keeping 1-pass `Raw` for macro photos.
 """
     ),
 ]

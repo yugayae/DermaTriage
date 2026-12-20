@@ -437,7 +437,7 @@ def render_figures(
     plt.close(fig)
 
     # Fig 3: Real High-Res Panoramic Originals — Step-by-Step Pipeline:
-    # [1] Оригинал -> [2] Карта аномальности -> [3] Выделение Multi-ROI (#1..#K) -> [4..7] Все приближённые фрагменты
+    # [1] Original -> [2] Anomaly Map -> [3] Multi-ROI Detection (#1..#K) -> [4..7] All Zoomed Crops
     n_rows = max(1, len(real_wide_examples))
     max_crops = max(1, max((len(x[5]) for x in real_wide_examples), default=1))
     n_cols = 3 + max_crops
@@ -453,14 +453,14 @@ def render_figures(
 
         # Col 0: Original
         axes[r_idx, 0].imshow(disp_orig)
-        axes[r_idx, 0].set_title(f"[1] Оригинал\n{img_id} ({subtitle})", fontsize=7.8, fontweight="bold")
+        axes[r_idx, 0].set_title(f"[1] Original\n{img_id} ({subtitle})", fontsize=7.8, fontweight="bold")
         axes[r_idx, 0].axis("off")
 
         # Col 1: Anomaly Heatmap overlay
         amap_up = cv2.resize(amap.astype(np.float32), (dw, dh), interpolation=cv2.INTER_CUBIC)
         axes[r_idx, 1].imshow(disp_orig)
         axes[r_idx, 1].imshow(amap_up, cmap="inferno", alpha=0.52, vmin=0.0, vmax=1.0)
-        axes[r_idx, 1].set_title("[2] Карта аномальности\n(патчи + 8-напр. контраст)", fontsize=7.8)
+        axes[r_idx, 1].set_title("[2] Anomaly Map\n(patches + 8-dir contrast)", fontsize=7.8)
         axes[r_idx, 1].axis("off")
 
         # Col 2: Multi-ROI boxes (#1..#K)
@@ -485,7 +485,7 @@ def render_figures(
                 fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.18", fc="#0F766E", ec="none"),
             )
-        axes[r_idx, 2].set_title(f"[3] Выделение Multi-ROI\n(найдено очагов: {len(cands)})", fontsize=7.8, color="#0F766E", fontweight="bold")
+        axes[r_idx, 2].set_title(f"[3] Multi-ROI Selection\n(lesions found: {len(cands)})", fontsize=7.8, color="#0F766E", fontweight="bold")
         axes[r_idx, 2].axis("off")
 
         # Cols 3..3+max_crops-1: All individual zoomed crops
@@ -495,7 +495,7 @@ def render_figures(
                 c_meta = cands[k_idx]
                 ax_c.imshow(crops[k_idx].resize((256, 256), Image.Resampling.BILINEAR))
                 ax_c.set_title(
-                    f"[4.{k_idx+1}] Очаг #{c_meta['roi_id']}\nзум {c_meta['resolution_gain_factor']}×",
+                    f"[4.{k_idx+1}] Lesion #{c_meta['roi_id']}\nzoom {c_meta['resolution_gain_factor']}x",
                     fontsize=7.8,
                     color="#0F172A",
                     fontweight="bold",
@@ -510,7 +510,7 @@ def render_figures(
                 ax_c.axis("off")
 
     fig.suptitle(
-        "Реальные панорамные оригиналы (3264×2448): Оригинал → Карта аномальности → Выделение Multi-ROI → Все приближённые очаги",
+        "Real Panoramic Originals (3264x2448): Original -> Anomaly Map -> Multi-ROI Selection -> All Zoomed Lesions",
         fontsize=11.5,
         fontweight="bold",
         y=1.005,

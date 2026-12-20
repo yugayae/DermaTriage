@@ -44,38 +44,38 @@ C_HL = "#FACC15"  # bright gold highlight for active step
 STEPS = [
     (
         1,
-        "ШАГ 1: Вход и контроль качества",
-        "Фото со смартфона проходит ImageValidator (формат, резкость, свет) и приводится к тензору (1, 3, 224, 224). Если Глазго ≥ 3 — срочный приоритет срабатывает сразу!",
+        "STEP 1: Input & Quality Control",
+        "Smartphone photo passes ImageValidator (format, sharpness, lighting) and is resized to tensor (1, 3, 224, 224). If Glasgow >= 3, urgent priority triggers immediately!",
     ),
     (
         2,
-        "ШАГ 2: 3 параллельных бэкбона → Эмбеддинги разной размерности",
-        "Один и тот же тензор (3×224×224) параллельно идёт в 3 разные архитектуры: ConvNeXt-Tiny → 768D, Swin-Tiny → 768D, DINOv2-Small → 384D.",
+        "STEP 2: 3 Parallel Backbones -> Multi-Dim Embeddings",
+        "The same (3x224x224) tensor goes in parallel into 3 distinct architectures: ConvNeXt-Tiny -> 768D, Swin-Tiny -> 768D, DINOv2-Small -> 384D.",
     ),
     (
         3,
-        "ШАГ 3: Ветка А — 2 линейные головы (6 и 3 класса) + Softmax",
-        "У каждого бэкбона свой вектор идёт в 2 отдельные линейные головы (Dropout+Linear): на 6 подтипов и на 3 зоны триажа, затем применяется Softmax.",
+        "STEP 3: Branch A — 2 Linear Heads (6 & 3 Classes) + Softmax",
+        "Each backbone vector feeds 2 separate linear heads (Dropout+Linear): 6 subtypes and 3 triage zones, followed by Softmax.",
     ),
     (
         4,
-        "ШАГ 4: Soft Voting (равные веса 1/3) + Temperature Scaling",
-        "Вероятности 3 моделей поэлементно усредняются с равным весом 1/3 (матрицы 3×6 и 3×3) и калибруются температурами T_sub = 0.8262 и T_tri = 0.8583.",
+        "STEP 4: Equal-Weight Soft Voting (1/3) + Temperature Scaling",
+        "Probabilities from the 3 models are averaged element-wise with equal 1/3 weights (3x6 and 3x3 matrices) and calibrated with T_sub = 0.8262 and T_tri = 0.8583.",
     ),
     (
         5,
-        "ШАГ 5: Ветка Б (ДО голов!) — Склейка 1920D + L2-Norm → Top-3 k-NN",
-        "Параллельно исходные эмбеддинги всех 3 бэкбонов склеиваются (768 + 768 + 384 = 1920D), L2-нормализуются и ищут Top-3 похожих случая в knn_index.npz (2 033 фото).",
+        "STEP 5: Branch B (BEFORE Heads!) — 1920D Concat + L2-Norm -> Top-3 k-NN",
+        "In parallel, raw embeddings from all 3 backbones are concatenated (768 + 768 + 384 = 1920D), L2-normalized, and queried for Top-3 neighbors in knn_index.npz (2,033 photos).",
     ),
     (
         6,
-        "ШАГ 6: Матрица порогов + Опросник Глазго (NICE NG12)",
-        "Откалиброванные вероятности проверяются порогами (τ_mal=0.35, τ_mel=0.20, τ_ben=0.75, H≤0.75) и совмещаются с баллами Глазго G (0..9) по приоритету Red > Yellow > Green.",
+        "STEP 6: Threshold Matrix + Glasgow Checklist (NICE NG12)",
+        "Calibrated probabilities are checked against thresholds (tau_mal=0.35, tau_mel=0.20, tau_ben=0.75, H<=0.75) and combined with Glasgow score G (0..9) under Red > Yellow > Green priority.",
     ),
     (
         7,
-        "ШАГ 7: Итоговая маршрутизация + Справка k-NN + PDF (Zero Anchoring)",
-        "Бот выдаёт зону (RED / YELLOW / GREEN), справочные Top-3 k-NN аналоги (не влияют на зону!) и PDF-памятку врачу;\nисходное фото немедленно удаляется из оперативной памяти (RAM).",
+        "STEP 7: Final Routing + k-NN Reference + PDF (Zero Anchoring)",
+        "Bot outputs zone (RED / YELLOW / GREEN), advisory Top-3 k-NN visual analogs (do not alter zone!), and a doctor PDF memo;\nthe original photo is immediately purged from RAM.",
     ),
 ]
 
@@ -204,12 +204,12 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
 
     # Top title banner
     title_txt = (
-        "DermaTriage v1.0 — Полный путь изображения: от фото смартфона до 2 классификаторов, k-NN и триажа"
+        "DermaTriage v1.0 — End-to-End Image Pipeline: Smartphone Photo to Dual Classifiers, k-NN & Clinical Triage"
         if active_step is None
-        else f"Анимация работы DermaTriage v1.0  •  {STEPS[active_step - 1][1]}"
+        else f"DermaTriage v1.0 Pipeline Animation  •  {STEPS[active_step - 1][1]}"
     )
     ax.add_patch(patches.Rectangle((0.0, 0.925), 1.0, 0.075, facecolor=C_NAVY, edgecolor="none", zorder=1))
-    ax.text(0.02, 0.962, title_txt, ha="left", va="center", fontsize=12.5, fontweight="bold", color=C_WHITE, zorder=2)
+    ax.text(0.02, 0.962, title_txt, ha="left", va="center", fontsize=12.2, fontweight="bold", color=C_WHITE, zorder=2)
 
     # Outer dashed container for unified model.onnx
     onnx_box = patches.FancyBboxPatch(
@@ -228,7 +228,7 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     ax.text(
         0.412,
         0.880,
-        "Единый граф model.onnx (CPU ONNX Runtime ≈ 109.7 мс  •  SHA-256 контроль)",
+        "Unified model.onnx Graph (CPU ONNX Runtime ~109.7 ms  •  SHA-256 Verified)",
         ha="center",
         va="center",
         fontsize=8.3,
@@ -240,22 +240,22 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     # ==================== STEP 1: Input & Preprocessing ====================
     _box(
         ax, 0.015, 0.65, 0.135, 0.16,
-        "1. Фото смартфона",
-        "JPEG/PNG ≤ 15 МБ\nImageValidator\n(резкость, свет, ≥128px)",
+        "1. Smartphone Photo",
+        "JPEG/PNG <= 15 MB\nImageValidator\n(blur, exposure, >=128px)",
         facecolor="#E0F2FE", edgecolor=C_BLUE, title_color=C_NAVY,
         active=is_act(1), dim=is_dim(1),
     )
     _box(
         ax, 0.015, 0.44, 0.135, 0.15,
-        "Препроцессинг",
-        "Resize → 224×224\nImageNet Mean/Std\nТензор (1, 3, 224, 224)",
+        "Preprocessing",
+        "Resize -> 224x224\nImageNet Mean/Std\nTensor (1, 3, 224, 224)",
         facecolor="#E0F2FE", edgecolor=C_BLUE, title_color=C_NAVY,
         active=is_act(1), dim=is_dim(1),
     )
     _box(
         ax, 0.015, 0.17, 0.135, 0.17,
-        "Опросник Глазго\n(NICE NG12)",
-        "7 вопросов (G = 0..9)\nCB-2: G ≥ 3 → Red!\nCB-3: Green при 7/7 «Нет»",
+        "Glasgow Checklist\n(NICE NG12)",
+        "7 questions (G = 0..9)\nCB-2: G >= 3 -> Red!\nCB-3: Green only if 7/7 No",
         facecolor="#FEF3C7", edgecolor=C_AMBER, title_color="#92400E",
         active=is_act(1) or is_act(6), dim=(active_step is not None and active_step not in (1, 6)),
         title_fs=7.9, sub_fs=6.5,
@@ -264,9 +264,9 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
 
     # ==================== STEP 2: 3 Backbones & Embeddings ====================
     bb_specs = [
-        (0.735, "ConvNeXt-Tiny", "CNN • 8 эпох\nЭмбеддинг: 768D", "#DBEAFE", C_BLUE),
-        (0.545, "Swin-Tiny", "Window ViT • 10 эпох\nЭмбеддинг: 768D", "#E0E7FF", "#4338CA"),
-        (0.355, "DINOv2-Small", "Self-Sup ViT • 11 эпох\nЭмбеддинг: 384D", "#EDE9FE", C_PURPLE),
+        (0.735, "ConvNeXt-Tiny", "CNN • 8 epochs\nEmbedding: 768D", "#DBEAFE", C_BLUE),
+        (0.545, "Swin-Tiny", "Window ViT • 10 epochs\nEmbedding: 768D", "#E0E7FF", "#4338CA"),
+        (0.355, "DINOv2-Small", "Self-Sup ViT • 11 epochs\nEmbedding: 384D", "#EDE9FE", C_PURPLE),
     ]
     for y_b, name, sub, fc, ec in bb_specs:
         _box(ax, 0.195, y_b, 0.132, 0.115, name, sub, facecolor=fc, edgecolor=ec, title_color=C_NAVY,
@@ -278,17 +278,17 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     for idx_h, y_b in enumerate(head_y):
         _box(
             ax, 0.355, y_b + 0.062, 0.120, 0.053,
-            "Кл.1 (6) → Softmax",
-            "Linear(D→6)",
+            "Head 1 (6) -> Softmax",
+            "Linear(D->6)",
             facecolor=C_WHITE, edgecolor=C_TEAL, title_color=C_TEAL,
-            title_fs=7.9, sub_fs=6.8, active=is_act(3), dim=is_dim(3),
+            title_fs=7.7, sub_fs=6.8, active=is_act(3), dim=is_dim(3),
         )
         _box(
             ax, 0.355, y_b, 0.120, 0.053,
-            "Кл.2 (3) → Softmax",
-            "Linear(D→3)",
+            "Head 2 (3) -> Softmax",
+            "Linear(D->3)",
             facecolor=C_WHITE, edgecolor=C_RED, title_color=C_RED,
-            title_fs=7.9, sub_fs=6.8, active=is_act(3), dim=is_dim(3),
+            title_fs=7.7, sub_fs=6.8, active=is_act(3), dim=is_dim(3),
         )
         _arrow(ax, 0.327, y_b + 0.078, 0.355, y_b + 0.088, color=C_TEAL, active=is_act(3), dim=is_dim(3))
         _arrow(ax, 0.327, y_b + 0.036, 0.355, y_b + 0.026, color=C_RED, active=is_act(3), dim=is_dim(3))
@@ -296,17 +296,17 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     # ==================== STEP 4: Soft Voting (1/3) + Temperature Scaling ====================
     _box(
         ax, 0.502, 0.655, 0.135, 0.165,
-        "Soft Voting (1/3)\nКл. 1: 6 подтипов",
-        "Матрица 3×6 → среднее\nTemp Scaling T=0.8262\n→ probs_subtype (6)",
+        "Soft Voting (1/3)\nHead 1: 6 Subtypes",
+        "3x6 matrix -> mean\nTemp Scaling T=0.8262\n-> probs_subtype (6)",
         facecolor="#CCFBF1", edgecolor=C_TEAL, title_color=C_NAVY,
-        title_fs=8.5, sub_fs=7.1, active=is_act(4), dim=is_dim(4),
+        title_fs=8.4, sub_fs=7.1, active=is_act(4), dim=is_dim(4),
     )
     _box(
         ax, 0.502, 0.435, 0.135, 0.165,
-        "Soft Voting (1/3)\nКл. 2: 3 зоны",
-        "Матрица 3×3 → среднее\nTemp Scaling T=0.8583\n→ probs_triage (3)",
+        "Soft Voting (1/3)\nHead 2: 3 Zones",
+        "3x3 matrix -> mean\nTemp Scaling T=0.8583\n-> probs_triage (3)",
         facecolor="#FEE2E2", edgecolor=C_RED, title_color=C_NAVY,
-        title_fs=8.5, sub_fs=7.1, active=is_act(4), dim=is_dim(4),
+        title_fs=8.4, sub_fs=7.1, active=is_act(4), dim=is_dim(4),
     )
     for y_b in head_y:
         _arrow(ax, 0.475, y_b + 0.088, 0.502, 0.735, color=C_TEAL, lw=1.2, active=is_act(4), dim=is_dim(4))
@@ -315,10 +315,10 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     # ==================== STEP 5: Branch B — Concat 1920D + L2-Norm (inside ONNX) -> k-NN (outside ONNX) ====================
     _box(
         ax, 0.275, 0.165, 0.345, 0.130,
-        "Ветка Б (ДО голов): Concat 1920D + L2-Norm",
-        "ConvNeXt (768) + Swin (768) + DINOv2 (384) = 1920D\nL2-нормализация → выход embedding (1920) из model.onnx",
+        "Branch B (BEFORE Heads): Concat 1920D + L2-Norm",
+        "ConvNeXt (768) + Swin (768) + DINOv2 (384) = 1920D\nL2 normalization -> embedding (1920) output from model.onnx",
         facecolor="#F3E8FF", edgecolor=C_PURPLE, title_color="#581C87",
-        title_fs=8.6, sub_fs=7.2, active=is_act(5), dim=is_dim(5),
+        title_fs=8.5, sub_fs=7.2, active=is_act(5), dim=is_dim(5),
     )
     # Arrows from the 3 backbones down into Concat 1920D
     _arrow(ax, 0.235, 0.735, 0.305, 0.295, color=C_PURPLE, lw=1.2, ls="--", rad=0.18, active=is_act(5), dim=is_dim(5))
@@ -328,19 +328,19 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     _box(
         ax, 0.672, 0.165, 0.155, 0.130,
         "Top-3 k-NN (XAI)",
-        "Cosine Similarity\nknn_index.npz (2 033 фото)\n0% утечки тестов",
+        "Cosine Similarity\nknn_index.npz (2,033 photos)\n0% test leakage",
         facecolor="#F3E8FF", edgecolor=C_PURPLE, title_color="#581C87",
-        title_fs=8.6, sub_fs=7.1, active=is_act(5), dim=is_dim(5),
+        title_fs=8.5, sub_fs=7.1, active=is_act(5), dim=is_dim(5),
     )
     _arrow(ax, 0.620, 0.230, 0.672, 0.230, color=C_PURPLE, active=is_act(5), dim=is_dim(5))
 
     # ==================== STEP 6: Clinical Triage Engine + Glasgow ====================
     _box(
         ax, 0.672, 0.405, 0.155, 0.385,
-        "Движок триажа\n(Decoupled Engine)",
-        "Кл. 2 (основной):\n• P(mal) ≥ 0.35 → Red\n• P(pre) ≥ 0.25 → Yellow\n• P(ben) ≥ 0.75 &\n  Entropy ≤ 0.75 → Green\n\nКл. 1 (предохранитель):\n• P(mel) ≥ 0.20 → Red!\n\nПравила Глазго:\n• G ≥ 3 → всегда Red\n• Green лишь при G=0\n  (все 7 ответов «Нет»)",
+        "Triage Engine\n(Decoupled)",
+        "Head 2 (primary):\n• P(mal) >= 0.35 -> Red\n• P(pre) >= 0.25 -> Yellow\n• P(ben) >= 0.75 &\n  Entropy <= 0.75 -> Green\n\nHead 1 (safety fuse):\n• P(mel) >= 0.20 -> Red!\n\nGlasgow rules:\n• G >= 3 -> always Red\n• Green only if G = 0\n  (all 7 answers 'No')",
         facecolor="#FFFBEB", edgecolor=C_AMBER, title_color="#92400E",
-        title_fs=8.5, sub_fs=6.8, active=is_act(6), dim=is_dim(6),
+        title_fs=8.5, sub_fs=6.7, active=is_act(6), dim=is_dim(6),
     )
     # From Classifier 1 (6 subtypes):
     # 1) Safety fuse arrow into Triage Engine (P(mel) >= 0.20 -> Red!)
@@ -348,10 +348,10 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     ax.text(
         0.654,
         0.735,
-        "Страховка\nP(mel)≥0.20",
+        "Safety fuse\nP(mel)>=0.20",
         ha="center",
         va="bottom",
-        fontsize=5.9,
+        fontsize=5.8,
         fontweight="bold",
         color=C_RED,
         bbox=dict(boxstyle="round,pad=0.18", facecolor="#FEE2E2", edgecolor=C_RED, lw=0.8),
@@ -373,7 +373,7 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     ax.text(
         0.825,
         0.856,
-        "Оценка 6 подтипов (bcc..nev) → напрямую в отчёт Telegram / PDF",
+        "6-subtype scores (bcc..nev) -> directly to Telegram / PDF report",
         ha="center",
         va="bottom",
         fontsize=6.5,
@@ -391,29 +391,29 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     # ==================== STEP 7: Final Outputs ====================
     _box(
         ax, 0.855, 0.715, 0.132, 0.088,
-        "● RED (Срочно)",
-        "Очный осмотр врача",
+        "● RED (Urgent)",
+        "In-person specialist",
         facecolor="#FEE2E2", edgecolor=C_RED, title_color=C_RED,
         title_fs=7.8, sub_fs=6.6, active=is_act(7), dim=is_dim(7),
     )
     _box(
         ax, 0.855, 0.595, 0.132, 0.088,
-        "● YELLOW (Планово)",
-        "Консультация / неясность",
+        "● YELLOW (Routine)",
+        "Consult / uncertain",
         facecolor="#FEF3C7", edgecolor=C_AMBER, title_color="#92400E",
         title_fs=7.8, sub_fs=6.6, active=is_act(7), dim=is_dim(7),
     )
     _box(
         ax, 0.855, 0.475, 0.132, 0.088,
-        "● GREEN (Низкий риск)",
-        "Наблюдение (при G=0)",
+        "● GREEN (Low Risk)",
+        "Self-monitor (if G=0)",
         facecolor="#DCFCE7", edgecolor=C_GREEN, title_color=C_GREEN,
         title_fs=7.8, sub_fs=6.6, active=is_act(7), dim=is_dim(7),
     )
     _box(
         ax, 0.855, 0.165, 0.132, 0.275,
-        "Ответ в Telegram\n+ PDF-памятка",
-        "• Оценка 6 подтипов\n• Зона триажа\n• Top-3 k-NN справка\n  (не меняет зону!)\n• Zero Anchoring PDF\n• Фото удалено из RAM",
+        "Telegram Reply\n+ Doctor PDF Memo",
+        "• 6-subtype scores\n• Triage zone\n• Top-3 k-NN analogs\n  (never alters zone!)\n• Zero-Anchoring PDF\n• Photo purged from RAM",
         facecolor="#E0F2FE", edgecolor=C_NAVY, title_color=C_NAVY,
         title_fs=7.7, sub_fs=6.4, active=is_act(7), dim=is_dim(7),
     )
@@ -425,7 +425,7 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     ax.text(
         0.750,
         0.310,
-        "Справочный XAI (не влияет на зону!)",
+        "Advisory XAI (does not alter zone!)",
         ha="center",
         va="bottom",
         fontsize=6.5,
@@ -438,8 +438,8 @@ def draw_diagram(active_step: Optional[int] = None, dpi: int = 220) -> plt.Figur
     # Bottom caption bar
     if active_step is None:
         footer_txt = (
-            "2 параллельные ветки внутри model.onnx: Ветка А (2 линейные головы → Softmax → Soft Voting 1/3 → Temp Scaling → Пороги + Глазго)\n"
-            "и Ветка Б (ДО голов: Concat 768 + 768 + 384 = 1920D → L2-Norm → Top-3 k-NN справочно). Полный цикл на CPU ≈ 109.7 мс."
+            "2 parallel branches inside model.onnx: Branch A (2 linear heads -> Softmax -> Soft Voting 1/3 -> Temp Scaling -> Thresholds + Glasgow)\n"
+            "and Branch B (BEFORE heads: Concat 768 + 768 + 384 = 1920D -> L2-Norm -> Top-3 k-NN advisory). Full CPU latency ~ 109.7 ms."
         )
         bar_fc = "#E2E8F0"
         txt_col = C_NAVY

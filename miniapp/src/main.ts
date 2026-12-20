@@ -90,7 +90,7 @@ function renderApp() {
         </div>
         <div class="lesion-details-row">
           <span>📅 ${currentCase.timestamp}</span>
-          <span>⚡ ${currentCase.qualityPassed ? 'Качество: OK' : 'Низкое качество'}</span>
+          <span>⚡ ${currentCase.qualityPassed ? 'Quality: OK' : 'Low quality'}</span>
         </div>
         ${currentCase.abcdeMetrics ? `
         <div class="lesion-details-row" style="margin-top:8px; font-size:0.82rem; opacity:0.9;">
@@ -331,7 +331,7 @@ function attachEventListeners() {
         triageZone: data.triage?.triage_zone || 'yellow',
         qualityPassed: data.status !== 'rejected_quality',
         abcdeMetrics: data.abcde_metrics,
-        predictedClassName: data.predicted_class_name_ru || data.predicted_class_name_en,
+        predictedClassName: data.predicted_class_name_en || data.predicted_class_name_ru,
         confidence: data.confidence,
       };
       renderApp();

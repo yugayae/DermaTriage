@@ -115,30 +115,30 @@ def patch_notebooks() -> None:
     if len(nb05b.cells) == 7:
         nb05b.cells.append(
             nbformat.v4.new_markdown_cell(
-                "## 3. Проверка паритета `cache_320 vs data/raw/` на финальном продакшен-ансамбле из 3 моделей (`MF-5`)\n\n"
-                "> **Методологический комментарий (`Phase 3 Re-Audit MF-5`):**\n"
-                "> - Помимо одиночного бейзлайна `EfficientNet-B0`, мы проверили эквивалентность `data/cache_320/` и полноразмерных оригиналов `data/raw/` на **финальном продакшен-ансамбле из 3 архитектур (`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`, `model.onnx`)** на валидационном срезе `Fold 0` (`n = 1 395`).\n"
-                "> - Среднее абсолютное расхождение вероятностей между кэшем и оригиналами составляет всего **`mean_abs_prob_diff = 0.0033`** (`Triage ROC-AUC = 0.9765` vs `0.9761`)."
+                "## 3. Parity Verification `cache_320 vs data/raw/` on the Final 3-Backbone Production Ensemble (`MF-5`)\n\n"
+                "> **Methodological Note (`Phase 3 Re-Audit MF-5`):**\n"
+                "> - In addition to the single `EfficientNet-B0` baseline, we verified equivalence between `data/cache_320/` and full-resolution `data/raw/` originals on the **final 3-architecture production ensemble (`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`, `model.onnx`)** on the `Fold 0` validation split (`n = 1,395`).\n"
+                "> - The mean absolute probability difference between cached and original images is only **`mean_abs_prob_diff = 0.0033`** (`Triage ROC-AUC = 0.9765` vs `0.9761`)."
             )
         )
         nb05b.cells.append(
             nbformat.v4.new_code_cell(
-                "# Загружаем результаты верификации финального ансамбля из 3 моделей (cache_320 vs data/raw/)\n"
+                "# Load verification results for the final 3-backbone ensemble (cache_320 vs data/raw/)\n"
                 "ens_cache_raw = json.loads((ROOT / 'artifacts' / 'experiments' / 'final_ensemble_cache_vs_raw.json').read_text(encoding='utf-8'))\n"
                 "df_ens_cr = pd.DataFrame([\n"
                 "    {\n"
-                "        'Режим чтения (n = 1 395)': 'Кэш data/cache_320/ (320×320, JPEG q=95)',\n"
+                "        'Input Mode (n = 1,395)': 'Cache data/cache_320/ (320x320, JPEG q=95)',\n"
                 "        'sub_Macro_F1': ens_cache_raw['cache_320_sub_macro_f1'],\n"
                 "        'mel_Recall': ens_cache_raw['cache_320_mel_recall'],\n"
                 "        'Triage_ROC_AUC': ens_cache_raw['cache_320_triage_auc'],\n"
                 "        'mean_abs_prob_diff (sub / tri)': f\"{ens_cache_raw['mean_abs_prob_diff_subtype']:.4f} / {ens_cache_raw['mean_abs_prob_diff_triage']:.4f}\",\n"
                 "    },\n"
                 "    {\n"
-                "        'Режим чтения (n = 1 395)': 'Оригиналы data/raw/ (прямой прогон ONNX)',\n"
+                "        'Input Mode (n = 1,395)': 'Originals data/raw/ (direct ONNX inference)',\n"
                 "        'sub_Macro_F1': ens_cache_raw['raw_sub_macro_f1'],\n"
                 "        'mel_Recall': ens_cache_raw['raw_mel_recall'],\n"
                 "        'Triage_ROC_AUC': ens_cache_raw['raw_triage_auc'],\n"
-                "        'mean_abs_prob_diff (sub / tri)': '0.0000 / 0.0000 (эталон)',\n"
+                "        'mean_abs_prob_diff (sub / tri)': '0.0000 / 0.0000 (reference)',\n"
                 "    },\n"
                 "])\n"
                 "display(df_ens_cr)"
@@ -150,28 +150,28 @@ def patch_notebooks() -> None:
     p06c = NB_DIR / "06c_linear_vs_mlp_head_comparison.ipynb"
     nb06c = nbformat.read(p06c, as_version=4)
     nb06c.cells[0].source = (
-        "# 06c. Сравнение `Linear` и `MLP` классификаторов: 5-Fold End-to-End, `1920D` стекинг и `Cluster Bootstrap`\n\n"
-        "> **Методологический комментарий (главный научный вывод по выбору архитектуры головы, `MF-1 5-Fold Upgrade`):**\n"
-        "> - Эта тетрадка сводит воедино результаты сравнительной абляции **`Linear Head` против нелинейных `MLP`-голов со скрытыми слоями** на полных **5 фолдах (`n = 6 924`)** и даёт строгое математическое обоснование выбора линейных голов и `Soft Voting` в `DermaTriage v1.0`:\n"
-        ">   1. **Когда скрытый слой `MLP` действительно помогает?** Только при замороженном бэкбоне (`FE`, `+2.34 п.п.`), когда признакам ImageNet не хватает нелинейной адаптации.\n"
-        ">   2. **Полный `5-Fold End-to-End` в режиме `Full Fine-Tuning` (`n = 6 924`):** при полной разморозке `ConvNeXt-Tiny` по всем 5 фолдам `Linear Head` (`sub_Macro_F1 = 0.6648 ± 0.0241`) и `MLP-256 Head` (`0.6661 ± 0.0138`) статистически неразличимы (`Δ = +0.13 п.п.`, парный `Cluster Bootstrap 95% ДИ [-0.67; +0.94] п.п.`, **`p = 0.7460`**).\n"
-        ">   3. **Почему над склеенным вектором `1920D` канонический `Soft Voting` и `H0 Linear` обыгрывают глубокие `MLP H1..H4` (`5-Fold OOF`)?** Скрытые слои над `1920D` увеличивают число параметров головы с `17.3 тыс.` до `0.49–2.10 млн`, вызывая переобучение, из-за чего `MLP H1..H4` статистически значимо уступают каноническому `Soft Voting` (`0.6580` против **`0.6898`**, разница **`-3.18 п.п.`**, `p < 0.001`)."
+        "# 06c. Comparing `Linear` vs `MLP` Classifiers: 5-Fold End-to-End, `1920D` Stacking, and `Cluster Bootstrap`\n\n"
+        "> **Methodological Note (key scientific takeaway for classifier head design, `MF-1 5-Fold Upgrade`):**\n"
+        "> - This notebook consolidates the ablation comparing **`Linear Head` against nonlinear `MLP` heads with hidden layers** across all **5 folds (`n = 6,924`)** and rigorously justifies choosing linear heads and `Soft Voting` in `DermaTriage v1.0`:\n"
+        ">   1. **When does an `MLP` hidden layer actually help?** Only when the backbone is frozen (`FE`, `+2.34 pp`), where ImageNet features lack nonlinear adaptation.\n"
+        ">   2. **Full `5-Fold End-to-End` in `Full Fine-Tuning` mode (`n = 6,924`):** when `ConvNeXt-Tiny` is fully unfrozen across all 5 folds, `Linear Head` (`sub_Macro_F1 = 0.6648 +/- 0.0241`) and `MLP-256 Head` (`0.6661 +/- 0.0138`) are statistically indistinguishable (`Delta = +0.13 pp`, paired `Cluster Bootstrap 95% CI [-0.67; +0.94] pp`, **`p = 0.7460`**).\n"
+        ">   3. **Why do canonical `Soft Voting` and `H0 Linear` outperform deep `MLP H1..H4` over the concatenated `1920D` vector (`5-Fold OOF`)?** Hidden layers over `1920D` inflate head parameters from `17.3k` to `0.49-2.10M`, inducing overfitting so `MLP H1..H4` significantly lag canonical `Soft Voting` (`0.6580` vs **`0.6898`**, gap **`-3.18 pp`**, `p < 0.001`)."
     )
     # Update Cell 4 of 06c to display 5-Fold End-to-End table and use 5-Fold bootstrap key
     nb06c.cells[4].source = nb06c.cells[4].source.replace(
-        '("Full FT (Fold 0): MLP-256 − Linear\\n(p = 0.918, шум)", boots["e2e_convnext_full_ft_mlp256_minus_linear_fold0"]),',
-        '("5-Fold E2E Full FT: MLP-256 − Linear\\n(p = 0.746, шум: +0.13 п.п.)", boots["e2e_convnext_full_ft_mlp256_minus_linear_5fold_all"]),',
+        '("Full FT (Fold 0): MLP-256 - Linear\\n(p = 0.918, noise)", boots["e2e_convnext_full_ft_mlp256_minus_linear_fold0"]),',
+        '("5-Fold E2E Full FT: MLP-256 - Linear\\n(p = 0.746, noise: +0.13 pp)", boots["e2e_convnext_full_ft_mlp256_minus_linear_5fold_all"]),',
     ).replace(
-        "# Формируем единую сравнительную таблицу всех подходов на полном 5-Fold OOF (n = 6 924 и чистый срез patient_id n = 2 180)",
-        "# Сначала выводим таблицу честного 5-Fold End-to-End сравнения ConvNeXt-Tiny Full FT (Linear vs MLP-256, n = 6 924)\n"
+        "# Build unified comparison table across all approaches on full 5-Fold OOF (n = 6,924 and clean patient_id slice n = 2,180)",
+        "# First display the fair 5-Fold End-to-End comparison for ConvNeXt-Tiny Full FT (Linear vs MLP-256, n = 6,924)\n"
         "e2e5 = abl['end_to_end_convnext_full_ft_5fold']\n"
         "df_e2e5 = pd.DataFrame([\n"
         "    {'5-Fold End-to-End (ConvNeXt-Tiny Full FT)': 'Linear Head (768 -> 6/3)', **e2e5['linear_5fold_all'], 'clean_pid_sub_F1': e2e5['linear_5fold_clean_pid']['subtype_macro_f1']},\n"
         "    {'5-Fold End-to-End (ConvNeXt-Tiny Full FT)': 'MLP-256 Head (768 -> 256 -> 6/3)', **e2e5['mlp_256_5fold_all'], 'clean_pid_sub_F1': e2e5['mlp_256_5fold_clean_pid']['subtype_macro_f1']},\n"
         "])\n"
-        "print('Полное 5-Fold End-to-End сравнение в режиме Full Fine-Tuning (n = 6 924, p = 0.7460):')\n"
+        "print('Full 5-Fold End-to-End Comparison under Full Fine-Tuning (n = 6,924, p = 0.7460):')\n"
         "display(df_e2e5[['5-Fold End-to-End (ConvNeXt-Tiny Full FT)', 'subtype_macro_f1', 'clean_pid_sub_F1', 'mel_recall', 'triage_macro_f1', 'triage_binary_roc_auc']])\n\n"
-        "# Формируем единую сравнительную таблицу всех подходов на полном 5-Fold OOF (n = 6 924 и чистый срез patient_id n = 2 180)",
+        "# Build unified comparison table across all approaches on full 5-Fold OOF (n = 6,924 and clean patient_id slice n = 2,180)",
     )
     nbformat.write(nb06c, p06c)
 
@@ -179,17 +179,17 @@ def patch_notebooks() -> None:
     p06d = NB_DIR / "06d_optuna_and_5fold_single_models.ipynb"
     nb06d = nbformat.read(p06d, as_version=4)
     nb06d.cells[3].source = (
-        "## 3. Этап 2.4b: Индивидуальный байесовский подбор гиперпараметров `Optuna` (15 полных триалов × 5 моделей, `Full FT`)\n\n"
-        "> **Интерпретация результатов полной 15-триальной оптимизации (`TPESampler(n_startup_trials=5, multivariate=True)`, `CB-4`):**\n"
-        "> - Для каждой из 5 архитектур выполнено **по 15 полных триалов без ранней остановки цикла на `PRUNED`-триалах** (`75` обучений бэкбонов суммарно: 5 стартовых квазислучайных триалов + 10 шагов многомерного байесовского `TPE`).\n"
-        "> - Каждая архитектура нашла собственный оптимум шага обучения (`lr`), регуляризации (`weight_decay`, `dropout`), баланса триажа (`lambda_triage`) и функции потерь (`convnext_tiny: Trial #9 -> 0.7472`, `swin_tiny: Trial #7 -> 0.7338`, `dinov2_small: Trial #0 -> 0.7278`, `biomedclip: Trial #9 -> 0.7130`, `effnet_b0: Trial #10 -> 0.7081`)."
+        "## 3. Stage 2.4b: Per-Backbone Bayesian `Optuna` Tuning (15 Complete Trials x 5 Models, `Full FT`)\n\n"
+        "> **Interpretation of Full 15-Trial Optimization (`TPESampler(n_startup_trials=5, multivariate=True)`, `CB-4`):**\n"
+        "> - Each of the 5 architectures completed **15 full trials without early loop termination on `PRUNED` trials** (`75` backbone runs total: 5 quasi-random startup trials + 10 multivariate Bayesian `TPE` steps).\n"
+        "> - Every architecture discovered its own optimal learning rate (`lr`), regularization (`weight_decay`, `dropout`), triage loss weight (`lambda_triage`), and loss family (`convnext_tiny: Trial #9 -> 0.7472`, `swin_tiny: Trial #7 -> 0.7338`, `dinov2_small: Trial #0 -> 0.7278`, `biomedclip: Trial #9 -> 0.7130`, `effnet_b0: Trial #10 -> 0.7081`)."
     )
     nb06d.cells[5].source = (
-        "## 4. Этап 2.4c: Полная `5-Fold CV` всех 5 моделей с гиперпараметрами `Optuna` (`n = 6 924`)\n\n"
-        "> **Итоговый рейтинг одиночных моделей (`5-Fold OOF`, `n = 6 924`):**\n"
-        "> 1. **`convnext_tiny` (`Weighted CE`):** 1-е место по `sub_Macro_F1 = 0.6686`, `tri_Macro_F1 = 0.7950`, `Triage ROC-AUC = 0.9102`.\n"
-        "> 2. **`swin_tiny` (`Weighted CE`):** 2-е место по `sub_Macro_F1 = 0.6634`, `tri_Macro_F1 = 0.7975`, `Triage ROC-AUC = 0.9114`.\n"
-        "> 3. **`dinov2_small` (`Weighted CE`):** 3-е место по `sub_Macro_F1 = 0.6544`, `tri_Macro_F1 = 0.7905`, `Triage ROC-AUC = 0.9102`.\n"
+        "## 4. Stage 2.4c: Full `5-Fold CV` of All 5 Models with Optuna Hyperparameters (`n = 6,924`)\n\n"
+        "> **Final Single-Model Ranking (`5-Fold OOF`, `n = 6,924`):**\n"
+        "> 1. **`convnext_tiny` (`Weighted CE`):** 1st place on `sub_Macro_F1 = 0.6686`, `tri_Macro_F1 = 0.7950`, `Triage ROC-AUC = 0.9102`.\n"
+        "> 2. **`swin_tiny` (`Weighted CE`):** 2nd place on `sub_Macro_F1 = 0.6634`, `tri_Macro_F1 = 0.7975`, `Triage ROC-AUC = 0.9114`.\n"
+        "> 3. **`dinov2_small` (`Weighted CE`):** 3rd place on `sub_Macro_F1 = 0.6544`, `tri_Macro_F1 = 0.7905`, `Triage ROC-AUC = 0.9102`.\n"
         "> 4. **`effnet_b0` (`Weighted CE`):** `sub_Macro_F1 = 0.6305`, `Triage ROC-AUC = 0.8961`.\n"
         "> 5. **`biomedclip` (`Weighted CE`):** `sub_Macro_F1 = 0.6177`, `Triage ROC-AUC = 0.8938`."
     )
@@ -199,55 +199,55 @@ def patch_notebooks() -> None:
     p06e = NB_DIR / "06e_ensemble_fusion_and_cpu_latency.ipynb"
     nb06e = nbformat.read(p06e, as_version=4)
     nb06e.cells[0].source = (
-        "# 06e. Матрица ансамблирования (`Fusion`: 25 комбинаций) и баланс «Качество vs Скорость CPU»\n\n"
-        "> **Методологический комментарий (назначение тетрадки):**\n"
-        "> - Здесь представлен **Этап 2.5 — полный перебор всех 25 комбинаций `Soft Voting`** на `5-Fold OOF` (`n = 6 924`): `5` одиночных моделей, все `10` пар и все `10` троек.\n"
-        "> - Выбор финального ансамбля **`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`** (`sub_Macro_F1 = 0.6898` на всём пуле / **`0.7353`** на чистом `patient_id` пуле, `+9.93 п.п.` к `Baseline`, `Triage ROC-AUC = 0.9216` / **`0.9305`**) обоснован по диаграмме Парето: максимальное качество при соблюдении продакшен-бюджета задержки на CPU (`106.05 мс ≤ 250 мс`)."
+        "# 06e. Ensemble Fusion Matrix (`25 Combinations`) and the Quality vs CPU Latency Trade-off\n\n"
+        "> **Methodological Note (notebook purpose):**\n"
+        "> - Presents **Stage 2.5 — exhaustive evaluation of all 25 `Soft Voting` combinations** on `5-Fold OOF` (`n = 6,924`): `5` single models, all `10` pairs, and all `10` triplets.\n"
+        "> - The final ensemble **`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`** (`sub_Macro_F1 = 0.6898` on full pool / **`0.7353`** on clean `patient_id` pool, `+9.93 pp` over `Baseline`, `Triage ROC-AUC = 0.9216` / **`0.9305`**) is selected on the Pareto frontier: highest accuracy within the production CPU latency budget (`106.05 ms <= 250 ms`)."
     )
     nbformat.write(nb06e, p06e)
 
-    # 5. 07a: Update calibration markdown and add Vladimir's Soft Glasgow Logit Shift table & curve
+    # 5. 07a: Update calibration markdown and add Soft Glasgow Logit Shift table & curve
     p07a = NB_DIR / "07a_temperature_scaling_and_thresholds.ipynb"
     nb07a = nbformat.read(p07a, as_version=4)
     nb07a.cells[0].source = (
-        "# 07a. Калибровка вероятностей (`Temperature Scaling`), подбор порогов триажа и `Soft Glasgow Logit Shift`\n\n"
-        "> **Методологический комментарий (назначение тетрадки):**\n"
-        "> - Тетрадка посвящена **калибровке выходных вероятностей ансамбля-победителя** (`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`) и **математическому выбору порогов клинического триажа (`Red / Yellow / Green`)** строго на `Dev Pool OOF` (`n = 6 924`):\n"
-        ">   1. Диаграммы надёжности (`Reliability Diagrams`) до и после out-of-fold `Temperature Scaling` (`T_sub = 0.8262 ± 0.0329`, `T_tri = 0.8583 ± 0.0445`), снижение ошибки калибровки `ECE` в 5–7 раз (`0.0725 → 0.0096` и `0.0504 → 0.0103`).\n"
-        ">   2. Таблица и кривые чувствительности/специфичности при переборе порога $\\tau_{\\text{mal}}$ (`0.15..0.60`) и анализ устойчивости к сдвигу превалентности (`Prior Shift 1%..20%`).\n"
-        ">   3. Проверка **гипотезы ментора Владимира (`Soft Glasgow Logit Shift`)**: непрерывное добавление баллов опросника Глазго к логиту злокачественного триажа до `Softmax` ($\\tilde{z}_{\\text{red}} = z_{\\text{red}} + \\alpha \\cdot G$)."
+        "# 07a. Probability Calibration (`Temperature Scaling`), Triage Thresholds, and `Soft Glasgow Logit Shift`\n\n"
+        "> **Methodological Note (notebook purpose):**\n"
+        "> - Covers **probability calibration of the winning ensemble** (`ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`) and **mathematical selection of clinical triage thresholds (`Red / Yellow / Green`)** strictly on `Dev Pool OOF` (`n = 6,924`):\n"
+        ">   1. Reliability diagrams before and after out-of-fold `Temperature Scaling` (`T_sub = 0.8262 +/- 0.0329`, `T_tri = 0.8583 +/- 0.0445`), reducing `ECE` by 5-7x (`0.0725 -> 0.0096` and `0.0504 -> 0.0103`).\n"
+        ">   2. Sensitivity/specificity curves across threshold $\\tau_{\\text{mal}}$ (`0.15..0.60`) and robustness analysis under prevalence shift (`Prior Shift 1%..20%`).\n"
+        ">   3. Validation of the **`Soft Glasgow Logit Shift` hypothesis**: continuously adding Glasgow checklist points to the malignant triage logit prior to `Softmax` ($\\tilde{z}_{\\text{red}} = z_{\\text{red}} + \\alpha \\cdot G$)."
     )
     if len(nb07a.cells) == 8:
         nb07a.cells.append(
             nbformat.v4.new_markdown_cell(
-                "## 6. Проверка идеи ментора Владимира: непрерывный сдвиг логитов Классификатора 2 опросником Глазго (`Soft Glasgow Logit Shift`)\n\n"
-                "> **Как именно опросник Глазго влияет на вес второго классификатора (`Классификатор 2: Триаж`):**\n"
-                "> 1. После свёрточных и трансформерных бэкбонов (`ConvNeXt + Swin + DINOv2`) второй линейный классификатор (`triage_head`) вычисляет 3 сырых логита триажа: $z_{\\text{tri}} = (z_{\\text{green}}, z_{\\text{yellow}}, z_{\\text{red}})$.\n"
-                "> 2. **До финального `Softmax`** балл опросника Глазго $G \\in \\{0, \\dots, 9\\}$ добавляется с весом $\\alpha = 0.45$ напрямую к логиту злокачественного риска:\n"
+                "## 6. Continuous Shift of Classifier 2 Logits via Glasgow Checklist (`Soft Glasgow Logit Shift`)\n\n"
+                "> **How the Glasgow checklist modulates the second classifier (`Classifier 2: Triage`):**\n"
+                "> 1. After the convolutional and transformer backbones (`ConvNeXt + Swin + DINOv2`), the second linear classifier (`triage_head`) outputs 3 raw triage logits: $z_{\\text{tri}} = (z_{\\text{green}}, z_{\\text{yellow}}, z_{\\text{red}})$.\n"
+                "> 2. **Before the final `Softmax`**, the Glasgow checklist score $G \\in \\{0, \\dots, 9\\}$ is added with weight $\\alpha = 0.45$ directly to the malignant risk logit:\n"
                 ">    $$\\tilde{z}_{\\text{red}} = z_{\\text{red}} + \\alpha \\cdot G, \\qquad \\tilde{z}_{\\text{yellow}} = z_{\\text{yellow}} + 0.35\\,\\alpha \\cdot \\mathbb{I}[G \\ge 1]$$\n"
-                ">    *(Математически это эквивалентно подаче балла Глазго $G$ как дополнительного признака во второй линейный классификатор перед `Softmax`).*\n"
-                "> 3. **Затем применяется `Softmax`**, преобразующий сдвинутые логиты $\\tilde{z}_{\\text{tri}}$ в апостериорные вероятности триажа $\\tilde{P}(\\text{triage} \\mid \\text{фото}, G)$."
+                ">    *(Mathematically equivalent to feeding Glasgow score $G$ as an auxiliary feature into the second linear classifier prior to `Softmax`).*\n"
+                "> 3. **Next, `Softmax` is applied**, converting the shifted logits $\\tilde{z}_{\\text{tri}}$ into posterior triage probabilities $\\tilde{P}(\\text{triage} \\mid \\text{image}, G)$."
             )
         )
         nb07a.cells.append(
             nbformat.v4.new_code_cell(
-                "# Загружаем результаты проверки гипотезы ментора Владимира (Soft Glasgow Logit Shift) из stage2_6_calibration_and_thresholds.json\n"
+                "# Load Soft Glasgow Logit Shift evaluation results from stage2_6_calibration_and_thresholds.json\n"
                 "df_vlad = pd.DataFrame(s26['vladimir_soft_glasgow_logit_shift'])\n"
                 "display(df_vlad)\n\n"
-                "# Строим график роста чувствительности к меланоме и снижения False-Reassurance по мере роста балла Глазго G = 0..5\n"
+                "# Plot melanoma sensitivity gain and False-Reassurance drop as Glasgow score G increases (0..5)\n"
                 "fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.3))\n"
-                "axes[0].plot(df_vlad['glasgow_score'], df_vlad['melanoma_red_recall_full_pool']*100, '-o', color='#dc2626', lw=2.2, label='Melanoma Red Recall (весь пул, %)')\n"
-                "axes[0].plot(df_vlad['glasgow_score'], df_vlad['melanoma_red_recall_clean_pid']*100, '-s', color='#16a34a', lw=2.2, label='Melanoma Red Recall (patient_id пул, %)')\n"
-                "axes[0].set_title('Рост чувствительности к меланоме при Soft Glasgow Shift (α=0.45)')\n"
-                "axes[0].set_xlabel('Балл опросника Глазго (G)')\n"
-                "axes[0].set_ylabel('Чувствительность Red Zone (%)')\n"
+                "axes[0].plot(df_vlad['glasgow_score'], df_vlad['melanoma_red_recall_full_pool']*100, '-o', color='#dc2626', lw=2.2, label='Melanoma Red Recall (full pool, %)')\n"
+                "axes[0].plot(df_vlad['glasgow_score'], df_vlad['melanoma_red_recall_clean_pid']*100, '-s', color='#16a34a', lw=2.2, label='Melanoma Red Recall (patient_id pool, %)')\n"
+                "axes[0].set_title('Melanoma Sensitivity Gain under Soft Glasgow Shift (alpha=0.45)')\n"
+                "axes[0].set_xlabel('Glasgow Checklist Score (G)')\n"
+                "axes[0].set_ylabel('Red Zone Sensitivity (%)')\n"
                 "axes[0].legend()\n"
                 "axes[0].grid(alpha=0.3)\n\n"
-                "axes[1].plot(df_vlad['glasgow_score'], df_vlad['melanoma_green_frr_full_pool']*100, '-o', color='#f59e0b', lw=2.2, label='False-Reassurance mel→Green (весь пул, %)')\n"
-                "axes[1].plot(df_vlad['glasgow_score'], df_vlad['melanoma_green_frr_clean_pid']*100, '-s', color='#2563eb', lw=2.2, label='False-Reassurance mel→Green (patient_id пул, %)')\n"
-                "axes[1].set_title('Снижение пропуска меланом в Зелёную зону (Soft Glasgow Shift)')\n"
-                "axes[1].set_xlabel('Балл опросника Глазго (G)')\n"
-                "axes[1].set_ylabel('Доля mel в Зелёной зоне (%)')\n"
+                "axes[1].plot(df_vlad['glasgow_score'], df_vlad['melanoma_green_frr_full_pool']*100, '-o', color='#f59e0b', lw=2.2, label='False-Reassurance mel->Green (full pool, %)')\n"
+                "axes[1].plot(df_vlad['glasgow_score'], df_vlad['melanoma_green_frr_clean_pid']*100, '-s', color='#2563eb', lw=2.2, label='False-Reassurance mel->Green (patient_id pool, %)')\n"
+                "axes[1].set_title('Reduction in Missed Melanomas in Green Zone (Soft Glasgow Shift)')\n"
+                "axes[1].set_xlabel('Glasgow Checklist Score (G)')\n"
+                "axes[1].set_ylabel('Share of mel in Green Zone (%)')\n"
                 "axes[1].legend()\n"
                 "axes[1].grid(alpha=0.3)\n"
                 "plt.tight_layout()\n"
@@ -261,9 +261,9 @@ def patch_notebooks() -> None:
     nb07c = nbformat.read(p07c, as_version=4)
     if "five_fold_summary" not in nb07c.cells[1].source:
         nb07c.cells[1].source += (
-            "\n\n# Выводим сводную таблицу 5-фолдового аудита по всем n = 6 924 снимкам (внутри каждого фолда в едином базисе)\n"
+            "\n\n# Display 5-fold single-basis audit summary across all n = 6,924 images (per-fold unified basis)\n"
             "if 'five_fold_summary' in summary:\n"
-            "    print('\\n=== Сводка 5-Fold Single-Basis Audit (все 5 фолдов, n = 6 924) ===')\n"
+            "    print('\\n=== 5-Fold Single-Basis Audit Summary (all 5 folds, n = 6,924) ===')\n"
             "    display(pd.DataFrame([summary['five_fold_summary']]))\n"
         )
         nbformat.write(nb07c, p07c)

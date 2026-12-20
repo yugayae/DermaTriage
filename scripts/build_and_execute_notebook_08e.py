@@ -46,21 +46,21 @@ def main() -> None:
     # Cell 0: Overview
     nb.cells.append(
         new_markdown_cell(
-            "# 08e. Усиление методологической базы: Nested ECE, Mondrian Conformal & CRC, Decision-Curve Analysis, Risk-Coverage и честные бейзлайны Auto-Crop\n\n"
-            "Данная тетрадка закрывает ключевые методологические замечания внешнего ревью **строго на кэшированных 5-фолдовых OOF-артефактах (`Dev Pool`, `n = 6 924`) и когорте локализации (`n = 240`)** — без переобучения нейросетей и при **`0%` касания отложенных тестов `Internal Test (367)`, `Stanford DDI (656)` и прод-весов `model.onnx`**:\n\n"
-            "1. **Вложенная проверка калибровки (`Nested 5-Fold ECE`):** раздельный расчёт `ECE` до и после `Temperature Scaling` на каждом из 5 валидационных фолдов (`mean ± std`) и на объединённом OOF.\n"
-            "2. **Покрытие по классам и оттенкам кожи (`ITA°`), `Mondrian 95%` и `Conformal Risk Control (CRC)`:** проверка того, где маргинальная конформность проседает на редком классе (`mel`), выравнивание покрытия через класс-условный `Mondrian` и гарантированный контроль `False-Reassurance Rate` злокачественных случаев в Зелёной зоне через `CRC` ($\\alpha \\in \\{5\\%, 3\\%, 2\\%, 1\\%\\}$).\n"
-            "3. **Decision-Curve Analysis (`DCA`) и деплой-таблица по превалентности (`1%–50%`):** сравнение чистой клинической пользы (`Net Benefit`) `DermaTriage` против тривиальных стратегий `Refer All` («направлять всех») и `Refer None` («не направлять никого»).\n"
-            "4. **`ReliabilityController` (`Risk-Coverage Curve`):** объединение `Softmax MSP`, энтропии, конформной неопределённости и `1920D OOD` расстояния в единую политику селективного отказа.\n"
-            "5. **Честные бейзлайны для `TwoStagePatchLocalizer` (`n = 240`, `2.0×–4.0×`):** прямое сравнение `Full-Frame Resize`, `Center-Crop (50%)`, `2×2 Tiling (4 тайла)`, `3×3 Tiling (9 тайлов)` и `TwoStagePatchLocalizer` по `Macro-F1`, `Melanoma Recall` и задержке на CPU.\n"
-            "6. **Анализ чувствительности `Symptom-Guided Logit Adjustment` (бывш. `Soft Glasgow Logit Shift`):** прямое сравнение `CV-Only (G=0)`, `Soft Logit Shift (α=0.45)` и жёсткого правила `Hard NICE NG12 (G ≥ 3 → Red)` с честной фиксацией эмпирического выбора $\\alpha$."
+            "# 08e. Methodology Hardening: Nested ECE, Mondrian Conformal & CRC, Decision-Curve Analysis, Risk-Coverage, and Honest Auto-Crop Baselines\n\n"
+            "This notebook addresses key external methodology audit findings **strictly on cached 5-fold OOF artifacts (`Dev Pool`, `n = 6,924`) and the localization benchmark (`n = 240`)** — with zero retraining and **`0%` contact with held-out `Internal Test (367)`, `Stanford DDI (656)`, or frozen `model.onnx` weights**:\n\n"
+            "1. **Nested Calibration Verification (`Nested 5-Fold ECE`):** independent `ECE` evaluation before and after `Temperature Scaling` on each of the 5 validation folds (`mean +/- std`) and pooled OOF.\n"
+            "2. **Per-Class & Skin-Tone (`ITA`) Coverage, `Mondrian 95%`, and `Conformal Risk Control (CRC)`:** reveals where marginal conformal coverage under-covers rare classes (`mel`), equalizes coverage via class-conditional `Mondrian`, and bounds the malignant `False-Reassurance Rate` in the Green zone via `CRC` ($\\alpha \\in \\{5\\%, 3\\%, 2\\%, 1\\%\\}$).\n"
+            "3. **Decision-Curve Analysis (`DCA`) & Prevalence-Aware Deployment Table (`1%-50%`):** compares clinical `Net Benefit` of `DermaTriage` against trivial `Refer All` and `Refer None` policies.\n"
+            "4. **`ReliabilityController` (`Risk-Coverage Curve`):** unifies `Softmax MSP`, entropy, conformal uncertainty, and `1920D OOD` distance into a single selective abstention policy.\n"
+            "5. **Honest Baselines for `TwoStagePatchLocalizer` (`n = 240`, `2.0x-4.0x`):** head-to-head comparison of `Full-Frame Resize`, `Center-Crop (50%)`, `2x2 Tiling (4 tiles)`, `3x3 Tiling (9 tiles)`, and `TwoStagePatchLocalizer` on `Macro-F1`, `Melanoma Recall`, and CPU latency.\n"
+            "6. **Sensitivity Analysis of `Symptom-Guided Logit Adjustment` (formerly `Soft Glasgow Logit Shift`):** direct comparison of `CV-Only (G=0)`, `Soft Logit Shift (alpha=0.45)`, and hard `NICE NG12 (G >= 3 -> Red)` rules with transparent documentation of empirical $\\alpha$ selection."
         )
     )
 
     # Section 1: Nested ECE
     nb.cells.append(
         new_markdown_cell(
-            "## 1. Строгая вложенная проверка калибровки (`Nested 5-Fold ECE`)"
+            "## 1. Strict Nested Calibration Audit (`Nested 5-Fold ECE`)"
         )
     )
     nested = s08e["nested_ece_verification"]
@@ -107,7 +107,7 @@ def main() -> None:
     # Section 2: Marginal vs Mondrian & CRC
     nb.cells.append(
         new_markdown_cell(
-            "## 2. Маргинальный против `Mondrian` 95% Split-Conformal (по классам и `ITA°`) и `Conformal Risk Control (CRC)`"
+            "## 2. Marginal vs `Mondrian` 95% Split-Conformal (by Class & `ITA`) and `Conformal Risk Control (CRC)`"
         )
     )
     conf = s08e["conformal_mondrian_and_crc"]
@@ -156,7 +156,7 @@ def main() -> None:
     # Section 3: DCA & Deployment Table
     nb.cells.append(
         new_markdown_cell(
-            "## 3. `Decision-Curve Analysis (DCA)` и деплой-таблица при реальной превалентности (`1%–50%`)"
+            "## 3. `Decision-Curve Analysis (DCA)` & Prevalence-Aware Deployment Table (`1%-50%`)"
         )
     )
     dca = s08e["decision_curve_analysis"]
@@ -177,7 +177,7 @@ def main() -> None:
     # Section 4: Risk-Coverage Controller
     nb.cells.append(
         new_markdown_cell(
-            "## 4. `ReliabilityController`: кривые `Risk-Coverage` (`5-Fold OOF`, `n = 6 924`)"
+            "## 4. `ReliabilityController`: `Risk-Coverage` Curves (`5-Fold OOF`, `n = 6,924`)"
         )
     )
     rc = s08e["risk_coverage_controller"]
@@ -196,7 +196,7 @@ def main() -> None:
     # Section 5: Honest Auto-Crop Baselines
     nb.cells.append(
         new_markdown_cell(
-            "## 5. Честные бейзлайны для `TwoStagePatchLocalizer` на снимках издалека (`2.0×`, `3.0×`, `4.0×`, `n = 240`)"
+            "## 5. Honest Baselines for `TwoStagePatchLocalizer` on Distant Shots (`2.0x`, `3.0x`, `4.0x`, `n = 240`)"
         )
     )
     df_crop = pd.DataFrame(s08e["honest_autocrop_baselines"])
@@ -214,7 +214,7 @@ def main() -> None:
     # Section 6: Symptom-Guided Logit Adjustment Sensitivity
     nb.cells.append(
         new_markdown_cell(
-            "## 6. Сравнение `CV-Only` vs `Symptom-Guided Logit Adjustment (α = 0.45)` vs `Hard NICE NG12`"
+            "## 6. Comparison: `CV-Only` vs `Symptom-Guided Logit Adjustment (alpha = 0.45)` vs `Hard NICE NG12`"
         )
     )
     df_gl = pd.DataFrame(s08e["glasgow_sensitivity_table"])

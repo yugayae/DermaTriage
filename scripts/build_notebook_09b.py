@@ -29,17 +29,17 @@ def code_cell(code: str) -> dict:
 
 cells = [
     md_cell(
-        """# 09b. Phase 4 (Часть 2): Внешний слепой стресс-тест на `Stanford DDI` (`n = 656`) — `Domain Shift`, фототипы `FST I–VI` и открытый мир (`OOD`)
+        """# 09b. Phase 4 (Part 2): External Blind Stress-Test on `Stanford DDI` (`n = 656`) — `Domain Shift`, Phototypes `FST I-VI`, and Open-World (`OOD`)
 
-## 1. Назначение внешнего стресс-теста
-Датасет **`Stanford DDI`** (*Daneshjou et al., Science Advances 2022*) — независимая клиническая выборка Стэнфордского университета (`n = 656` гистологически подтверждённых случаев), специально созданная для проверки двух главных уязвимостей дерматологических нейросетей:
-1. **Сдвиг по фототипам кожи Фицпатрика:** сбалансированная выборка `FST I–II (208)`, `FST III–IV (241)` и **`FST V–VI (207)`** (тёмные фототипы, крайне слабо представленные в `PAD-UFES-20 / ISIC / MED-NODE`).
-2. **Открытый мир патологий (`Open-Set / OOD`):** почти половина выборки (**`315` из `656` = `48.0%`**) относится к редким дерматозам и опухолям **вне наших 6 обучающих классов** (`unmapped`, включая грибовидный микоз, саркому Капоши, Т-клеточную лимфому, дерматофиброму и др.).
+## 1. Purpose of the External Stress Test
+The **`Stanford DDI`** dataset (*Daneshjou et al., Science Advances 2022*) is an independent Stanford University clinical cohort (`n = 656` biopsy-confirmed cases) specifically designed to expose two major vulnerabilities of dermatology AI models:
+1. **Fitzpatrick Skin Phototype Shift:** balanced representation across `FST I-II (208)`, `FST III-IV (241)`, and **`FST V-VI (207)`** (dark phototypes severely underrepresented in `PAD-UFES-20 / ISIC / MED-NODE`).
+2. **Open-World Pathologies (`Open-Set / OOD`):** nearly half the cohort (**`315` of `656` = `48.0%`**) represents rare dermatoses and malignancies **outside our 6 training classes** (`unmapped`, including mycosis fungoides, Kaposi sarcoma, T-cell lymphoma, dermatofibroma, etc.).
 
-### Методологический регламент
-- Выполнен **ровно один слепой прогон** того же замороженного бандла `model.onnx` (`SHA-256` верифицирован, замороженные температуры `0.8262 / 0.8583` и пороги `0.35 / 0.20 / 0.25 / 0.75`).
-- **Нулевая утечка:** `0` совпадений по `SHA-256` с `Dev Pool` и `Internal Test`.
-- **Честная фиксация без подгонки порогов:** цель — не «нарисовать высокий AUC», а честно задокументировать реальный `Domain Shift` и проверить, удерживает ли наша **3-зонная архитектура безопасности** злокачественные случаи от попадания в Зелёную зону (`False-Reassurance`).
+### Methodological Protocol
+- **Exactly one blind pass** of the same frozen `model.onnx` bundle (`SHA-256` verified, frozen temperatures `0.8262 / 0.8583` and thresholds `0.35 / 0.20 / 0.25 / 0.75`).
+- **Zero leakage:** `0` `SHA-256` overlaps with `Dev Pool` or `Internal Test`.
+- **Honest reporting without threshold retuning:** our goal is not to inflate AUC, but to honestly measure `Domain Shift` and verify whether our **3-zone safety engine** keeps malignancies out of the Green zone (`False-Reassurance`).
 """
     ),
     code_cell(
@@ -68,20 +68,20 @@ with open(DDI_DIR / "phase4_external_ddi_summary.json", "r", encoding="utf-8") a
 df = pd.read_csv(DDI_DIR / "ddi_predictions.csv")
 SUBTYPE_CLASSES = ["bcc", "scc", "ack", "sek", "mel", "nev"]
 
-print("=== АУДИТ ЦЕЛОСТНОСТИ STANFORD DDI ===")
+print("=== STANFORD DDI INTEGRITY AUDIT ===")
 for k, v in S["leakage_audit"].items():
     print(f"  {k:30s}: {v}")
 """
     ),
     md_cell(
-        """## 2. Прогрессия `Domain Shift`: от `Dev Pool` и `Internal Test` до `Stanford DDI`
-Показательно сравнить `Triage ROC-AUC` на всех четырёх уровнях сложности — картина в точности воспроизводит выводы оригинальной статьи *Daneshjou et al. (Science Advances 2022)*, где ведущие модели дерматологии проседали с `~0.90` до `0.55–0.67` на `Stanford DDI`.
+        """## 2. `Domain Shift` Progression: From `Dev Pool` & `Internal Test` to `Stanford DDI`
+Comparing `Triage ROC-AUC` across all four difficulty regimes closely mirrors *Daneshjou et al. (Science Advances 2022)*, where leading dermatology models dropped from `~0.90` to `0.55-0.67` on `Stanford DDI`.
 """
     ),
     code_cell(
         """# Fig 1: Domain Shift Progression Bar Chart
 stages = [
-    ("Dev Pool OOF\\n(All n=6 924)", 0.9216, None, "#95a5a6"),
+    ("Dev Pool OOF\\n(All n=6,924)", 0.9216, None, "#95a5a6"),
     ("Internal Test\\n(BLIND n=367)", 0.9331, (0.8976, 0.9638), "#1b9e77"),
     ("DDI Mapped 6-Class\\n(n=341)", S["mapped_6class_subset_341"]["triage_roc_auc"], S["mapped_6class_subset_341"]["triage_roc_auc_ci95"], "#3498db"),
     ("DDI All Cases\\n(n=656)", S["overall_all_656"]["triage_roc_auc"], S["overall_all_656"]["triage_roc_auc_ci95"], "#e6ab02"),
@@ -96,14 +96,14 @@ elo = [max(0.0, s[1] - s[2][0]) if s[2] else 0.0 for s in stages]
 ehi = [max(0.0, s[2][1] - s[1]) if s[2] else 0.0 for s in stages]
 
 bars = ax.bar(x, vals, color=cols, edgecolor="black", linewidth=0.8, yerr=[elo, ehi], capsize=5, width=0.58)
-ax.axhline(0.50, color="red", linestyle="--", alpha=0.55, label="Случайный классификатор (AUC=0.50)")
+ax.axhline(0.50, color="red", linestyle="--", alpha=0.55, label="Random Classifier (AUC=0.50)")
 for i, b in enumerate(bars):
     ax.text(b.get_x() + b.get_width()/2, b.get_height() + ehi[i] + 0.015, f"{b.get_height():.4f}", ha="center", fontsize=9, fontweight="bold")
 ax.set_xticks(x)
 ax.set_xticklabels([s[0] for s in stages], fontsize=9.5)
 ax.set_ylim(0.20, 1.06)
 ax.set_ylabel("Binary Malignant Triage ROC-AUC")
-ax.set_title("Рис. 1. Честная количественная оценка Domain Shift: от Internal Test (0.933) до Stanford DDI (0.567)", fontweight="bold")
+ax.set_title("Fig. 1. Honest Domain Shift Audit: Internal Test (0.933) to Stanford DDI (0.567)", fontweight="bold")
 ax.legend(loc="upper right")
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig1_domain_shift_progression.png", dpi=150, bbox_inches="tight")
@@ -111,8 +111,8 @@ plt.show()
 """
     ),
     md_cell(
-        """## 3. Сдвиг по фототипам кожи Фицпатрика (`FST I–II` vs `FST III–IV` vs `FST V–VI`)
-Главный тест справедливости (`Clinical Fairness`): как падает качество на тёмных фототипах кожи (`FST V–VI`, `n = 207`), практически отсутствовавших в обучающих датасетах `PAD-UFES-20 / ISIC / MED-NODE`.
+        """## 3. Fitzpatrick Skin Phototype Disparity (`FST I-II` vs `FST III-IV` vs `FST V-VI`)
+Core `Clinical Fairness` audit: quantifying performance drop on dark skin phototypes (`FST V-VI`, `n = 207`) virtually absent from `PAD-UFES-20 / ISIC / MED-NODE`.
 """
     ),
     code_cell(
@@ -121,15 +121,15 @@ fst_rows = []
 for k in fst_order:
     v = S["by_fitzpatrick_skin_tone"][k]
     fst_rows.append({
-        "Фототип": k,
-        "Всего": v["n_total"],
-        "Злокачеств.": v["n_malignant"],
+        "Phototype": k,
+        "Total": v["n_total"],
+        "Malignant": v["n_malignant"],
         "Triage AUC (95% CI)": f"{v['triage_roc_auc']:.4f} {v['triage_roc_auc_ci95']}",
         "Mapped Sub F1": v["mapped_subtype_macro_f1"],
         "Mal Red Rec": f"{v['malignant_red_recall']['rate']*100:.1f}% ({v['malignant_red_recall']['k']}/{v['malignant_red_recall']['n']})",
         "Mal Non-Green (G=0)": f"{v['malignant_non_green_recall_g0']['rate']*100:.1f}%",
         "Benign Non-Red Spec": f"{v['benign_non_red_spec']['rate']*100:.1f}%",
-        "Mean ITA°": v["mean_ita_degrees"],
+        "Mean ITA (deg)": v["mean_ita_degrees"],
     })
 display(pd.DataFrame(fst_rows))
 print("Disparity Gap (FST I-II minus FST V-VI):", S["fst_disparity_gap_12_minus_56"])
@@ -149,7 +149,7 @@ ax1.set_xticks(xf)
 ax1.set_xticklabels([f"{k}\\n(n={S['by_fitzpatrick_skin_tone'][k]['n_total']})" for k in fst_order], fontsize=9)
 ax1.set_ylim(0.25, 0.85)
 ax1.set_ylabel("Triage ROC-AUC (95% CI)")
-ax1.set_title("Сдвиг ROC-AUC по фототипам кожи (FST I–VI)", fontweight="bold")
+ax1.set_title("ROC-AUC Shift Across Skin Phototypes (FST I-VI)", fontweight="bold")
 
 w = 0.25
 v_red = [S["by_fitzpatrick_skin_tone"][k]["malignant_red_recall"]["rate"] * 100 for k in fst_order]
@@ -163,22 +163,22 @@ for b in list(r1) + list(r2) + list(r3):
 ax2.set_xticks(xf)
 ax2.set_xticklabels(fst_order, fontsize=9)
 ax2.set_ylim(0, 114)
-ax2.set_ylabel("Проценты (%)")
-ax2.set_title("Безопасность маршрутизации по фототипам (G=0)", fontweight="bold")
+ax2.set_ylabel("Percentage (%)")
+ax2.set_title("Routing Safety Across Phototypes (G=0)", fontweight="bold")
 ax2.legend(loc="lower right", fontsize=8)
 
-plt.suptitle("Рис. 2. Аудит справедливости (Clinical Fairness) на Stanford DDI по фототипам Фицпатрика", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 2. Clinical Fairness Audit on Stanford DDI Across Fitzpatrick Phototypes", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig2_fitzpatrick_disparity.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 4. Главный результат безопасности: 3-зонный триаж (`Red / Yellow / Green`) под экстремальным `Domain Shift` и на незнакомых болезнях (`OOD`)
-Несмотря на сильный сдвиг домена и 315 незнакомых диагнозов, посмотрите, как отработали наши замороженные гейты неопределённости (`entropy <= 0.75`, `tau_benign >= 0.75`):
-- **Меланомы (`n = 21`):** **`14 / 21` (`66.7%`)** в Красной зоне, **`7 / 21` (`33.3%`)** в Жёлтой, и **`0 / 21` (`0.00%`)** в Зелёной!
-- **Все злокачественные (`n = 171`, включая 48 редких `OOD`-раков!):** **`170 / 171` (`99.4%`)** перехвачены в `Red / Yellow`, и лишь **`1 / 171` (`0.58%`)** попал в `Green (G=0)`!
-- **Режим без опросника (`anamnesis=None`):** **`0 / 171` (`0.00%`)** в Зелёной зоне.
+        """## 4. Core Safety Result: 3-Zone Triage (`Red / Yellow / Green`) Under Extreme `Domain Shift` & Open-World (`OOD`)
+Despite severe domain shift and 315 unseen diagnoses, the frozen uncertainty gates (`entropy <= 0.75`, `tau_benign >= 0.75`) protected patients from false reassurance:
+- **Melanomas (`n = 21`):** **`14 / 21` (`66.7%`)** in Red, **`7 / 21` (`33.3%`)** in Yellow, and **`0 / 21` (`0.00%`)** in Green!
+- **All malignancies (`n = 171`, including 48 rare `OOD` cancers!):** **`170 / 171` (`99.4%`)** routed to `Red / Yellow`, with only **`1 / 171` (`0.58%`)** reaching `Green (G=0)`!
+- **Without checklist (`anamnesis=None`):** **`0 / 171` (`0.00%`)** in the Green zone.
 """
     ),
     code_cell(
@@ -201,7 +201,7 @@ for st_code, col, lbl in [(12, "#f1c40f", "FST I-II"), (34, "#e67e22", "FST III-
 ax1.plot([0, 1], [0, 1], "k:", alpha=0.5)
 ax1.set_xlabel("FPR (1 - Specificity)")
 ax1.set_ylabel("TPR (Sensitivity)")
-ax1.set_title("ROC-кривые на Stanford DDI", fontweight="bold")
+ax1.set_title("ROC Curves on Stanford DDI", fontweight="bold")
 ax1.legend(loc="lower right", fontsize=8)
 
 # 100% Stacked bars of Red/Yellow/Green (G=0) across 5 clinical cohorts
@@ -214,7 +214,7 @@ cohorts = [
 ]
 yc = np.arange(len(cohorts))
 left = np.zeros(len(cohorts))
-for z_name, col, lbl in [("red", "#d9534f", "Red (Срочно к врачу)"), ("yellow", "#f0ad4e", "Yellow (Осмотр / неопределённость)"), ("green", "#5cb85c", "Green (Низкий риск, G=0)")]:
+for z_name, col, lbl in [("red", "#d9534f", "Red (Urgent Referral)"), ("yellow", "#f0ad4e", "Yellow (Routine / Uncertain)"), ("green", "#5cb85c", "Green (Low Risk, G=0)")]:
     vals, cnts = [], []
     for _, m in cohorts:
         tot = max(1, int(m.sum()))
@@ -230,19 +230,19 @@ for z_name, col, lbl in [("red", "#d9534f", "Red (Срочно к врачу)"),
 ax2.set_yticks(yc)
 ax2.set_yticklabels([c[0] for c in cohorts], fontsize=8.8)
 ax2.set_xlim(0, 100)
-ax2.set_xlabel("Доля случаев (%)")
-ax2.set_title("Маршрутизация 3 зон на DDI (G=0): 99.4% раков не ушли в Green!", fontweight="bold")
+ax2.set_xlabel("Share of Cases (%)")
+ax2.set_title("3-Zone Routing on DDI (G=0): 99.4% of Cancers Kept Out of Green!", fontweight="bold")
 ax2.invert_yaxis()
 ax2.legend(loc="lower right", fontsize=8)
 
-plt.suptitle("Рис. 3–4. Дискриминация (ROC) и защитное поведение 3-зонного триажа на Stanford DDI", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 3-4. Discrimination (ROC) & Defensive 3-Zone Routing on Stanford DDI", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig3_4_roc_and_triage_zones_ddi.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 5. Подвыборка известных 6 классов (`n = 341`) и аудит открытого мира (`Unmapped OOD`, `n = 315`)
+        """## 5. Known 6-Class Subset (`n = 341`) & Open-World Audit (`Unmapped OOD`, `n = 315`)
 """
     ),
     code_cell(
@@ -254,21 +254,21 @@ cm6_norm = cm6 / np.maximum(cm6.sum(axis=1, keepdims=True), 1)
 annot6 = np.array([[f"{cm6[i,j]}\\n({cm6_norm[i,j]*100:.0f}%)" for j in range(6)] for i in range(6)])
 sns.heatmap(cm6_norm, annot=annot6, fmt="", cmap="Blues", vmin=0, vmax=1,
             xticklabels=[c.upper() for c in SUBTYPE_CLASSES], yticklabels=[c.upper() for c in SUBTYPE_CLASSES], ax=ax1)
-ax1.set_title(f"Матрица ошибок на 6 известных классах DDI (n=341, Macro-F1={S['mapped_6class_subset_341']['subtype_macro_f1']:.3f})", fontweight="bold")
-ax1.set_xlabel("Предсказанный класс")
-ax1.set_ylabel("Истинный класс")
+ax1.set_title(f"Confusion Matrix on 6 Known DDI Classes (n=341, Macro-F1={S['mapped_6class_subset_341']['subtype_macro_f1']:.3f})", fontweight="bold")
+ax1.set_xlabel("Predicted Class")
+ax1.set_ylabel("True Class")
 
 # Compare 1920D kNN max cosine similarity: Mapped vs Unmapped OOD vs Internal Test
 df_int = pd.read_csv(PROJECT_ROOT / "artifacts" / "evaluation" / "phase4_internal_test" / "internal_test_predictions.csv")
 ax2.hist(df_int["knn_max_cos_sim"], bins=22, alpha=0.5, color="#1b9e77", density=True, label=f"Internal Test (mean={df_int['knn_max_cos_sim'].mean():.3f})")
 ax2.hist(df.loc[df["is_mapped_6class"], "knn_max_cos_sim"], bins=22, alpha=0.5, color="#3498db", density=True, label=f"DDI Mapped (mean={S['unmapped_ood_subset_315']['mapped_mean_knn_sim']:.3f})")
 ax2.hist(df.loc[~df["is_mapped_6class"], "knn_max_cos_sim"], bins=22, alpha=0.5, color="#d95f02", density=True, label=f"DDI Unmapped OOD (mean={S['unmapped_ood_subset_315']['unmapped_mean_knn_sim']:.3f})")
-ax2.set_xlabel("1920D Max Cosine Similarity к Dev Pool (knn_index)")
-ax2.set_ylabel("Плотность")
-ax2.set_title("Сдвиг в 1920D пространстве эмбеддингов (Internal vs DDI)", fontweight="bold")
+ax2.set_xlabel("1920D Max Cosine Similarity to Dev Pool (knn_index)")
+ax2.set_ylabel("Density")
+ax2.set_title("1920D Embedding Space Shift (Internal vs DDI)", fontweight="bold")
 ax2.legend(loc="upper left", fontsize=8)
 
-plt.suptitle("Рис. 5–6. Анализ известных 6 классов и OOD-сдвига эмбеддингов на Stanford DDI", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 5-6. Known 6-Class Confusion Matrix & OOD Embedding Shift on Stanford DDI", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig5_6_mapped_cm_and_ood_shift.png", dpi=150, bbox_inches="tight")
 plt.show()
@@ -276,38 +276,38 @@ plt.show()
 # Show top unmapped malignant diseases in Stanford DDI
 um_rows = []
 for dis, info in sorted(S["unmapped_ood_subset_315"]["unmapped_malignant_by_disease"].items(), key=lambda kv: -kv[1]["n"]):
-    um_rows.append({"Незнакомый злокачественный диагноз (DDI)": dis, "n": info["n"], "Red": info["red"], "Yellow": info["yellow"], "Green (G=0)": info["green_g0"], "Mean P(mal)": info["mean_p_mal"]})
-print("=== Поведение модели на редких незнакомых злокачественных диагнозах DDI (n=48) ===")
+    um_rows.append({"Unseen Malignant Diagnosis (DDI)": dis, "n": info["n"], "Red": info["red"], "Yellow": info["yellow"], "Green (G=0)": info["green_g0"], "Mean P(mal)": info["mean_p_mal"]})
+print("=== Model Behavior on Rare Unseen Malignant Diagnoses in DDI (n=48) ===")
 display(pd.DataFrame(um_rows).head(12))
 """
     ),
     md_cell(
-        """## 6. Калибровка под `Domain Shift`, `DCA` и визуальный разбор кейсов `Stanford DDI`
+        """## 6. Calibration Under `Domain Shift`, `DCA`, and Visual Audit of `Stanford DDI` Cases
 """
     ),
     code_cell(
         """# Fig 7: Calibration under Domain Shift + DCA
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.5))
 bins = S["calibration_triage"]["bins"]
-ax1.plot([0, 1], [0, 1], "k--", alpha=0.6, label="Идеальная калибровка")
+ax1.plot([0, 1], [0, 1], "k--", alpha=0.6, label="Perfect calibration")
 ax1.plot([b["avg_conf"] for b in bins], [b["avg_acc"] for b in bins], marker="o", linewidth=2.2, color="#d95f02",
          label=f"DDI Triage (ECE={S['calibration_triage']['ece']:.4f})")
-ax1.set_xlabel("Предсказанная уверенность")
-ax1.set_ylabel("Эмпирическая точность")
-ax1.set_title("Калибровка триажа под Domain Shift (Stanford DDI)", fontweight="bold")
+ax1.set_xlabel("Predicted Confidence")
+ax1.set_ylabel("Empirical Accuracy")
+ax1.set_title("Triage Calibration Under Domain Shift (Stanford DDI)", fontweight="bold")
 ax1.legend(loc="upper left")
 
 df_dca = pd.DataFrame(S["dca"])
 ax2.plot(df_dca["threshold"]*100, df_dca["nb_model"], color="#1b9e77", linewidth=2.2, label="DermaTriage ONNX")
 ax2.plot(df_dca["threshold"]*100, df_dca["nb_refer_all"], color="#d9534f", linestyle="--", linewidth=1.8, label="Refer All")
 ax2.axhline(0.0, color="black", linestyle=":", linewidth=1.3, label="Refer None")
-ax2.set_xlabel("Порог вероятности направления (%)")
+ax2.set_xlabel("Referral Probability Threshold (%)")
 ax2.set_ylabel("Net Benefit")
 ax2.set_ylim(-0.08, 0.30)
-ax2.set_title("Decision-Curve Analysis (DCA) на Stanford DDI", fontweight="bold")
+ax2.set_title("Decision-Curve Analysis (DCA) on Stanford DDI", fontweight="bold")
 ax2.legend(loc="upper right")
 
-plt.suptitle("Рис. 7. Калибровка и клиническая выгода под экстремальным сдвигом домена", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 7. Calibration and Clinical Net Benefit Under Extreme Domain Shift", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig7_ddi_calibration_and_dca.png", dpi=150, bbox_inches="tight")
 plt.show()
@@ -344,25 +344,25 @@ for r_idx, (r_df, bcol) in enumerate(specs):
         else:
             ax.axis("off")
 
-plt.suptitle("Рис. 8. Галерея Stanford DDI: (1) FST V–VI не-Красные раки, (2) Незнакомые OOD-раки, (3) Верные TP меланомы", fontsize=12, fontweight="bold", y=0.99)
+plt.suptitle("Fig. 8. Stanford DDI Gallery: (1) FST V-VI Non-Red Cancers, (2) Unseen OOD Cancers, (3) True Positive Melanomas", fontsize=12, fontweight="bold", y=0.99)
 plt.tight_layout()
 plt.savefig(DDI_DIR / "fig8_ddi_visual_gallery.png", dpi=140, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 7. Честные выводы по внешнему стресс-тесту `Stanford DDI` (для раздела «Ограничения и план развития»)
+        """## 7. Honest Takeaways from the `Stanford DDI` External Stress Test (Scope Limitations & v2.0 Roadmap)
 
-1. **Сильный внешний `Domain Shift` честно зафиксирован:**
-   - На `Mapped 6-Class (n=341)` `Triage ROC-AUC = 0.6532`, на всём `DDI (n=656)` `Triage ROC-AUC = 0.5672` (против `0.9331` на `Internal Test`).
-   - Главные причины: (а) **48% выборки (`315/656`) — редкие незнакомые патологии вне 6 классов** (на которых `AUC = 0.3659`); (б) **острый дефицит тёмных фототипов `FST V–VI`** в обучающем пуле (`FST III–IV AUC = 0.627`, `FST I–II AUC = 0.582`, **`FST V–VI AUC = 0.437`**, разрыв `-14.5 п.п.` по AUC и `-21.6 п.п.` по `Mal Red Recall`).
-2. **Архитектура безопасности (3 зоны + гейты неопределённости) успешно предотвратила ложное успокоение (`False-Reassurance`) даже при коллапсе классификатора:**
-   - **`21 / 21` (`100.0%`)** меланом `Stanford DDI` попали в `Red (14)` или `Yellow (7)` — **ни одной меланомы в Зелёной зоне!**
-   - **`170 / 171` (`99.42%`)** всех злокачественных опухолей (включая `47 / 48` незнакомых `OOD`-раков!) не были отпущены в Зелёную зону (`FRR = 0.58%` при `G=0`, `0.00%` при `anamnesis=None`).
-   - Ценой этого является консервативная перестраховка на доброкачественных (`Benign Non-Red Spec = 46.4%`, перевод спорных случаев в Жёлтую/Красную зону).
-3. **План развития (`DermaTriage v2.0`):**
-   - Расширение обучающего пула верифицированными пермиссивными (`CC-BY`) данными по **тёмным фототипам `FST V–VI`** и более широкой таксономией дерматозов;
-   - Вывод обученного `1920D` Open-Set OOD-детектора и `Mondrian Conformal` (`08e`) непосредственно в боевой ONNX-пайплайн для явной пометки `OOD / нетипичный дерматоз`.
+1. **Severe external `Domain Shift` honestly documented:**
+   - `Mapped 6-Class (n=341)` `Triage ROC-AUC = 0.6532`; `All DDI (n=656)` `Triage ROC-AUC = 0.5672` (vs `0.9331` on `Internal Test`).
+   - Primary drivers: (a) **48% of the cohort (`315/656`) consists of rare unseen diagnoses outside our 6 classes** (`AUC = 0.3659`); (b) **severe under-representation of dark phototypes `FST V-VI`** in training (`FST III-IV AUC = 0.627`, `FST I-II AUC = 0.582`, **`FST V-VI AUC = 0.437`**, gap `-14.5 pp` AUC and `-21.6 pp` `Mal Red Recall`).
+2. **The 3-zone uncertainty-gated safety engine successfully prevented false reassurance even when ranking degraded:**
+   - **`21 / 21` (`100.0%`)** `Stanford DDI` melanomas landed in `Red (14)` or `Yellow (7)` — **zero melanomas in Green!**
+   - **`170 / 171` (`99.42%`)** of all malignancies (including `47 / 48` rare unseen `OOD` cancers!) were kept out of Green (`FRR = 0.58%` at `G=0`, `0.00%` at `anamnesis=None`).
+   - The transparent trade-off is conservative over-referral on benign cases (`Benign Non-Red Spec = 46.4%`, routing ambiguous lesions to Yellow/Red).
+3. **`DermaTriage v2.0` Roadmap:**
+   - Expand training cohorts with verified permissive (`CC-BY`) data covering **dark phototypes `FST V-VI`** and a broader dermatosis taxonomy;
+   - Integrate the `1920D` Open-Set OOD detector and `Mondrian Conformal` (`08e`) directly into the production ONNX runtime to explicitly flag `OOD / atypical dermatosis`.
 """
     ),
 ]

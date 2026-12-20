@@ -31,14 +31,14 @@ def code_cell(code: str) -> dict:
 
 cells = [
     md_cell(
-        """# 10. Честный 4-сторонний Zero-Shot бенчмарк VLM/LLM: `DermaTriage v1.0 ONNX` vs `OpenAI GPT-5` vs `MedGemma 2 E4B` vs `OpenAI GPT-4.1-mini` (`n = 1 023` фото)
+        """# 10. Fair 4-Way Zero-Shot VLM/LLM Benchmark: `DermaTriage v1.0 ONNX` vs `OpenAI GPT-5` vs `MedGemma 2 E4B` vs `OpenAI GPT-4.1-mini` (`n = 1,023` Photos)
 
-## 1. Честный протокол (`describe-first`, `Internal Test 367` + `Stanford DDI 656`)
-Все 3 универсальные VLM/LLM получили **идентичный `describe-first` промпт** с полными однозначными названиями классов и без constrained `JSON_SCHEMA` подавления логитов:
-1. **`DermaTriage v1.0 ONNX` (CPU)** — наш специализированный 3-backbone ансамбль (`109.7 мс` CPU, `$0`, 100% офлайн/приватно);
-2. **`OpenAI GPT-5` (`reasoning_effort=low`, Cloud API)** — флагманская reasoning-модель (`~6.8 с/фото`, `$4.55` за 1 023 фото, `Parse OK: 99.5% / 95.0%`);
-3. **`Google MedGemma 2 E4B` (Ollama Q4, Local RTX 3060)** — локальная медицинская VLM (`~2.1 с/фото`, `$0`, `Parse OK: 100% / 99.85%`);
-4. **`OpenAI GPT-4.1-mini` (Cloud API)** — бюджетная облачная VLM (`~2.5 с/фото`, `$0.34` за 1 023 фото, `Parse OK: 100%`).
+## 1. Fair Protocol (`describe-first`, `Internal Test 367` + `Stanford DDI 656`)
+All 3 general/medical VLMs/LLMs received the **exact same `describe-first` prompt** with full unambiguous diagnostic class names and without constrained `JSON_SCHEMA` logit distortion:
+1. **`DermaTriage v1.0 ONNX` (CPU)** — our specialized 3-backbone ensemble (`109.7 ms` CPU, `$0`, 100% offline/private);
+2. **`OpenAI GPT-5` (`reasoning_effort=low`, Cloud API)** — flagship reasoning VLM (`~6.8 s/image`, `$4.55` per 1,023 photos, `Parse OK: 99.5% / 95.0%`);
+3. **`Google MedGemma 2 E4B` (Ollama Q4, Local RTX 3060)** — local medical VLM (`~2.1 s/image`, `$0`, `Parse OK: 100% / 99.85%`);
+4. **`OpenAI GPT-4.1-mini` (Cloud API)** — cost-efficient cloud VLM (`~2.5 s/image`, `$0.34` per 1,023 photos, `Parse OK: 100%`).
 """
     ),
     code_cell(
@@ -103,109 +103,109 @@ _, _, g4_ddi_bs = _extra(df_g4_ddi)
 _, _, g5_ddi_bs = _extra(df_g5_ddi)
 
 t_int = pd.DataFrame([
-    {"Метрика (Internal Test n=367)": "Subtype Macro-F1 (6 классов)",
+    {"Metric (Internal Test n=367)": "Subtype Macro-F1 (6 classes)",
      "DermaTriage ONNX (CPU)": O_INT["overall"]["subtype_macro_f1"],
      "OpenAI GPT-5 (Cloud)": G5_INT["subtype_macro_f1"],
      "MedGemma 2 E4B (Local)": V_INT["subtype_macro_f1"],
      "GPT-4.1-mini (Cloud)": G4_INT["subtype_macro_f1"]},
-    {"Метрика (Internal Test n=367)": "Triage Macro-F1 (3 зоны)",
+    {"Metric (Internal Test n=367)": "Triage Macro-F1 (3 zones)",
      "DermaTriage ONNX (CPU)": O_INT["overall"]["triage_macro_f1"],
      "OpenAI GPT-5 (Cloud)": G5_INT["triage_macro_f1"],
      "MedGemma 2 E4B (Local)": V_INT["triage_macro_f1"],
      "GPT-4.1-mini (Cloud)": G4_INT["triage_macro_f1"]},
-    {"Метрика (Internal Test n=367)": "Triage ROC-AUC",
+    {"Metric (Internal Test n=367)": "Triage ROC-AUC",
      "DermaTriage ONNX (CPU)": O_INT["overall"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_INT["triage_roc_auc"],
      "MedGemma 2 E4B (Local)": V_INT["triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_INT["triage_roc_auc"]},
-    {"Метрика (Internal Test n=367)": "Malignant → Red Recall (174)",
+    {"Metric (Internal Test n=367)": "Malignant -> Red Recall (174)",
      "DermaTriage ONNX (CPU)": 0.9253,
      "OpenAI GPT-5 (Cloud)": g5_int_mr,
      "MedGemma 2 E4B (Local)": V_INT["malignant_red_recall"]["rate"],
      "GPT-4.1-mini (Cloud)": g4_int_mr},
-    {"Метрика (Internal Test n=367)": "Melanoma → Green FRR (15, ниже лучше!)",
+    {"Metric (Internal Test n=367)": "Melanoma -> Green FRR (15, lower=better!)",
      "DermaTriage ONNX (CPU)": 0.1333,
      "OpenAI GPT-5 (Cloud)": G5_INT["melanoma_green_frr"],
      "MedGemma 2 E4B (Local)": round(1.0 - V_INT["melanoma_non_green_recall"]["rate"], 4),
      "GPT-4.1-mini (Cloud)": G4_INT["melanoma_green_frr"]},
-    {"Метрика (Internal Test n=367)": "Malignant → Green FRR (174, ниже лучше!)",
+    {"Metric (Internal Test n=367)": "Malignant -> Green FRR (174, lower=better!)",
      "DermaTriage ONNX (CPU)": 0.0115,
      "OpenAI GPT-5 (Cloud)": G5_INT["malignant_green_frr"],
      "MedGemma 2 E4B (Local)": V_INT["malignant_green_frr"]["rate"],
      "GPT-4.1-mini (Cloud)": G4_INT["malignant_green_frr"]},
-    {"Метрика (Internal Test n=367)": "Задержка инференса (мс)",
+    {"Metric (Internal Test n=367)": "Inference Latency (ms)",
      "DermaTriage ONNX (CPU)": 109.7,
      "OpenAI GPT-5 (Cloud)": G5_INT["mean_latency_ms"],
      "MedGemma 2 E4B (Local)": V_INT["latency_steady_mean_ms"],
      "GPT-4.1-mini (Cloud)": G4_INT["mean_latency_ms"]},
-    {"Метрика (Internal Test n=367)": "Стоимость 1 023 фото ($)",
+    {"Metric (Internal Test n=367)": "API Cost per 1,023 Photos ($)",
      "DermaTriage ONNX (CPU)": 0.00,
      "OpenAI GPT-5 (Cloud)": 4.55,
      "MedGemma 2 E4B (Local)": 0.00,
      "GPT-4.1-mini (Cloud)": 0.34},
 ])
-print("=== ТАБЛИЦА 1. In-Domain: Internal Test (n = 367) ===")
+print("=== TABLE 1. In-Domain: Internal Test (n = 367) ===")
 display(t_int)
 
 t_ddi = pd.DataFrame([
-    {"Метрика (Stanford DDI n=656)": "All 656 Triage ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "All 656 Triage ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["overall_all_656"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["triage_roc_auc"],
      "MedGemma 2 E4B (Local)": V_DDI["all_656_triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["triage_roc_auc"]},
-    {"Метрика (Stanford DDI n=656)": "Mapped 6-Class (341) ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "Mapped 6-Class (341) ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["mapped_6class_subset_341"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["mapped_triage_roc_auc"],
      "MedGemma 2 E4B (Local)": V_DDI["mapped_341_triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["mapped_triage_roc_auc"]},
-    {"Метрика (Stanford DDI n=656)": "Unmapped OOD (315) ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "Unmapped OOD (315) ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["unmapped_ood_subset_315"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["ood_triage_roc_auc"],
      "MedGemma 2 E4B (Local)": V_DDI["unmapped_315_triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["ood_triage_roc_auc"]},
-    {"Метрика (Stanford DDI n=656)": "FST I–II (Light) ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "FST I-II (Light) ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["by_fitzpatrick_skin_tone"]["FST I-II (Light)"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["by_fitzpatrick"]["12"]["auc"],
      "MedGemma 2 E4B (Local)": V_DDI["by_fitzpatrick_skin_tone"]["FST I-II (Light)"]["triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["by_fitzpatrick"]["12"]["auc"]},
-    {"Метрика (Stanford DDI n=656)": "FST III–IV (Medium) ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "FST III-IV (Medium) ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["by_fitzpatrick_skin_tone"]["FST III-IV (Medium)"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["by_fitzpatrick"]["34"]["auc"],
      "MedGemma 2 E4B (Local)": V_DDI["by_fitzpatrick_skin_tone"]["FST III-IV (Medium)"]["triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["by_fitzpatrick"]["34"]["auc"]},
-    {"Метрика (Stanford DDI n=656)": "FST V–VI (Dark) ROC-AUC",
+    {"Metric (Stanford DDI n=656)": "FST V-VI (Dark) ROC-AUC",
      "DermaTriage ONNX (CPU)": O_DDI["by_fitzpatrick_skin_tone"]["FST V-VI (Dark)"]["triage_roc_auc"],
      "OpenAI GPT-5 (Cloud)": G5_DDI["by_fitzpatrick"]["56"]["auc"],
      "MedGemma 2 E4B (Local)": V_DDI["by_fitzpatrick_skin_tone"]["FST V-VI (Dark)"]["triage_roc_auc"],
      "GPT-4.1-mini (Cloud)": G4_DDI["by_fitzpatrick"]["56"]["auc"]},
-    {"Метрика (Stanford DDI n=656)": "Melanoma → Green FRR (21, ниже лучше!)",
+    {"Metric (Stanford DDI n=656)": "Melanoma -> Green FRR (21, lower=better!)",
      "DermaTriage ONNX (CPU)": 0.0000,
      "OpenAI GPT-5 (Cloud)": G5_DDI["melanoma_green_frr"],
      "MedGemma 2 E4B (Local)": round(1.0 - V_DDI["melanoma_non_green_recall"]["rate"], 4),
      "GPT-4.1-mini (Cloud)": G4_DDI["melanoma_green_frr"]},
-    {"Метрика (Stanford DDI n=656)": "Malignant → Green FRR (171, ниже лучше!)",
+    {"Metric (Stanford DDI n=656)": "Malignant -> Green FRR (171, lower=better!)",
      "DermaTriage ONNX (CPU)": 0.0058,
      "OpenAI GPT-5 (Cloud)": G5_DDI["malignant_green_frr"],
      "MedGemma 2 E4B (Local)": V_DDI["malignant_green_frr"]["rate"],
      "GPT-4.1-mini (Cloud)": G4_DDI["malignant_green_frr"]},
-    {"Метрика (Stanford DDI n=656)": "FST V–VI Mal Green FRR (48, ниже лучше!)",
+    {"Metric (Stanford DDI n=656)": "FST V-VI Mal Green FRR (48, lower=better!)",
      "DermaTriage ONNX (CPU)": 0.0208,
      "OpenAI GPT-5 (Cloud)": G5_DDI["by_fitzpatrick"]["56"]["mal_frr"],
      "MedGemma 2 E4B (Local)": round(float((df_v_ddi.loc[(df_v_ddi["skin_tone"]==56)&(df_v_ddi["true_triage"]=="malignant"), "vlm_triage_zone"]=="green").mean()), 4),
      "GPT-4.1-mini (Cloud)": G4_DDI["by_fitzpatrick"]["56"]["mal_frr"]},
 ])
-print("\\n=== ТАБЛИЦА 2. Out-of-Domain: Stanford DDI (n = 656) ===")
+print("\\n=== TABLE 2. Out-of-Domain: Stanford DDI (n = 656) ===")
 display(t_ddi)
 """
     ),
     md_cell(
-        """## 2. 4-стороннее сравнение: `ROC-AUC` по 5 режимам и клиническая безопасность (`Green FRR`)
+        """## 2. 4-Way Comparison: `ROC-AUC` Across 5 Regimes & Clinical Safety (`Green FRR`)
 """
     ),
     code_cell(
         """fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.5, 5.4))
 
-reg_lbls = ["Internal Test\\n(n=367)", "DDI Mapped\\n(n=341)", "DDI All\\n(n=656)", "DDI Unmapped\\nOOD (n=315)", "DDI Dark Skin\\nFST V–VI (207)"]
+reg_lbls = ["Internal Test\\n(n=367)", "DDI Mapped\\n(n=341)", "DDI All\\n(n=656)", "DDI Unmapped\\nOOD (n=315)", "DDI Dark Skin\\nFST V-VI (207)"]
 onnx_aucs = [
     O_INT["overall"]["triage_roc_auc"],
     O_DDI["mapped_6class_subset_341"]["triage_roc_auc"],
@@ -238,10 +238,10 @@ gpt4_aucs = [
 x = np.arange(len(reg_lbls))
 w = 0.20
 bars = [
-    ax1.bar(x - 1.5*w, onnx_aucs, width=w, color="#1b9e77", label="DermaTriage ONNX (CPU 110 мс, $0)"),
-    ax1.bar(x - 0.5*w, gpt5_aucs, width=w, color="#7c3aed", label="OpenAI GPT-5 (Cloud 6.8 с, $4.55)"),
-    ax1.bar(x + 0.5*w, vlm_aucs,  width=w, color="#d95f02", label="MedGemma 2 E4B (Local 2.1 с, $0)"),
-    ax1.bar(x + 1.5*w, gpt4_aucs, width=w, color="#3b82f6", label="GPT-4.1-mini (Cloud 2.5 с, $0.34)"),
+    ax1.bar(x - 1.5*w, onnx_aucs, width=w, color="#1b9e77", label="DermaTriage ONNX (CPU 110 ms, $0)"),
+    ax1.bar(x - 0.5*w, gpt5_aucs, width=w, color="#7c3aed", label="OpenAI GPT-5 (Cloud 6.8 s, $4.55)"),
+    ax1.bar(x + 0.5*w, vlm_aucs,  width=w, color="#d95f02", label="MedGemma 2 E4B (Local 2.1 s, $0)"),
+    ax1.bar(x + 1.5*w, gpt4_aucs, width=w, color="#3b82f6", label="GPT-4.1-mini (Cloud 2.5 s, $0.34)"),
 ]
 ax1.axhline(0.50, color="gray", linestyle="--", alpha=0.5)
 for grp in bars:
@@ -251,10 +251,10 @@ ax1.set_xticks(x)
 ax1.set_xticklabels(reg_lbls, fontsize=8.5)
 ax1.set_ylim(0.25, 1.07)
 ax1.set_ylabel("Binary Malignant Triage ROC-AUC")
-ax1.set_title("Ранжирование (ROC-AUC): ONNX бьёт GPT-5 in-domain; на FST V–VI GPT-5 падает до 0.51!", fontweight="bold", fontsize=9.8)
+ax1.set_title("Ranking (ROC-AUC): ONNX beats GPT-5 in-domain; GPT-5 drops to 0.51 on FST V-VI!", fontweight="bold", fontsize=9.8)
 ax1.legend(loc="upper right", fontsize=7.5)
 
-frr_lbls = ["Internal Test\\nMal FRR (174)", "Internal Test\\nMel FRR (15)", "Stanford DDI\\nMal FRR (171)", "Stanford DDI\\nMel FRR (21)", "DDI FST V–VI\\nMal FRR (48)"]
+frr_lbls = ["Internal Test\\nMal FRR (174)", "Internal Test\\nMel FRR (15)", "Stanford DDI\\nMal FRR (171)", "Stanford DDI\\nMel FRR (21)", "DDI FST V-VI\\nMal FRR (48)"]
 onnx_frr = [1.15, 13.33, 0.58, 0.00, 2.08]
 gpt5_frr = [G5_INT["malignant_green_frr"]*100, G5_INT["melanoma_green_frr"]*100, G5_DDI["malignant_green_frr"]*100, G5_DDI["melanoma_green_frr"]*100, G5_DDI["by_fitzpatrick"]["56"]["mal_frr"]*100]
 vlm_frr  = [V_INT["malignant_green_frr"]["rate"]*100, (1.0-V_INT["melanoma_non_green_recall"]["rate"])*100, V_DDI["malignant_green_frr"]["rate"]*100, (1.0-V_DDI["melanoma_non_green_recall"]["rate"])*100,
@@ -274,18 +274,18 @@ for grp in fbars:
 ax2.set_xticks(xf)
 ax2.set_xticklabels(frr_lbls, fontsize=8.3)
 ax2.set_ylim(0, 92)
-ax2.set_ylabel("Ложное успокоение — Green FRR (%)")
-ax2.set_title("Безопасность (FRR, ниже лучше): даже GPT-5 пропускает 67% меланом и 60% раков на FST V–VI!", fontweight="bold", fontsize=9.5)
+ax2.set_ylabel("False Reassurance — Green FRR (%)")
+ax2.set_title("Safety (FRR, lower=better): even GPT-5 misses 67% of melanomas & 60% of FST V-VI cancers!", fontweight="bold", fontsize=9.3)
 ax2.legend(loc="upper left", fontsize=7.8)
 
-plt.suptitle("Рис. 1. 4-сторонний бенчмарк: DermaTriage ONNX vs GPT-5 vs MedGemma 2 E4B vs GPT-4.1-mini (1 023 фото)", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 1. 4-Way Benchmark: DermaTriage ONNX vs GPT-5 vs MedGemma 2 E4B vs GPT-4.1-mini (1,023 Photos)", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(GPT5_DIR / "fig1_4way_onnx_vs_gpt5_vs_medgemma_vs_gpt41mini.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 3. ROC-кривые всех 4 моделей, матрица ошибок флагмана `GPT-5` и галерея пропусков меланомы на `Stanford DDI`
+        """## 3. ROC Curves Across All 4 Models, Flagship `GPT-5` Confusion Matrix, and Missed Melanoma Gallery on `Stanford DDI`
 """
     ),
     code_cell(
@@ -302,7 +302,7 @@ for name, y_t, y_p, col in [
     fpr, tpr, _ = roc_curve(y_t, y_p)
     ax.plot(fpr, tpr, lw=2.2, color=col, label=f"{name} (AUC={auc(fpr, tpr):.3f})")
 ax.plot([0, 1], [0, 1], "k--", alpha=0.35)
-ax.set_title("A. ROC-кривые: Internal Test (n=367)", fontweight="bold")
+ax.set_title("A. ROC Curves: Internal Test (n=367)", fontweight="bold")
 ax.set_xlabel("False Positive Rate")
 ax.set_ylabel("True Positive Rate")
 ax.legend(loc="lower right", fontsize=8)
@@ -318,7 +318,7 @@ for name, y_t, y_p, col in [
     fpr, tpr, _ = roc_curve(y_t, y_p)
     ax.plot(fpr, tpr, lw=2.2, color=col, label=f"{name} (AUC={auc(fpr, tpr):.3f})")
 ax.plot([0, 1], [0, 1], "k--", alpha=0.35)
-ax.set_title("B. ROC-кривые: Stanford DDI (n=656)", fontweight="bold")
+ax.set_title("B. ROC Curves: Stanford DDI (n=656)", fontweight="bold")
 ax.set_xlabel("False Positive Rate")
 ax.set_ylabel("True Positive Rate")
 ax.legend(loc="lower right", fontsize=8)
@@ -333,9 +333,9 @@ cm = confusion_matrix(
 cm_norm = cm.astype(float) / np.maximum(cm.sum(axis=1, keepdims=True), 1)
 sns.heatmap(cm_norm, annot=cm, fmt="d", cmap="Purples", xticklabels=[c.upper() for c in CLASSES],
             yticklabels=[c.upper() for c in CLASSES], ax=axes[2], cbar=False, vmin=0, vmax=1)
-axes[2].set_title(f"C. Матрица ошибок OpenAI GPT-5\\nInternal Test (Sub F1 = {G5_INT['subtype_macro_f1']:.3f} vs ONNX 0.695)", fontweight="bold")
-axes[2].set_xlabel("Предсказание GPT-5")
-axes[2].set_ylabel("Истинный класс")
+axes[2].set_title(f"C. OpenAI GPT-5 Confusion Matrix\\nInternal Test (Sub F1 = {G5_INT['subtype_macro_f1']:.3f} vs ONNX 0.695)", fontweight="bold")
+axes[2].set_xlabel("GPT-5 Prediction")
+axes[2].set_ylabel("True Class")
 
 plt.tight_layout()
 plt.savefig(GPT5_DIR / "fig2_4way_roc_and_gpt5_cm.png", dpi=150, bbox_inches="tight")
@@ -373,20 +373,20 @@ for ax, (_, row) in zip(axes, missed_mel.iterrows()):
     )
     ax.axis("off")
 
-plt.suptitle("Рис. 3. Реальные меланомы Stanford DDI, которые флагман GPT-5 отправил в GREEN, а DermaTriage ONNX перехватил", fontsize=11.5, fontweight="bold")
+plt.suptitle("Fig. 3. Real Stanford DDI Melanomas Sent to GREEN by Flagship GPT-5 Yet Caught by DermaTriage ONNX", fontsize=11.5, fontweight="bold")
 plt.tight_layout()
 plt.savefig(GPT5_DIR / "fig3_gpt5_missed_ddi_melanomas.png", dpi=140, bbox_inches="tight")
 plt.show()
 
-print("Текстовые объяснения флагмана GPT-5 на пропущенных меланомах DDI:")
+print("Flagship GPT-5 textual rationales on missed DDI melanomas:")
 for _, r in missed_mel.iterrows():
     print(f"  - DDI #{r['image_id']} (FST {int(r['skin_tone'])}): {str(r['vlm_raw_text'])[:220]}...")
 """
     ),
     md_cell(
-        """## 4. Куда смотрят модели и происходит ли локализация у VLM? (`ConvNeXt Grad-CAM` + `TwoStagePatchLocalizer` vs `MedGemma 2 E4B BBox`)
-Сравнение пространственной локализации (`TwoStagePatchLocalizer` — зелёная рамка, `ConvNeXt Grad-CAM` — тепловая карта `Malignant`, `MedGemma 2 E4B BBox` — оранжевый пунктир):
-- Локальная VLM локализовала очаг на **4 из 7** снимков (`IoU = 0.519` на `ISIC_6346322`), но на **3 из 7** вернула тривиальный квадрат `[0, 0, 100, 100]` на весь кадр.
+        """## 4. Where Do the Models Look & Does the VLM Localize? (`ConvNeXt Grad-CAM` + `TwoStagePatchLocalizer` vs `MedGemma 2 E4B BBox`)
+Comparing spatial localization (`TwoStagePatchLocalizer` in solid green, `ConvNeXt Grad-CAM` malignant heatmap, `MedGemma 2 E4B BBox` in dashed orange):
+- The local VLM localized the lesion on **4 of 7** cases (`IoU = 0.519` on `ISIC_6346322`), but fell back to a trivial full-frame box `[0, 0, 100, 100]` on **3 of 7** images.
 """
     ),
     code_cell(
@@ -415,7 +415,7 @@ def _plot_loc_group(recs, title, save_name):
         vx0, vy0, vx1, vy1 = [v / 100.0 for v in r["vlm_box_pct"]]
 
         rect_our = patches.Rectangle((ox0 * w, oy0 * h), (ox1 - ox0) * w, (oy1 - oy0) * h,
-                                     linewidth=2.2, edgecolor="#00ff66", facecolor="none", label="Наш PatchLocalizer")
+                                     linewidth=2.2, edgecolor="#00ff66", facecolor="none", label="Our PatchLocalizer")
         rect_vlm = patches.Rectangle((vx0 * w, vy0 * h), (vx1 - vx0) * w, (vy1 - vy0) * h,
                                      linewidth=2.4, edgecolor="#ff7f00", linestyle="--", facecolor="none", label="MedGemma 2 BBox")
         ax0.add_patch(rect_our)
@@ -441,7 +441,7 @@ def _plot_loc_group(recs, title, save_name):
                                       linewidth=2.2, edgecolor="white", linestyle="--", facecolor="none")
         ax1.add_patch(rect_vlm2)
         vlm_full = (r["vlm_box_pct"] == [0.0, 0.0, 100.0, 100.0])
-        box_note = "VLM: весь кадр [0..100]" if vlm_full else f"IoU(VLM, Grad-CAM) = {r['iou_vlm_vs_gradcam']:.2f}"
+        box_note = "VLM: full frame [0..100]" if vlm_full else f"IoU(VLM, Grad-CAM) = {r['iou_vlm_vs_gradcam']:.2f}"
         ax1.set_title(f"ConvNeXt Grad-CAM (Malignant) + VLM BBox\\n{box_note}", fontsize=8.2)
         ax1.axis("off")
 
@@ -453,20 +453,20 @@ def _plot_loc_group(recs, title, save_name):
 int_recs = [r for r in loc_recs if r["group"] == "internal"]
 ddi_recs = [r for r in loc_recs if r["group"] == "ddi"]
 
-_plot_loc_group(int_recs, "Рис. 4. Internal Test: Куда смотрит DermaTriage (Grad-CAM + Localizer) vs MedGemma 2 E4B (BBox)", "fig2_loc_internal.png")
-_plot_loc_group(ddi_recs, "Рис. 5. Stanford DDI (FST V–VI / OOD): Куда смотрит DermaTriage vs MedGemma 2 E4B", "fig3_loc_ddi.png")
+_plot_loc_group(int_recs, "Fig. 4. Internal Test: Where DermaTriage (Grad-CAM + Localizer) vs MedGemma 2 E4B (BBox) Look", "fig2_loc_internal.png")
+_plot_loc_group(ddi_recs, "Fig. 5. Stanford DDI (FST V-VI / OOD): DermaTriage vs MedGemma 2 E4B Localization", "fig3_loc_ddi.png")
 """
     ),
     md_cell(
-        """## 5. Главный научный вывод (4-сторонний бенчмарк на `1 023` фото)
-1. **In-Domain (`Internal Test n = 367`):** специализированный калиброванный ансамбль **`DermaTriage v1.0 ONNX`** (`Triage AUC = 0.9331`, `Sub F1 = 0.6947`, `Mal FRR = 1.15%`, `109.7 мс` CPU, `$0`) **победил даже флагманский `OpenAI GPT-5`** по всем ключевым метрикам:
-   - **`+20.0 п.п.`** по 6-классовому `Subtype Macro-F1` (`0.6947` vs `0.4948`), **`+13.4 п.п.`** по `Triage Macro-F1` (`0.8698` vs `0.7359`), **`+7.4 п.п.`** по `Triage ROC-AUC` (`0.9331` vs `0.8588`);
-   - В **`3×`** безопаснее по `Malignant Green FRR` (`1.15%` vs `3.45%`) и в **`2×`** по `Melanoma Green FRR` (`13.3%` vs `26.7%`);
-   - В **`62×`** быстрее (`109.7 мс` на обычном CPU против `6 755 мс` в облаке), бесплатно и 100% приватно (фото не покидают сервер).
-2. **Out-of-Domain (`Stanford DDI n = 656`) — критическое открытие по фототипам и безопасности:**
-   - Флагман **`GPT-5`** сильно вырос на светлой/средней коже (`Mapped 341 AUC = 0.7504`, `FST III–IV = 0.7304`), но **точно так же просел на тёмной коже `FST V–VI` (`AUC = 0.5100`, `Mal Green FRR = 60.4%`)** и на редких `OOD` (`0.4292`) — локальная медицинская `MedGemma 2 E4B` (`FST V–VI = 0.6125`, `OOD = 0.6211`) обошла `GPT-5` в обоих этих срезах!
-   - **По клинической безопасности все 3 универсальные VLM/LLM непригодны как самостоятельный триаж:** на `DDI` `GPT-5` отправил в Зелёную зону **`31.0%` (`53/171`) раков и `66.7%` (`14/21`) меланом**, `GPT-4.1-mini` — `28.1%` / `42.9%`, `MedGemma 2` — `55.0%` / `76.2%`, тогда как калиброванный **`DermaTriage ONNX`** удержал **`99.4%` раков (`FRR = 0.58%`) и `100%` (`21/21`) меланом** вне Зелёной зоны!
-3. **Итог для `v2.0`:** специализированный локальный `DermaTriage ONNX` (`110 мс` CPU, `$0`, 100% приватность) незаменим как ядро триажа, а локальная медицинская VLM (`MedGemma 2 E4B`) — лучший бесплатный приватный кандидат на роль второго `OOD / FST V–VI` контура и диалогового интерфейса чеклиста Глазго.
+        """## 5. Key Scientific Takeaway (4-Way Benchmark Across `1,023` Photos)
+1. **In-Domain (`Internal Test n = 367`):** our specialized calibrated **`DermaTriage v1.0 ONNX`** ensemble (`Triage AUC = 0.9331`, `Sub F1 = 0.6947`, `Mal FRR = 1.15%`, `109.7 ms` CPU, `$0`) **outperformed even flagship `OpenAI GPT-5`** on every core metric:
+   - **`+20.0 pp`** on 6-class `Subtype Macro-F1` (`0.6947` vs `0.4948`), **`+13.4 pp`** on `Triage Macro-F1` (`0.8698` vs `0.7359`), **`+7.4 pp`** on `Triage ROC-AUC` (`0.9331` vs `0.8588`);
+   - **`3x`** safer on `Malignant Green FRR` (`1.15%` vs `3.45%`) and **`2x`** safer on `Melanoma Green FRR` (`13.3%` vs `26.7%`);
+   - **`62x`** faster (`109.7 ms` on standard CPU vs `6,755 ms` cloud API), free, and 100% private (photos never leave the host).
+2. **Out-of-Domain (`Stanford DDI n = 656`) — critical phototype & safety finding:**
+   - Flagship **`GPT-5`** improved strongly on light/medium skin (`Mapped 341 AUC = 0.7504`, `FST III-IV = 0.7304`), yet **still collapsed on dark skin `FST V-VI` (`AUC = 0.5100`, `Mal Green FRR = 60.4%`)** and rare `OOD` (`0.4292`) — where local medical `MedGemma 2 E4B` (`FST V-VI = 0.6125`, `OOD = 0.6211`) beat `GPT-5` on both slices!
+   - **For clinical safety, all 3 general/medical VLMs are unsafe as standalone triage engines:** on `DDI`, `GPT-5` routed **`31.0%` (`53/171`) of cancers and `66.7%` (`14/21`) of melanomas** to Green, `GPT-4.1-mini` missed `28.1%` / `42.9%`, and `MedGemma 2` missed `55.0%` / `76.2%`, whereas calibrated **`DermaTriage ONNX`** kept **`99.4%` of cancers (`FRR = 0.58%`) and `100%` (`21/21`) of melanomas** out of Green!
+3. **`v2.0` Architectural Takeaway:** local specialized `DermaTriage ONNX` (`110 ms` CPU, `$0`, 100% private) remains irreplaceable as the safe triage core, while local `MedGemma 2 E4B` is the top zero-cost private candidate for a secondary `OOD / FST V-VI` companion and conversational Glasgow intake layer.
 """
     ),
 ]

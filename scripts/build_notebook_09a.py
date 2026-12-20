@@ -29,21 +29,21 @@ def code_cell(code: str) -> dict:
 
 cells = [
     md_cell(
-        """# 09a. Phase 4 (Часть 1): Финальный слепой тест замороженного ансамбля на `Internal Test` (`n = 367`)
+        """# 09a. Phase 4 (Part 1): Final Blind Evaluation of the Frozen Ensemble on `Internal Test` (`n = 367`)
 
-## 1. Регламент и доказательство отсутствия утечек (`Zero Data Leakage`)
-Настоящая тетрадка документирует **однократный слепой прогон** замороженного боевого бандла `DermaTriage v1.0` (`artifacts/models/smartphone_clinical/model.onnx`) на отложенной тестовой выборке **`Internal Test` (`n = 367` оригиналов `data/raw/`, `231` уникальный пациент)**.
+## 1. Protocol & Proof of Zero Data Leakage
+This notebook documents the **single-shot blind evaluation** of the frozen `DermaTriage v1.0` production bundle (`artifacts/models/smartphone_clinical/model.onnx`) on the held-out **`Internal Test` (`n = 367` raw originals from `data/raw/`, `231` unique unseen patients)**.
 
-- **Замороженные параметры (без единой подгонки на тесте):**
-  - Архитектура: 3-модельный ансамбль `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` (обучен на `100% Dev Pool`), `onnx_sha256` верифицирован при загрузке `OnnxPredictor`.
-  - Вшитые температуры калибровки: `T_sub = 0.8262`, `T_tri = 0.8583`.
-  - Замороженные пороги триажа: `tau_malignant = 0.35`, `tau_melanoma = 0.20`, `tau_precancer = 0.25`, `tau_benign = 0.75`.
-- **Внешний тест `Stanford DDI (656)` НЕ открывался и остаётся заблокированным** до отдельного прогона `09b`.
-- **Аудит утечек (`Dev Pool 6 924` & `knn_index 2 033` vs `Internal Test 367`):**
-  - Пересечение `patient_id`: **`0`**
-  - Пересечение `lesion_id`: **`0`**
-  - Пересечение `image_id` и `SHA-256`: **`0`**
-  - Пересечение с `knn_index.npz`: **`0`**
+- **Frozen parameters (zero tuning on test data):**
+  - Architecture: 3-backbone ensemble `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` (trained on `100% Dev Pool`), `onnx_sha256` verified at load time by `OnnxPredictor`.
+  - Embedded calibration temperatures: `T_sub = 0.8262`, `T_tri = 0.8583`.
+  - Frozen triage thresholds: `tau_malignant = 0.35`, `tau_melanoma = 0.20`, `tau_precancer = 0.25`, `tau_benign = 0.75`.
+- **External test `Stanford DDI (656)` was NOT opened** during this run and stays locked until `09b`.
+- **Leakage audit (`Dev Pool 6,924` & `knn_index 2,033` vs `Internal Test 367`):**
+  - `patient_id` overlap: **`0`**
+  - `lesion_id` overlap: **`0`**
+  - `image_id` and `SHA-256` overlap: **`0`**
+  - `knn_index.npz` overlap: **`0`**
 """
     ),
     code_cell(
@@ -78,7 +78,7 @@ is_red_g0 = (df["prob_malignant"] >= 0.35) | (df["prob_mel"] >= 0.20)
 is_green_g0 = (~is_red_g0) & (df["prob_benign"] >= 0.75) & (df["prob_precancer"] < 0.25) & (df["tri_entropy"] <= 0.75)
 df["triage_zone_g0"] = np.where(is_red_g0, "red", np.where(is_green_g0, "green", "yellow"))
 
-print("=== АУДИТ УТЕЧЕК И ЦЕЛОСТНОСТИ ===")
+print("=== LEAKAGE & INTEGRITY AUDIT ===")
 for k, v in S["leakage_audit"].items():
     print(f"  {k:28s}: {v}")
 print(f"  {'external_test_ddi_touched':28s}: {S['external_test_ddi_touched']}")
@@ -86,8 +86,8 @@ print(f"  {'onnx_sha256':28s}: {S['onnx_sha256'][:24]}...")
 """
     ),
     md_cell(
-        """## 2. Сводные метрики `Internal Test (n = 367)` vs `Dev Pool 5-Fold OOF` (проверка на переобучение)
-Сравним результаты замороженной модели на слепом тесте (`231` новый пациент, 95% ДИ `Cluster Bootstrap B = 2 000`) с валидацией `Dev Pool OOF` (как по всему пулу `6 924`, так и по сопоставимому `patient_id`-пулу `2 180`).
+        """## 2. Headline Metrics: `Internal Test (n = 367)` vs `Dev Pool 5-Fold OOF` (Overfitting Check)
+Comparing the frozen ensemble on the blind test set (`231` unseen patients, 95% `Cluster Bootstrap` CI, `B = 2,000`) against `Dev Pool OOF` validation (both the full `6,924` pool and the matching `patient_id` slice `2,180`).
 """
     ),
     code_cell(
@@ -113,7 +113,7 @@ metric_names = [
 ]
 for mk, ml in metric_names:
     comp_rows.append({
-        "Метрика": ml,
+        "Metric": ml,
         "Dev Pool OOF (All 6,924)": dev_ref[mk][0],
         "Dev Pool OOF (patient_id 2,180)": dev_ref[mk][1],
         "Internal Test (367, BLIND)": ov[mk],
@@ -131,8 +131,8 @@ v_int = [ov[m] for m, _ in metric_names]
 err_lo = [max(0.0, ov[m] - ci[m]["ci95_low"]) for m, _ in metric_names]
 err_hi = [max(0.0, ci[m]["ci95_high"] - ov[m]) for m, _ in metric_names]
 
-b1 = ax.bar(x - w, v_dev_all, width=w, label="Dev Pool OOF (All n=6 924)", color="#95a5a6")
-b2 = ax.bar(x, v_dev_pid, width=w, label="Dev Pool OOF (patient_id n=2 180)", color="#3498db")
+b1 = ax.bar(x - w, v_dev_all, width=w, label="Dev Pool OOF (All n=6,924)", color="#95a5a6")
+b2 = ax.bar(x, v_dev_pid, width=w, label="Dev Pool OOF (patient_id n=2,180)", color="#3498db")
 b3 = ax.bar(x + w, v_int, width=w, yerr=[err_lo, err_hi], capsize=4, label="Internal Test (BLIND n=367, 95% CI)", color="#1b9e77", edgecolor="black", linewidth=0.8)
 
 for bar in list(b1) + list(b2):
@@ -143,8 +143,8 @@ for i, bar in enumerate(b3):
 ax.set_xticks(x)
 ax.set_xticklabels([ml for _, ml in metric_names], fontsize=9.5)
 ax.set_ylim(0.40, 1.08)
-ax.set_ylabel("Значение метрики")
-ax.set_title("Рис. 1. Обобщающая способность: Dev Pool 5-Fold OOF vs Слепой Internal Test (n = 367)", fontweight="bold")
+ax.set_ylabel("Metric Value")
+ax.set_title("Fig. 1. Generalization Performance: Dev Pool 5-Fold OOF vs Blind Internal Test (n = 367)", fontweight="bold")
 ax.legend(loc="lower right")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig1_generalization_dev_vs_internal.png", dpi=150, bbox_inches="tight")
@@ -152,7 +152,7 @@ plt.show()
 """
     ),
     md_cell(
-        """## 3. Поклассовый отчёт, Матрицы ошибок (`6 подтипов` и `3 зоны триажа`), `ROC` и `PR` кривые
+        """## 3. Per-Class Report, Confusion Matrices (`6 Subtypes` & `3 Triage Zones`), `ROC` and `PR` Curves
 """
     ),
     code_cell(
@@ -160,7 +160,7 @@ plt.show()
 pc_rows = []
 for c in SUBTYPE_CLASSES:
     r = S["per_class"][c]
-    pc_rows.append({"Класс": c.upper(), "Support": r["support"], "Precision": r["precision"],
+    pc_rows.append({"Class": c.upper(), "Support": r["support"], "Precision": r["precision"],
                     "Recall": r["recall"], "F1": r["f1"], "OvR ROC-AUC": r["ovr_roc_auc"]})
 display(pd.DataFrame(pc_rows))
 
@@ -174,18 +174,18 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), gridspec_kw={"width_ra
 annot_sub = np.array([[f"{cm_sub[i,j]}\\n({cm_sub_norm[i,j]*100:.0f}%)" for j in range(6)] for i in range(6)])
 sns.heatmap(cm_sub_norm, annot=annot_sub, fmt="", cmap="Blues", vmin=0, vmax=1,
             xticklabels=[c.upper() for c in SUBTYPE_CLASSES], yticklabels=[c.upper() for c in SUBTYPE_CLASSES], ax=ax1)
-ax1.set_title("Матрица ошибок: 6 подтипов (Internal Test n=367)", fontweight="bold")
-ax1.set_xlabel("Предсказанный подтип")
-ax1.set_ylabel("Истинный подтип")
+ax1.set_title("Confusion Matrix: 6 Subtypes (Internal Test n=367)", fontweight="bold")
+ax1.set_xlabel("Predicted Subtype")
+ax1.set_ylabel("True Subtype")
 
 annot_tri = np.array([[f"{cm_tri[i,j]}\\n({cm_tri_norm[i,j]*100:.1f}%)" for j in range(3)] for i in range(3)])
 sns.heatmap(cm_tri_norm, annot=annot_tri, fmt="", cmap="Greens", vmin=0, vmax=1,
             xticklabels=["Malignant", "Precancer", "Benign"], yticklabels=["Malignant", "Precancer", "Benign"], ax=ax2)
-ax2.set_title("Матрица ошибок: Классификатор 2 (3 зоны триажа)", fontweight="bold")
-ax2.set_xlabel("Предсказанная зона")
-ax2.set_ylabel("Истинная зона")
+ax2.set_title("Confusion Matrix: Head 2 (3 Triage Zones)", fontweight="bold")
+ax2.set_xlabel("Predicted Zone")
+ax2.set_ylabel("True Zone")
 
-plt.suptitle("Рис. 2. Матрицы ошибок замороженного ONNX-ансамбля на Internal Test", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 2. Confusion Matrices of Frozen ONNX Ensemble on Internal Test", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig2_confusion_matrices.png", dpi=150, bbox_inches="tight")
 plt.show()
@@ -205,7 +205,7 @@ for c, col in zip(SUBTYPE_CLASSES, colors6):
 ax1.plot([0, 1], [0, 1], "k--", alpha=0.4)
 ax1.set_xlabel("False Positive Rate (1 - Specificity)")
 ax1.set_ylabel("True Positive Rate (Sensitivity)")
-ax1.set_title("ROC-кривые (6 классов OvR + Binary Malignant)", fontweight="bold")
+ax1.set_title("ROC Curves (6-Class OvR + Binary Malignant)", fontweight="bold")
 ax1.legend(loc="lower right", fontsize=8.5)
 
 prec_m, rec_m, thr_m = precision_recall_curve(y_mal, p_mal)
@@ -215,24 +215,24 @@ ax2.plot(rec_m, prec_m, color="#c0392b", linewidth=2.4, label=f"Malignant PR-Cur
 op_pred = (p_mal >= 0.35).astype(int)
 op_rec = np.sum((op_pred == 1) & (y_mal == 1)) / np.sum(y_mal == 1)
 op_prec = np.sum((op_pred == 1) & (y_mal == 1)) / max(1, np.sum(op_pred == 1))
-ax2.scatter([op_rec], [op_prec], color="black", s=70, zorder=5, label=f"Порог τ_mal=0.35 (Rec={op_rec:.3f}, Prec={op_prec:.3f})")
+ax2.scatter([op_rec], [op_prec], color="black", s=70, zorder=5, label=f"Threshold tau_mal=0.35 (Rec={op_rec:.3f}, Prec={op_prec:.3f})")
 ax2.axhline(np.mean(y_mal), color="gray", linestyle="--", alpha=0.6, label=f"Baseline prevalence ({np.mean(y_mal):.2f})")
 ax2.set_xlabel("Recall (Sensitivity)")
 ax2.set_ylabel("Precision (PPV)")
-ax2.set_title("Precision-Recall кривая (Malignant vs Non-Malignant)", fontweight="bold")
+ax2.set_title("Precision-Recall Curve (Malignant vs Non-Malignant)", fontweight="bold")
 ax2.legend(loc="lower left", fontsize=8.5)
 
-plt.suptitle("Рис. 3. Дискриминативная способность: ROC-AUC и PR-AUC на Internal Test", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 3. Discriminative Performance: ROC-AUC & PR-AUC on Internal Test", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig3_roc_and_pr_curves.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 4. Клинический 3-зонный триаж (`Red / Yellow / Green`): два честных режима (`anamnesis=None` vs `Glasgow G=0`)
-В боевом `AnamnesisEngine` реализован строгий инвариант безопасности (`CB-3`): **Зелёная зона (`Green`) выдаётся только при полном заполнении всех 7 вопросов чеклиста Глазго** (`G = 0`).
-- **Режим A (`anamnesis=None`, без опросника):** `Red = 202`, `Yellow = 165`, `Green = 0` (`Malignant Green FRR = 0/174 = 0.00%`).
-- **Режим B (`Glasgow G = 0`, все 7 вопросов = «Нет», чистый vision-триаж с замороженными порогами `0.35 / 0.20 / 0.25 / 0.75`):** показывает реальную долю здоровых родинoк, спокойно уходящих в Зелёную зону, и реальный `False-Reassurance Rate (FRR)`!
+        """## 4. Clinical 3-Zone Triage (`Red / Yellow / Green`): Two Honest Modes (`anamnesis=None` vs `Glasgow G=0`)
+The production `AnamnesisEngine` enforces a strict safety invariant (`CB-3`): **the Green zone (`Green`) is only unlocked when all 7 Glasgow checklist items are answered 'No'** (`G = 0`).
+- **Mode A (`anamnesis=None`, no checklist):** `Red = 202`, `Yellow = 165`, `Green = 0` (`Malignant Green FRR = 0/174 = 0.00%`).
+- **Mode B (`Glasgow G = 0`, all 7 answers = 'No', pure vision triage with frozen thresholds `0.35 / 0.20 / 0.25 / 0.75`):** shows the true share of benign lesions routed to Green and the true vision-only `False-Reassurance Rate (FRR)`.
 """
     ),
     code_cell(
@@ -252,17 +252,17 @@ z_g0 = df["triage_zone_g0"].values
 
 triage_table = []
 for name, mask, cond in [
-    ("Melanoma → Red Zone", mel_m, z_g0 == "red"),
-    ("Melanoma → Non-Green (Red+Yellow)", mel_m, z_g0 != "green"),
-    ("Melanoma → Green (FRR)", mel_m, z_g0 == "green"),
-    ("All Malignant → Red Zone", mal_m, z_g0 == "red"),
-    ("All Malignant → Green (FRR)", mal_m, z_g0 == "green"),
-    ("Benign → Non-Red Specificity", ben_m, z_g0 != "red"),
-    ("Benign → Green Zone (Reassured)", ben_m, z_g0 == "green"),
+    ("Melanoma -> Red Zone", mel_m, z_g0 == "red"),
+    ("Melanoma -> Non-Green (Red+Yellow)", mel_m, z_g0 != "green"),
+    ("Melanoma -> Green (FRR)", mel_m, z_g0 == "green"),
+    ("All Malignant -> Red Zone", mal_m, z_g0 == "red"),
+    ("All Malignant -> Green (FRR)", mal_m, z_g0 == "green"),
+    ("Benign -> Non-Red Specificity", ben_m, z_g0 != "red"),
+    ("Benign -> Green Zone (Reassured)", ben_m, z_g0 == "green"),
 ]:
     k, n = int(np.sum(mask & cond)), int(np.sum(mask))
     lo, hi = _wilson(k, n)
-    triage_table.append({"Клиническая метрика (G=0)": name, "Случаи": f"{k}/{n}", "Доля": f"{100*k/n:.2f}%", "Wilson 95% CI": f"[{100*lo:.1f}%, {100*hi:.1f}%]"})
+    triage_table.append({"Clinical Metric (G=0)": name, "Cases": f"{k}/{n}", "Rate": f"{100*k/n:.2f}%", "Wilson 95% CI": f"[{100*lo:.1f}%, {100*hi:.1f}%]"})
 display(pd.DataFrame(triage_table))
 
 # Fig 4: 100% stacked horizontal bars of Red / Yellow / Green under G=0 by subtype and triage
@@ -273,7 +273,7 @@ def _plot_stacked(ax, group_col, order, title):
     pct = ct.div(ct.sum(axis=1), axis=0) * 100.0
     y = np.arange(len(order))
     left = np.zeros(len(order))
-    for z_name, col, lbl in [("red", "#d9534f", "Red (Срочно к врачу)"), ("yellow", "#f0ad4e", "Yellow (Осмотр / наблюдение)"), ("green", "#5cb85c", "Green (Низкий риск, G=0)")]:
+    for z_name, col, lbl in [("red", "#d9534f", "Red (Urgent Referral)"), ("yellow", "#f0ad4e", "Yellow (Routine / Uncertain)"), ("green", "#5cb85c", "Green (Low Risk, G=0)")]:
         vals = pct[z_name].values
         ax.barh(y, vals, left=left, color=col, edgecolor="white", label=lbl)
         for i, v in enumerate(vals):
@@ -283,23 +283,23 @@ def _plot_stacked(ax, group_col, order, title):
     ax.set_yticks(y)
     ax.set_yticklabels([f"{o.upper()} (n={ct.loc[o].sum()})" for o in order], fontsize=9.5)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Доля случаев (%)")
+    ax.set_xlabel("Share of Cases (%)")
     ax.set_title(title, fontweight="bold")
     ax.invert_yaxis()
 
-_plot_stacked(ax1, "true_subtype", ["mel", "bcc", "scc", "ack", "sek", "nev"], "Распределение зон триажа по 6 подтипам (G=0)")
-_plot_stacked(ax2, "true_triage", ["malignant", "precancer", "benign"], "Распределение зон триажа по 3 группам (G=0)")
+_plot_stacked(ax1, "true_subtype", ["mel", "bcc", "scc", "ack", "sek", "nev"], "Triage Zone Distribution by 6 Subtypes (G=0)")
+_plot_stacked(ax2, "true_triage", ["malignant", "precancer", "benign"], "Triage Zone Distribution by 3 Groups (G=0)")
 ax2.legend(loc="lower right", fontsize=8.5)
 
-plt.suptitle("Рис. 4. Клиническая маршрутизация (замороженные пороги 0.35 / 0.20 / 0.25 / 0.75, Internal Test n=367)", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 4. Clinical Routing (Frozen Thresholds 0.35 / 0.20 / 0.25 / 0.75, Internal Test n=367)", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig4_triage_zones_stacked.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 5. Аудит калибровки (`Reliability Diagrams`, `ECE`, `Brier Score`) и распределение вероятностей
-Проверяем, насколько честны вероятности замороженного `model.onnx` (`T_sub = 0.8262`, `T_tri = 0.8583`) на новых пациентах **без перекалибровки**.
+        """## 5. Calibration Audit (`Reliability Diagrams`, `ECE`, `Brier Score`) & Probability Distribution
+Verifying how well-calibrated the frozen `model.onnx` probabilities (`T_sub = 0.8262`, `T_tri = 0.8583`) remain on unseen patients **without recalibration**.
 """
     ),
     code_cell(
@@ -307,52 +307,52 @@ plt.show()
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
 
 for ax, key, title in [
-    (axes[0], "subtype", f"Reliability: 6 подтипов (ECE={S['calibration']['subtype']['ece']:.4f})"),
-    (axes[1], "triage", f"Reliability: 3 зоны триажа (ECE={S['calibration']['triage']['ece']:.4f})"),
+    (axes[0], "subtype", f"Reliability: 6 Subtypes (ECE={S['calibration']['subtype']['ece']:.4f})"),
+    (axes[1], "triage", f"Reliability: 3 Triage Zones (ECE={S['calibration']['triage']['ece']:.4f})"),
 ]:
     bins = S["calibration"][key]["bins"]
     confs = [b["avg_conf"] for b in bins]
     accs = [b["avg_acc"] for b in bins]
     cnts = [b["count"] for b in bins]
-    ax.plot([0, 1], [0, 1], "k--", alpha=0.6, label="Идеальная калибровка")
-    ax.plot(confs, accs, marker="o", linewidth=2.2, color="#2b5c8f", label="ONNX (замороженный)")
+    ax.plot([0, 1], [0, 1], "k--", alpha=0.6, label="Perfect calibration")
+    ax.plot(confs, accs, marker="o", linewidth=2.2, color="#2b5c8f", label="ONNX (frozen)")
     for c_v, a_v, n_v in zip(confs, accs, cnts):
         ax.annotate(f"n={n_v}", (c_v, a_v), textcoords="offset points", xytext=(0, 6), ha="center", fontsize=7.5)
     ax.set_xlim(0.25, 1.02)
     ax.set_ylim(0.15, 1.02)
-    ax.set_xlabel("Предсказанная уверенность")
-    ax.set_ylabel("Эмпирическая точность")
+    ax.set_xlabel("Predicted Confidence")
+    ax.set_ylabel("Empirical Accuracy")
     ax.set_title(title, fontweight="bold")
     ax.legend(loc="lower right", fontsize=8)
 
 # P(malignant) density by true triage group
 for grp, col, lbl in [("malignant", "#d9534f", "Malignant"), ("precancer", "#f0ad4e", "Precancer"), ("benign", "#5cb85c", "Benign")]:
     axes[2].hist(df.loc[df["true_triage"] == grp, "prob_malignant"], bins=20, alpha=0.55, color=col, label=lbl, density=False)
-axes[2].axvline(0.35, color="black", linestyle="--", linewidth=1.8, label="Порог Red (0.35)")
+axes[2].axvline(0.35, color="black", linestyle="--", linewidth=1.8, label="Red threshold (0.35)")
 axes[2].set_xlabel("P(malignant)")
-axes[2].set_ylabel("Число снимков")
-axes[2].set_title(f"Разделение P(malignant) (Brier={S['calibration']['brier_malignant']:.4f})", fontweight="bold")
+axes[2].set_ylabel("Number of Images")
+axes[2].set_title(f"P(malignant) Separation (Brier={S['calibration']['brier_malignant']:.4f})", fontweight="bold")
 axes[2].legend(loc="upper center", fontsize=8)
 
-plt.suptitle("Рис. 5. Калибровка вероятностей замороженного ONNX-ансамбля на Internal Test", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 5. Probability Calibration of Frozen ONNX Ensemble on Internal Test", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig5_calibration_reliability.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 6. Стратификация по подгруппам: датасеты, фототип кожи (`ITA°`), анатомическая зона и возраст
-Проверяем устойчивость модели по всем клиническим срезам `Internal Test` (`367` фото).
+        """## 6. Subgroup Stratification: Dataset, Skin Phototype (`ITA`), Anatomical Site, and Age Group
+Checking model stability across all clinical slices of `Internal Test` (`367` images).
 """
     ),
     code_cell(
-        """# Fig 6: 2x2 Stratification Dashboard (Dataset, ITA° Phototype, Anatomical Site, Age Group)
+        """# Fig 6: 2x2 Stratification Dashboard (Dataset, ITA Phototype, Anatomical Site, Age Group)
 fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.0))
 strat_specs = [
-    (axes[0, 0], "by_dataset", "По источникам данных"),
-    (axes[0, 1], "by_ita_phototype", "По фототипу кожи (физиологический ITA°)"),
-    (axes[1, 0], "by_anatom_site", "По анатомической локализации"),
-    (axes[1, 1], "by_age_group", "По возрастным группам"),
+    (axes[0, 0], "by_dataset", "By Data Source"),
+    (axes[0, 1], "by_ita_phototype", "By Skin Phototype (Physiological ITA)"),
+    (axes[1, 0], "by_anatom_site", "By Anatomical Site"),
+    (axes[1, 1], "by_age_group", "By Age Group"),
 ]
 
 for ax, skey, title in strat_specs:
@@ -376,14 +376,14 @@ for ax, skey, title in strat_specs:
     ax.set_title(title, fontweight="bold")
     ax.legend(loc="lower right", fontsize=8)
 
-plt.suptitle("Рис. 6. Стратификация качества по датасетам, фототипу кожи (ITA°), локализации и возрасту", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 6. Performance Stratification by Dataset, Skin Phototype (ITA), Site, and Age", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig6_stratification_dashboard.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 7. Клиническая полезность (`DCA`), Кривые «Риск–Покрытие» (`AURC`), Стресс-тест деградации качества и `CPU Latency`
+        """## 7. Clinical Utility (`DCA`), Risk-Coverage Curves (`AURC`), Quality Degradation Stress Test, and `CPU Latency`
 """
     ),
     code_cell(
@@ -391,12 +391,12 @@ plt.show()
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.7))
 df_dca = pd.DataFrame(S["dca"])
 ax1.plot(df_dca["threshold"] * 100, df_dca["nb_model"], color="#1b9e77", linewidth=2.4, label="DermaTriage ONNX")
-ax1.plot(df_dca["threshold"] * 100, df_dca["nb_refer_all"], color="#d9534f", linestyle="--", linewidth=1.8, label="Направлять всех (Refer All)")
-ax1.axhline(0.0, color="black", linestyle=":", linewidth=1.4, label="Никого не направлять (Refer None)")
-ax1.set_xlabel("Порог вероятности направления (%)")
-ax1.set_ylabel("Чистая клиническая выгода (Net Benefit)")
+ax1.plot(df_dca["threshold"] * 100, df_dca["nb_refer_all"], color="#d9534f", linestyle="--", linewidth=1.8, label="Refer All")
+ax1.axhline(0.0, color="black", linestyle=":", linewidth=1.4, label="Refer None")
+ax1.set_xlabel("Referral Probability Threshold (%)")
+ax1.set_ylabel("Net Clinical Benefit")
 ax1.set_ylim(-0.05, 0.52)
-ax1.set_title("Decision-Curve Analysis (DCA) на Internal Test", fontweight="bold")
+ax1.set_title("Decision-Curve Analysis (DCA) on Internal Test", fontweight="bold")
 ax1.legend(loc="upper right", fontsize=8.5)
 
 rc = S["risk_coverage"]
@@ -407,12 +407,12 @@ for rk, lbl, col in [
     ("subtype_msp", f"Subtype MSP (AURC={rc['subtype_msp']['aurc_pct']:.2f}%)", "#d95f02"),
 ]:
     ax2.plot(np.array(rc[rk]["coverages"]) * 100, np.array(rc[rk]["risks"]) * 100, marker=".", linewidth=2.0, color=col, label=lbl)
-ax2.set_xlabel("Покрытие выборки — Coverage (%)")
-ax2.set_ylabel("Риск ошибки — Selective Risk (%)")
-ax2.set_title("Кривые «Риск–Покрытие» (селективная классификация)", fontweight="bold")
+ax2.set_xlabel("Coverage (%)")
+ax2.set_ylabel("Selective Risk (%)")
+ax2.set_title("Risk-Coverage Curves (Selective Classification)", fontweight="bold")
 ax2.legend(loc="upper left", fontsize=8)
 
-plt.suptitle("Рис. 7. Клиническая выгода (DCA) и селективный риск (AURC) на Internal Test", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 7. Clinical Utility (DCA) and Selective Risk (AURC) on Internal Test", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig7_dca_and_risk_coverage.png", dpi=150, bbox_inches="tight")
 plt.show()
@@ -421,51 +421,51 @@ plt.show()
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.6))
 deg = S["degradation_stress_test"]
 d_keys = ["clean", "motion_blur", "severe_darkness", "low_contrast"]
-d_lbls = ["Чистые\\nоригиналы", "Motion Blur\\n(r=6)", "Темнота\\n(×0.16)", "Низкий контраст\\n(×0.18)"]
+d_lbls = ["Clean\\nOriginals", "Motion Blur\\n(r=6)", "Severe Darkness\\n(x0.16)", "Low Contrast\\n(x0.18)"]
 rej_pct = [deg[k]["validator_rejection_rate_pct"] for k in d_keys]
 f1_unf = [deg[k]["unfiltered_triage_macro_f1"] * 100 for k in d_keys]
 
 xd = np.arange(len(d_keys))
 wd = 0.36
-b1 = ax1.bar(xd - wd/2, rej_pct, width=wd, color="#d9534f", label="Отсечено ImageValidator (%)")
-b2 = ax1.bar(xd + wd/2, f1_unf, width=wd, color="#3498db", label="Triage Macro-F1 без фильтра (%)")
+b1 = ax1.bar(xd - wd/2, rej_pct, width=wd, color="#d9534f", label="Rejected by ImageValidator (%)")
+b2 = ax1.bar(xd + wd/2, f1_unf, width=wd, color="#3498db", label="Unfiltered Triage Macro-F1 (%)")
 for b in list(b1) + list(b2):
     ax1.text(b.get_x() + b.get_width()/2, b.get_height() + 1.5, f"{b.get_height():.1f}%", ha="center", fontsize=8)
 ax1.set_xticks(xd)
 ax1.set_xticklabels(d_lbls, fontsize=9)
 ax1.set_ylim(0, 115)
-ax1.set_ylabel("Проценты (%)")
-ax1.set_title("Стресс-тест деградации фото (n=100 × 4)", fontweight="bold")
+ax1.set_ylabel("Percentage (%)")
+ax1.set_title("Image Degradation Stress Test (n=100 x 4)", fontweight="bold")
 ax1.legend(loc="upper right", fontsize=8.5)
 
 lats = df["onnx_latency_ms"].values
 ax2.hist(lats, bins=25, color="#1b9e77", alpha=0.8, edgecolor="white")
 ax2.axvline(np.mean(lats), color="black", linestyle="-", linewidth=2, label=f"Mean = {np.mean(lats):.1f} ms")
 ax2.axvline(np.percentile(lats, 95), color="#d95f02", linestyle="--", linewidth=2, label=f"p95 = {np.percentile(lats, 95):.1f} ms")
-ax2.axvline(250.0, color="#c0392b", linestyle=":", linewidth=2, label="Бюджет CPU ≤ 250 ms")
-ax2.set_xlabel("Время ONNX Runtime CPU (мс)")
-ax2.set_ylabel("Число снимков")
-ax2.set_title("Гистограмма задержки инференса на CPU (367 оригиналов)", fontweight="bold")
+ax2.axvline(250.0, color="#c0392b", linestyle=":", linewidth=2, label="CPU Budget <= 250 ms")
+ax2.set_xlabel("ONNX Runtime CPU Latency (ms)")
+ax2.set_ylabel("Number of Images")
+ax2.set_title("CPU Inference Latency Histogram (367 Originals)", fontweight="bold")
 ax2.legend(loc="upper right", fontsize=8.5)
 
-plt.suptitle("Рис. 8. Защита от брака фото (ImageValidator) и скорость ONNX Runtime CPU", fontsize=12, fontweight="bold")
+plt.suptitle("Fig. 8. Quality Gate (ImageValidator) & ONNX Runtime CPU Latency", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig8_degradation_and_latency.png", dpi=150, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 8. Визуальный разбор ошибок и клинических кейсов (`False Negatives / Non-Red Melanomas`, `False Positives`, `True Positives`)
-Честно показываем реальные оригинальные снимки из `Internal Test`:
-1. **Ряд 1 — Все 3 не-Красные меланомы** (все 3 попали в **Жёлтую зону**, `0` в Зелёную при `anamnesis=None`) + реальные **`Malignant → Green (G=0)`** случаи (если есть) — видно, почему визуально они мимикрируют под `ack/sek/nev`, и почему опросник Глазго критичен для их перехвата!
-2. **Ряд 2 — Топ-5 ложных тревог (`Benign → Red`)** — доброкачественные `nev / sek`, которые модель перестраховочно направила в Красную зону.
-3. **Ряд 3 — 5 уверенных `True Positives` (`Melanoma / BCC / SCC → Red`)**.
+        """## 8. Visual Error & Clinical Case Gallery (`False Negatives / Non-Red Melanomas`, `False Positives`, `True Positives`)
+Real full-resolution originals from `Internal Test`:
+1. **Row 1 — All 3 non-Red melanomas** (all 3 routed to **Yellow**, `0` to Green under `anamnesis=None`) + real **`Malignant -> Green (G=0)`** cases — illustrating why they visually mimic `ack/sek/nev` and why the Glasgow checklist is critical!
+2. **Row 2 — Top-5 false alarms (`Benign -> Red`)** — benign `nev / sek` conservatively routed to Red.
+3. **Row 3 — 5 confident `True Positives` (`Melanoma / BCC / SCC -> Red`)**.
 """
     ),
     code_cell(
         """# Print exact Malignant -> Green (G=0) cases for complete honesty
 mal_g0_green = df[(df["true_triage"] == "malignant") & (df["triage_zone_g0"] == "green")]
-print(f"Malignant → Green under G=0 (complete negative Glasgow): {len(mal_g0_green)} / {int(np.sum(df['true_triage']=='malignant'))} ({100*len(mal_g0_green)/np.sum(df['true_triage']=='malignant'):.2f}%)")
+print(f"Malignant -> Green under G=0 (complete negative Glasgow): {len(mal_g0_green)} / {int(np.sum(df['true_triage']=='malignant'))} ({100*len(mal_g0_green)/np.sum(df['true_triage']=='malignant'):.2f}%)")
 if len(mal_g0_green) > 0:
     display(mal_g0_green[["image_id", "dataset", "true_subtype", "pred_subtype", "prob_malignant", "prob_mel", "prob_benign", "knn_top1_subtype"]])
 
@@ -480,9 +480,9 @@ row3_cases = df[(df["true_subtype"].isin(["mel", "bcc", "scc"])) & (df["triage_z
 
 fig, axes = plt.subplots(3, 5, figsize=(16, 10.2))
 row_titles = [
-    ("Ряд 1: Не-Красные меланомы и Malignant→Green (G=0)", row1_cases, "#d95f02"),
-    ("Ряд 2: Ложные тревоги — Benign → Red (перестраховка)", row2_cases, "#8e44ad"),
-    ("Ряд 3: Верные срабатывания — Malignant → Red (TP)", row3_cases, "#1b9e77"),
+    ("Row 1: Non-Red Melanomas & Malignant->Green (G=0)", row1_cases, "#d95f02"),
+    ("Row 2: False Alarms — Benign -> Red (Conservative)", row2_cases, "#8e44ad"),
+    ("Row 3: Confident Detections — Malignant -> Red (TP)", row3_cases, "#1b9e77"),
 ]
 
 for r_idx, (r_title, r_df, border_col) in enumerate(row_titles):
@@ -506,27 +506,27 @@ for r_idx, (r_title, r_df, border_col) in enumerate(row_titles):
         else:
             ax.axis("off")
 
-plt.suptitle("Рис. 9. Визуальный разбор кейсов Internal Test: сложные случаи (FN/Yellow), FP и TP", fontsize=12.5, fontweight="bold", y=0.99)
+plt.suptitle("Fig. 9. Internal Test Visual Case Audit: Hard Cases (FN/Yellow), FP, and TP", fontsize=12.5, fontweight="bold", y=0.99)
 plt.tight_layout()
 plt.savefig(EVAL_DIR / "fig9_visual_error_gallery.png", dpi=140, bbox_inches="tight")
 plt.show()
 """
     ),
     md_cell(
-        """## 9. Итоговый вывод по `Phase 4 (Internal Test, n = 367)`
+        """## 9. Summary of `Phase 4 (Internal Test, n = 367)`
 
-1. **Переобучения нет — модель блестяще обобщается на 231 новом пациенте:**
-   - `Subtype Macro-F1 = 0.6947` (`95% CI: 0.6217–0.7607`), `Balanced Accuracy = 0.7053`.
-   - **`Triage Macro-F1 = 0.8698`** (`95% CI: 0.8265–0.9070`) и **`Triage ROC-AUC = 0.9331`** (`95% CI: 0.8976–0.9638`, `PR-AUC = 0.9197`) — выше валидации `Dev Pool`!
-2. **Высокая клиническая безопасность:**
+1. **Zero overfitting — strong generalization across 231 unseen patients:**
+   - `Subtype Macro-F1 = 0.6947` (`95% CI: 0.6217-0.7607`), `Balanced Accuracy = 0.7053`.
+   - **`Triage Macro-F1 = 0.8698`** (`95% CI: 0.8265-0.9070`) and **`Triage ROC-AUC = 0.9331`** (`95% CI: 0.8976-0.9638`, `PR-AUC = 0.9197`) — exceeding `Dev Pool` CV!
+2. **Strong clinical safety:**
    - `Malignant Red Recall = 92.5%` (`161 / 174`), `Melanoma Red Recall = 80.0%` (`12 / 15`).
-   - В боевом режиме без заполненного опросника (`anamnesis=None`) **`0 / 174` (`0.00%`)** злокачественных опухолей ушли в Зелёную зону (все 3 не-Красные меланомы попали в Жёлтую зону).
-   - Даже при полностью отрицательном опроснике Глазго (`G = 0`) сохраняется минимальный `FRR` при высокой специфичности на доброкачественных (`74.7%` `Benign Non-Red`).
-3. **Честная калибровка, устойчивость и скорость:**
-   - `ECE_sub = 0.0382`, `ECE_tri = 0.0315`, `Brier = 0.0962` (без перекалибровки!).
-   - `ImageValidator` перехватывает **`100%`** сильного размытия, **`94%`** темноты и **`88%`** низкого контраста до падения точности классификатора.
-   - `CPU ONNX Runtime`: **`109.7 мс`** среднее / **`125.6 мс`** p95 на полноразмерных оригиналах (в 2 раза быстрее бюджета `≤ 250 мс`).
-4. **Следующий шаг (`Phase 4, Часть 2`):** однократный внешний стресс-тест на заблокированном **`Stanford DDI (n = 656)`** с разбивкой по фототипам `FST I–VI` и проверкой на незнакомых диагнозах (`OOD / unmapped`).
+   - Without a completed checklist (`anamnesis=None`), **`0 / 174` (`0.00%`)** malignancies entered the Green zone (all 3 non-Red melanomas routed to Yellow).
+   - Even under a completely negative Glasgow checklist (`G = 0`), `FRR` remains `1.15%` while preserving strong benign specificity (`74.7%` `Benign Non-Red`).
+3. **Honest calibration, robustness, and speed:**
+   - `ECE_sub = 0.0382`, `ECE_tri = 0.0315`, `Brier = 0.0962` (zero recalibration!).
+   - `ImageValidator` rejects **`100%`** of heavy blur, **`94%`** of severe darkness, and **`88%`** of low-contrast shots before classifier degradation occurs.
+   - `CPU ONNX Runtime`: **`109.7 ms`** mean / **`125.6 ms`** p95 on raw originals (over 2x faster than the `<= 250 ms` budget).
+4. **Next step (`Phase 4, Part 2`):** single-shot external stress test on locked **`Stanford DDI (n = 656)`** stratified by `FST I-VI` skin phototypes and open-world (`OOD / unmapped`) diagnoses.
 """
     ),
 ]

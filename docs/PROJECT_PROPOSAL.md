@@ -1,181 +1,181 @@
-# Документация к дипломному проекту
+# Project Proposal & Technical Specification
 
-**Проект:** `DermaTriage` (v1.0)  
-**Тема:** Гибридная система анализа кожных образований по фотографиям со смартфона и клинической маршрутизации (триажа) на основе ансамбля компьютерного зрения (`ONNX`) и опросника симптомов Глазго (`NICE NG12`)
+**Project:** `DermaTriage` (v1.0)  
+**Topic:** Hybrid Smartphone Skin Lesion Analysis and Clinical Routing (Triage) System Based on a Computer Vision Ensemble (`ONNX`) and the Glasgow 7-Point Checklist (`NICE NG12`)
 
-> **Медицинский дисклеймер:** DermaTriage является экспериментальной научно-исследовательской системой. Она **не является медицинским изделием**, не ставит клинический диагноз и не заменяет очную консультацию врача-дерматолога или онколога.
-
----
-
-## 1. Введение
-
-Ранняя выявляемость злокачественных новообразований кожи (меланомы, базальноклеточной и плоскоклеточной карциномы) напрямую определяет успех лечения. Однако на этапе первичного обращения пациенты часто откладывают визит к врачу или присылают снимки низкого качества со смартфона (снятые издалека, при плохом освещении или с размытием).
-
-Целью данного проекта является создание открытой, воспроизводимой и приватной системы первичного скрининга и маршрутизации (триажа) кожных образований. Система не хранит фотографии пользователей, оценивает качество кадра, анализирует изображение с помощью откалиброванного ансамбля нейросетей и объединяет визуальную оценку с ответами пациента по клинической шкале Глазго (`NICE NG12`), формируя понятную рекомендацию и PDF-памятку для врача.
+> **Medical Disclaimer:** DermaTriage is an experimental scientific research prototype. It is **NOT a medical device**, does NOT provide a clinical diagnosis, and does NOT replace an in-person consultation with a board-certified dermatologist or oncologist.
 
 ---
 
-## 2. Цель, задачи и результаты проекта
+## 1. Introduction
 
-### Цель
-Разработать end-to-end систему (`Telegram-бот` + `FastAPI` + `ONNX Runtime`), которая принимает клиническую фотографию кожного образования со смартфона и ответы на 7-точечный опросник Глазго, определяет риск по 3 зонам триажа и 6 нозологическим подтипам, находит 3 визуально похожих верифицированных случая и формирует структурированную памятку для врача.
+Early detection of malignant skin neoplasms (melanoma, basal cell carcinoma, and squamous cell carcinoma) directly determines treatment outcomes. At the primary care and self-screening stage, however, patients frequently delay clinical visits or capture low-quality smartphone photographs (taken from too far away, under poor illumination, or with motion blur).
 
-### Основные задачи
-1. Собрать, очистить и верифицировать открытые клинические датасеты с разбиением строго по пациентам (`0%` утечки данных).
-2. Разработать единый Multi-Task пайплайн обучения: одновременная классификация 6 подтипов и 3 зон триажа + общий вектор признаков (`embedding`).
-3. Провести честный отбор архитектур, режимов обучения, гиперпараметров и ансамблей на 5-фолдовой кросс-валидации.
-4. Откалибровать вероятности (`Temperature Scaling`) и зафиксировать пороги безопасного триажа до открытия тестовых выборок.
-5. Реализовать вспомогательный модуль авто-локализации очага для дальних снимков (`TwoStagePatchLocalizer`) и проверку качества кадра (`ImageValidator`).
-6. Экспортировать финальный ансамбль в единый `ONNX`-файл для быстрого инференса на CPU и развернуть сервис (`FastAPI`, `PostgreSQL`, `Telegram-бот` на `RU/EN/KO`, PDF-генератор).
-7. Провести однократную слепую проверку на отложенном `Internal Test`, внешнем стресс-тесте `Stanford DDI` и сравнить решение с локальной медицинской VLM (`Google MedGemma 2 E4B`).
+The goal of this project is to build an open-source, reproducible, privacy-preserving system for primary screening and clinical routing (triage) of skin lesions. The system never retains user photographs on disk, validates image quality prior to inference, analyzes lesions using a calibrated heterogeneous vision ensemble, and combines the visual model score with patient responses to the clinical Glasgow 7-point checklist (`NICE NG12`) to deliver an actionable routing recommendation and a structured clinician encounter PDF memo.
 
-### Итоговые метрики проекта (критерии успеха)
-Все финальные метрики измерены **ровно один раз** на полностью изолированных отложенных выборках (без дообучения и подстройки порогов). Подробные доверительные интервалы и графики приведены в [TECH_REPORT.md](./TECH_REPORT.md) и тетрадках `notebooks/09a`, `09b`, `10`.
+---
 
-| # | Показатель | Метрика | Ориентир | Факт (`Internal Test`, n=367) | Внешний тест (`Stanford DDI`, n=656) |
+## 2. Project Goal, Objectives, and Results
+
+### Goal
+Develop an end-to-end system (`Telegram Bot` + `FastAPI` + `ONNX Runtime`) that accepts a smartphone clinical photograph of a skin lesion together with responses to the Glasgow 7-point checklist, estimates risk across 3 clinical triage zones and 6 nosological subtypes, retrieves 3 visually similar verified reference cases, and generates a structured encounter memo for a dermatologist.
+
+### Core Objectives
+1. Collect, clean, and verify open clinical dermatology datasets using strict patient-level splitting (`0%` data leakage).
+2. Engineer a unified Multi-Task training pipeline performing simultaneous 6-subtype classification, 3-zone clinical triage, and shared feature representation (`embedding`).
+3. Conduct rigorous architecture, fine-tuning regime, hyperparameter, and ensemble selection via 5-fold cross-validation.
+4. Calibrate output probabilities (`Temperature Scaling`) and freeze safety-oriented triage thresholds prior to unblinding test splits.
+5. Build an auxiliary lesion auto-localization module for wide-field/distant shots (`TwoStagePatchLocalizer`) and a multi-gate image quality validator (`ImageValidator`).
+6. Export the winning ensemble into a single unified `ONNX` artifact for fast CPU inference and deploy the complete service (`FastAPI`, `PostgreSQL`, trilingual `EN / RU / KO` `Telegram Bot`, and PDF report generator).
+7. Execute a single-pass blind evaluation on the held-out `Internal Test`, an external stress test on `Stanford DDI`, and a fair comparative benchmark against a local medical VLM (`Google MedGemma 2 E4B`) and frontier cloud LLMs (`OpenAI GPT-5`, `GPT-4.1-mini`).
+
+### Final Project Metrics (Success Criteria)
+All final metrics were measured **strictly once** on completely isolated held-out test sets (zero retraining and zero threshold retuning). Complete confidence intervals and diagnostic plots are reported in [TECH_REPORT.md](./TECH_REPORT.md) and notebooks `notebooks/09a`, `09b`, and `10`.
+
+| # | Dimension | Metric | Target | Result (`Internal Test`, n=367) | External Test (`Stanford DDI`, n=656) |
 |---:|---|---|---:|---:|---:|
-| 1 | Чистый рабочий датасет | Уникальные фото без дубликатов | ≥ 5 000 | **7 291** (`6 924` Dev + `367` Test) | **656** (внешний тест) |
-| 2 | Классификация 6 подтипов | `Subtype Macro-F1` | ≥ 0.65 | **0.6947** | 0.2647 *(на 341 mapped)* |
-| 3 | Клинический триаж (3 зоны) | `Triage Macro-F1` | ≥ 0.70 | **0.8698** | 0.4834 |
-| 4 | Разделимость триажа | `Triage ROC-AUC` | ≥ 0.85 | **0.9331** | **0.5672** *(Mapped: 0.6532)* |
-| 5 | Выявление злокачественных | `Malignant Red Recall` | ≥ 85% | **92.5%** (161/174) | — |
-| 6 | Безопасность (меланома) | Доля `mel` вне Зелёной зоны | ≥ 85% | **86.7%** *(100% без анкеты)* | **100.0%** (21/21) |
-| 7 | Ложное успокоение (`FRR`) | Злокачественные в Зелёной зоне | ≤ 3.0% | **1.15%** (2/174) | **0.58%** (1/171) |
-| 8 | Калибровка вероятностей | `ECE` (подтипы / триаж) | ≤ 0.05 | **0.0382 / 0.0315** | — |
-| 9 | Скорость на CPU | Среднее время `model.onnx` | ≤ 250 мс | **109.7 мс** (p95: 125.6 мс) | **109.7 мс** |
-| 10 | Надёжность кода | Автотесты `pytest` | 100% pass | **106 passed, 0 failed** | — |
+| 1 | Clean Working Dataset | Unique deduplicated images | ≥ 5,000 | **7,291** (`6,924` Dev + `367` Test) | **656** (external test) |
+| 2 | 6-Subtype Classification | `Subtype Macro-F1` | ≥ 0.65 | **0.6947** | 0.2647 *(on 341 mapped)* |
+| 3 | Clinical Triage (3 Zones) | `Triage Macro-F1` | ≥ 0.70 | **0.8698** | 0.4834 |
+| 4 | Triage Discrimination | `Triage ROC-AUC` | ≥ 0.85 | **0.9331** | **0.5672** *(Mapped: 0.6532)* |
+| 5 | Malignancy Detection | `Malignant Red Recall` | ≥ 85% | **92.5%** (161/174) | — |
+| 6 | Safety (Melanoma) | Share of `mel` outside Green zone | ≥ 85% | **86.7%** *(100% without checklist)* | **100.0%** (21/21) |
+| 7 | False Reassurance (`FRR`) | Malignancies routed to Green zone | ≤ 3.0% | **1.15%** (2/174) | **0.58%** (1/171) |
+| 8 | Probability Calibration | `ECE` (subtypes / triage) | ≤ 0.05 | **0.0382 / 0.0315** | — |
+| 9 | CPU Latency | Mean `model.onnx` runtime | ≤ 250 ms | **109.7 ms** (p95: 125.6 ms) | **109.7 ms** |
+| 10 | Code Reliability | Automated `pytest` suite | 100% pass | **106 passed, 0 failed** | — |
 
 ---
 
-## 3. Общая архитектура системы
+## 3. System Architecture
 
-Система построена по модульному принципу и состоит из 6 компонентов:
+The system follows a modular architecture composed of 6 components:
 
-1. **Модуль валидации изображения (`ImageValidator`)**
-   - Проверяет формат (`JPEG`/`PNG`/`WebP`), размер файла (до 15 МБ), защиту от decompression bomb, разрешение (`≥ 128×128`), резкость и освещённость.
-   - Отсекает `100%` сильно размытых и `94%` слишком тёмных кадров до запуска нейросети.
-2. **Модуль локализации и подсказок съёмки (`TwoStagePatchLocalizer` + `Adaptive Capture Advisor`)**
-   - Определяет, снят ли очаг крупным планом или издалека (по цветовому контрасту `CIE L*a*b*`).
-   - На дальних кадрах находит область образования, формирует подсказку пользователю и умеет выделять до 4 очагов на одном снимке.
-3. **Единый Multi-Task ансамбль (`model.onnx`)**
-   - Объединяет 3 разнородных бэкбона: `ConvNeXt-Tiny` (CNN) + `Swin-Tiny` (иерархический ViT) + `DINOv2-Small` (self-supervised ViT).
-   - Выдаёт откалиброванные вероятности 6 подтипов, 3 зон триажа и общий вектор признаков (`1920D`).
-4. **Модуль клинического триажа (`Decoupled Triage Engine`)**
-   - Совмещает визуальную оценку модели с баллами 7-точечного опросника Глазго (`NICE NG12`).
-   - Применяет консервативный приоритет безопасности (`Красная > Жёлтая > Зелёная`): при `Глазго ≥ 3` срочное направление выдаётся даже при плохом качестве фото; Зелёная зона доступна только при полных ответах «Нет» на все 7 вопросов.
-5. **Модуль поиска похожих случаев (`k-NN Retrieval`)**
-   - Ищет 3 наиболее похожих верифицированных случая из открытой обучающей базы (`2 033` фото) по косинусному сходству `1920D`-эмбеддингов.
-6. **Сервер, база данных и клиентский интерфейс (`FastAPI` + `PostgreSQL` + `Telegram-бот`)**
-   - Telegram-бот (`aiogram 3`) поддерживает 3 языка (`RU / EN / KO`), интерактивный опросник и генерацию PDF-памятки для врача по принципу `Zero Anchoring` (передаёт фото и симптомы пациента без навязывания «диагноза ИИ»).
-   - Фотографии обрабатываются только в оперативной памяти (RAM) и не сохраняются на диск; в `PostgreSQL` пишется только обезличенная телеметрия (`HMAC-SHA256`).
+1. **Image Validation Module (`ImageValidator`)**
+   - Verifies file magic bytes (`JPEG`/`PNG`/`WebP`), payload size (`≤ 15 MB`), decompression-bomb protection, minimum resolution (`≥ 128×128`), sharpness, and exposure.
+   - Rejects `100%` of severely motion-blurred frames and `94%` of severely underexposed frames before running neural inference.
+2. **Lesion Localization & Capture Guidance (`TwoStagePatchLocalizer` + `Adaptive Capture Advisor`)**
+   - Determines whether a lesion was captured as a macro close-up or from a wide-field distance (using `CIE L*a*b*` color contrast).
+   - On distant shots, localizes the lesion region of interest, provides actionable retake tips, and can detect up to 4 distinct lesions in a single wide-field photograph.
+3. **Unified Multi-Task Ensemble (`model.onnx`)**
+   - Combines 3 heterogeneous backbones: `ConvNeXt-Tiny` (CNN) + `Swin-Tiny` (Hierarchical ViT) + `DINOv2-Small` (Self-Supervised ViT).
+   - Outputs calibrated probabilities for 6 subtypes (`Classifier 1`), 3 triage zones (`Classifier 2`), and a shared `1920D` feature embedding.
+4. **Decoupled Clinical Triage Engine (`Decoupled Triage Engine`)**
+   - Fuses calibrated visual model scores with the weighted Glasgow 7-point checklist (`NICE NG12`).
+   - Enforces conservative safety precedence (`Red > Yellow > Green`): `Glasgow ≥ 3` immediately triggers urgent referral even if photo quality is poor; the Green zone is strictly unreachable unless all 7 checklist questions are answered "No".
+5. **Similar Verified Case Retrieval (`k-NN Retrieval`)**
+   - Retrieves the Top-3 visually similar verified cases from the permissive training reference pool (`2,033` images) via cosine similarity over `1920D` embeddings.
+6. **Backend Service, Database & Client Layer (`FastAPI` + `PostgreSQL` + `Telegram Bot`)**
+   - The Telegram bot (`aiogram 3`) provides a trilingual UI (`EN / RU / KO` — English, Russian, Korean), an interactive checklist flow, and an in-memory `Zero Anchoring` clinician PDF memo (sharing the photo and patient-reported symptoms without raw AI probabilities that could bias the physician).
+   - Photographs are processed strictly in RAM and never written to disk; `PostgreSQL` persists only anonymized telemetry (`HMAC-SHA256`).
 
-### Соответствие 6 подтипов и 3 зон триажа
+### Mapping Between 6 Subtypes and 3 Triage Zones
 
-| Зона триажа | Подтипы | Клиническая группа |
+| Triage Zone | Subtypes | Clinical Group |
 |---|---|---|
-| **Красная (`malignant`)** | `mel`, `bcc`, `scc` | Злокачественные образования (меланома, базалиома, плоскоклеточный рак) |
-| **Жёлтая (`precancer`)** | `ack` | Предраковое состояние (актинический кератоз) |
-| **Зелёная (`benign`)** | `nev`, `sek` | Доброкачественные образования (невус, себорейный кератоз) |
+| **Red (`malignant`)** | `mel`, `bcc`, `scc` | Malignant neoplasms (melanoma, basal cell carcinoma, squamous cell carcinoma) |
+| **Yellow (`precancer`)** | `ack` | Precancerous lesion (actinic keratosis) |
+| **Green (`benign`)** | `nev`, `sek` | Benign lesions (nevus, seborrheic keratosis) |
 
 ---
 
-## 4. Принцип работы системы
+## 4. End-to-End Workflow
 
-1. Пользователь отправляет фотографию кожного образования в Telegram-бот и выбирает язык (`RU / EN / KO`).
-2. Бот задаёт 7 коротких вопросов по чеклисту Глазго (изменение размера, формы, цвета, диаметр, воспаление, кровоточивость, зуд/боль).
-3. `FastAPI` проверяет целостность и качество изображения. Если `Глазго ≥ 3`, сразу активируется приоритет Красной зоны.
-4. Изображение нормализуется и подаётся в `model.onnx` на CPU (`~110 мс`).
-5. Движок триажа объединяет откалиброванные вероятности модели с баллами Глазго и определяет итоговую зону маршрутизации (`urgent_referral`, `routine_consultation` или `self_monitoring`).
-6. По `1920D`-вектору из индекса `knn_index.npz` подбираются 3 ближайших верифицированных примера.
-7. Пользователь получает понятный результат с дисклеймером и может скачать PDF-памятку для визита к дерматологу. Исходное фото немедленно удаляется из памяти.
-
----
-
-## 5. Технологии проекта
-
-- **Язык и среда:** Python 3.11, CUDA (обучение на NVIDIA RTX 3060 12 GB), CPU (продакшен-инференс).
-- **ML и компьютерное зрение:** PyTorch, `timm`, `torchvision`, Optuna, ONNX / ONNX Runtime, scikit-learn, SciPy, Pillow, NumPy, Pandas.
-- **Backend и БД:** FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, Docker Compose.
-- **Клиент и отчёты:** Telegram Bot (`aiogram 3`), ReportLab (генерация PDF), Telegram Mini App (Vite + TypeScript).
-- **Тестирование и воспроизводимость:** `pytest` (106 автотестов), 24 воспроизводимых Jupyter Notebook (`notebooks/01`–`10`).
+1. The user uploads a skin lesion photograph to the Telegram bot and selects a language (`EN / RU / KO`).
+2. The bot walks the user through the 7 brief Glasgow checklist questions (size, shape, and color change; diameter; inflammation; oozing/bleeding; itch/altered sensation).
+3. `FastAPI` validates image integrity and visual quality. If `Glasgow ≥ 3`, Red-zone escalation takes precedence immediately.
+4. The image is normalized via the canonical preprocessor and evaluated by `model.onnx` on CPU (`~110 ms`).
+5. The decoupled triage engine combines calibrated visual probabilities with the Glasgow score to assign the routing zone (`urgent_referral`, `routine_consultation`, or `self_monitoring`).
+6. The `1920D` embedding queries `knn_index.npz` to retrieve the 3 nearest verified reference cases.
+7. The user receives a clear, non-diagnostic model score with a mandatory clinical disclaimer and an option to download a clinician PDF memo. Raw image bytes are immediately released from memory.
 
 ---
 
-## 6. Датасеты и защита от утечек данных
+## 5. Technology Stack
 
-Используются только опубликованные открытые датасеты клинических (недерматоскопических) фотографий без ручной переразметки. На этапе EDA исключены `1 220` неразмеченных снимков `ISIC` и `595` снимков `Fitzpatrick17k` (из-за водяного знака `SFS`, создающего ложный шорткат).
+- **Language & Compute:** Python 3.11, CUDA (training on NVIDIA RTX 3060 12 GB), CPU (production inference).
+- **ML & Computer Vision:** PyTorch, `timm`, `torchvision`, Optuna, ONNX / ONNX Runtime, scikit-learn, SciPy, Pillow, NumPy, Pandas.
+- **Backend & Database:** FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, Docker Compose.
+- **Client & Reporting:** Telegram Bot (`aiogram 3`), ReportLab (PDF generation), Telegram Mini App (Vite + TypeScript).
+- **Testing & Reproducibility:** `pytest` (106 automated tests), 24 reproducible Jupyter Notebooks (`notebooks/01`–`10`).
 
-| Датасет | Лицензия | Снимки | Назначение в проекте |
+---
+
+## 6. Datasets & Data Leakage Prevention
+
+Only published open datasets of clinical (non-dermoscopic) photographs are used, with zero manual relabeling. During EDA, `1,220` unmapped `ISIC` images and `595` `Fitzpatrick17k` images (compromised by the `SFS` watermark creating a malignant shortcut) were excluded from production training.
+
+| Dataset | License | Images | Role in Project |
 |---|---|---:|---|
-| **PAD-UFES-20** | `CC BY 4.0` | 2 298 | `Dev Pool`, `Internal Test`, индекс `k-NN` |
-| **ISIC Clinical Close-up** | `CC0 / CC BY` | 79 | `Dev Pool`, `Internal Test`, индекс `k-NN` |
+| **PAD-UFES-20** | `CC BY 4.0` | 2,298 | `Dev Pool`, `Internal Test`, `k-NN` index |
+| **ISIC Clinical Close-up** | `CC0 / CC BY` | 79 | `Dev Pool`, `Internal Test`, `k-NN` index |
 | **MED-NODE** | Research (UMCG) | 170 | `Dev Pool`, `Internal Test` |
-| **ISIC MILK** | `CC BY-NC` | 4 744 | Только обучение (`Dev Pool`) |
-| **Stanford DDI** | `CC BY-NC 4.0` | 656 | Только внешний слепой стресс-тест |
+| **ISIC MILK** | `CC BY-NC` | 4,744 | Training only (`Dev Pool`) |
+| **Stanford DDI** | `CC BY-NC 4.0` | 656 | External blind stress test only |
 
-**Ключевые правила чистоты данных:**
-- Разделение `Train / Val / Internal Test` выполнено строго по `patient_id` (`StratifiedGroupKFold`) — ни один пациент из теста не встречался при обучении.
-- Выполнена двухуровневая проверка дубликатов (`SHA-256` + косинусное сходство эмбеддингов `DINOv2`).
-- Внешний датасет `Stanford DDI` был полностью изолирован до финального слепого теста.
-
----
-
-## 7. План реализации (4 недели)
-
-- **Неделя 1 — Данные и аудит (`Phase 1`):** сбор и EDA всех датасетов, удаление `Fitzpatrick17k` (`SFS`), проверка дубликатов, фиксация сплитов без утечек (`notebooks/01`–`04`).
-- **Неделя 2 — Бейзлайн и лоссы (`Phase 2.1–2.3`):** создание Multi-Task пайплайна, фиксация официального бейзлайна `EfficientNet-B0` (`Sub F1 = 0.5905`), абляция функций потерь и аугментаций (`notebooks/05a`–`05c`).
-- **Неделя 3 — Модели, ансамбли и калибровка (`Phase 2.4–2.6`):** сравнение 5 архитектур (`FE / Partial / Full FT`), абляция `Linear vs MLP`, подбор гиперпараметров `Optuna`, матрица из 25 ансамблей, калибровка `Temperature Scaling` и статистический аудит (`notebooks/06a`–`07c`).
-- **Неделя 4 — Продакшен, локализатор и слепые тесты (`Phase 3–4`):** обучение на `100% Dev Pool`, экспорт `model.onnx` и `knn_index.npz`, интеграция `FastAPI + Telegram-бот`, исследование `TwoStagePatchLocalizer` (`Auto-Crop v1→v2`, `Mondrian Conformal`, `DCA`), финальные слепые тесты `Internal Test (367)` и `Stanford DDI (656)`, а также бенчмарк против `Google MedGemma 2 E4B` (`notebooks/08a`–`10`).
+**Core Data Hygiene Guarantees:**
+- `Train / Val / Internal Test` splitting is performed strictly by `patient_id` (`StratifiedGroupKFold`) — zero patient overlap between training and testing.
+- Two-tier deduplication audit completed (`SHA-256` exact hashing + `DINOv2` embedding cosine similarity).
+- The external `Stanford DDI` benchmark remained completely isolated until the final single-pass blind evaluation.
 
 ---
 
-## 8. Почему выбраны эти методы и технологии
+## 7. Implementation Timeline (4 Weeks)
 
-### 8.1. Почему ансамбль `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small`
-- Объединяет 3 принципиально разных механизма анализа изображения (свёртки + оконное внимание + self-supervised признаки).
-- Статистически значимо превосходит лучшую одиночную модель (`+2.34 п.п.` по `Macro-F1`, `p < 0.001`) и базовый `EfficientNet-B0` (`+9.93 п.п.`).
-- Укладывается в `~110 мс` на обычном CPU без GPU.
-
-### 8.2. Почему специализированный `ONNX`, а не Zero-Shot VLM / LLM (`GPT-5`, `MedGemma 2 E4B`, `GPT-4.1-mini`)
-- Проведён честный 4-сторонний сравнительный тест на всех `1 023` тестовых фото (`notebooks/10`): наш `ONNX`-ансамбль против флагмана **`OpenAI GPT-5`**, локальной медицинской **`MedGemma 2 E4B`** и бюджетной **`GPT-4.1-mini`**.
-- В домене (`Internal Test 367`) наш `ONNX`-ансамбль (`109.7 мс` CPU, `$0`, 100% офлайн) превзошёл **даже флагман `OpenAI GPT-5`**: `Sub F1 0.6947` против `0.4948`, `Triage AUC 0.9331` против `0.8588`, `Mal FRR 1.15%` против `3.45%` и в **`62×` быстрее** (`6 755 мс`).
-- На внешнем `Stanford DDI (656)` даже флагман `GPT-5` просел на тёмной коже `FST V–VI` до `AUC = 0.510` (`Mal FRR = 60.4%`) и отправил в Зелёную зону **`66.7%` (`14/21`) меланом** (`GPT-4.1-mini`: `42.9%`, `MedGemma 2`: `76.2%`) — против **`0.0%` (`0/21`) и `0.58%`** у `DermaTriage ONNX`. При этом локальная бесплатная `MedGemma 2 E4B` обошла `GPT-5` на тёмной коже (`0.613` vs `0.510`) и редких `OOD` (`0.621` vs `0.429`).
-
-### 8.3. Почему линейные головы, а не `MLP`
-- Контролируемая 5-фолдовая абляция показала, что при `Full Fine-Tuning` `MLP`-голова не даёт статистического прироста (`p = 0.746`), а поверх объединённого вектора `1920D` переобучается и проигрывает линейному ансамблю (`-3.18 п.п.`).
-
-### 8.4. Почему `Raw`-обучение + условный `Auto-Crop` только на дальних планах
-- Эксперимент `08g` показал, что принудительная обрезка макро-кадров теряет контекст здоровой кожи, тогда как сохранение `Raw` для макроснимков и применение `TwoStagePatchLocalizer` на дальних кадрах (`3×–4×`) даёт оптимум по точности и скорости.
-
-### 8.5. Почему `FastAPI + ONNX + PostgreSQL` без сохранения фото
-- `ONNX Runtime` позволяет запускать продакшен-сервер на недорогом CPU VPS без видеокарты.
-- Обработка фото строго в RAM и хеширование идентификаторов (`HMAC-SHA256`) реализуют принцип `privacy-by-design`.
+- **Week 1 — Data & Audit (`Phase 1`):** Dataset ingestion and EDA, removal of `Fitzpatrick17k` (`SFS`), duplicate auditing, and zero-leakage split generation (`notebooks/01`–`04`).
+- **Week 2 — Baseline & Losses (`Phase 2.1–2.3`):** Multi-Task training pipeline, official `EfficientNet-B0` baseline (`Sub F1 = 0.5905`), loss and augmentation ablations (`notebooks/05a`–`05c`).
+- **Week 3 — Models, Ensembles & Calibration (`Phase 2.4–2.6`):** 5-backbone screening (`FE / Partial / Full FT`), `Linear vs MLP` ablation, `Optuna` hyperparameter tuning, 25-combination fusion matrix, `Temperature Scaling`, and statistical/domain auditing (`notebooks/06a`–`07c`).
+- **Week 4 — Production, Localizer & Blind Evaluation (`Phase 3–4`):** 100% `Dev Pool` retraining, `model.onnx` and `knn_index.npz` export, `FastAPI + Telegram Bot` integration, `TwoStagePatchLocalizer` research (`Auto-Crop v1→v2`, `Mondrian Conformal`, `DCA`), blind evaluations on `Internal Test (367)` and `Stanford DDI (656)`, and zero-shot VLM/LLM benchmarking including `Google MedGemma 2 E4B` (`notebooks/08a`–`10`).
 
 ---
 
-## 9. Ограничения, этика и дальнейшее развитие (`v2.0`)
+## 8. Methodological & Engineering Rationale
 
-### Ключевые ограничения текущей версии (`v1.0`)
-1. **Сдвиг по фототипам кожи и редким дерматозам:** на внешнем тесте `Stanford DDI` зафиксировано ожидаемое падение дискриминации на тёмной коже (`FST V–VI AUC = 0.437`) и на 315 диагнозах вне базовых 6 классов (`AUC = 0.366`), при этом защитный контур удержал `100%` меланом (`21/21`) вне Зелёной зоны.
-2. **Лицензия обучения:** из-за включения `ISIC MILK (CC BY-NC)` веса `v1.0` предназначены строго для академических исследований (для коммерческого запуска требуется переобучение на `CC-BY`-пуле).
-3. **Субъективность анкеты:** самооценка пациента по шкале Глазго может вести к перестраховке; перед клиническим применением необходима проспективная валидация с дерматологами.
+### 8.1. Why the `ConvNeXt-Tiny + Swin-Tiny + DINOv2-Small` Ensemble
+- Combines 3 distinct visual inductive biases (modern convolutions + shifted-window hierarchical attention + self-supervised vision features).
+- Statistically outperforms the strongest single model (`+2.34 pp` in `Macro-F1`, `p < 0.001`) and the `EfficientNet-B0` baseline (`+9.93 pp`).
+- Runs in `~110 ms` on a standard CPU without GPU acceleration.
 
-### План развития (`v2.0`)
-- Пополнение обучающей выборки пермиссивными (`CC-BY`) данными по фототипам `FST V–VI`.
-- Встраивание `1920D OOD`-детектора и класс-условного `Mondrian Conformal` непосредственно в продакшен-бандл.
-- Поддержка отслеживания динамики очага во времени (`Temporal Tracking`).
-- Гибридное подключение локальной VLM (`MedGemma 2 E4B`) в роли **вспомогательного диалогового и OOD-слоя** поверх калиброванного ONNX-ядра.
+### 8.2. Why Specialized `ONNX` Over Zero-Shot VLMs / LLMs (`GPT-5`, `MedGemma 2 E4B`, `GPT-4.1-mini`)
+- We ran a fair 4-way benchmark across all `1,023` test images (`notebooks/10`) comparing our `ONNX` ensemble against flagship **`OpenAI GPT-5`**, local medical **`MedGemma 2 E4B`**, and cost-efficient **`GPT-4.1-mini`**.
+- In-domain (`Internal Test 367`), our `ONNX` ensemble (`109.7 ms` CPU, `$0`, 100% offline) outperformed **even frontier `OpenAI GPT-5`**: `Sub F1 0.6947` vs `0.4948`, `Triage AUC 0.9331` vs `0.8588`, `Mal FRR 1.15%` vs `3.45%`, and **`62×` faster** (`6,755 ms`).
+- On external `Stanford DDI (656)`, even flagship `GPT-5` dropped to `AUC = 0.510` on dark skin `FST V–VI` (`Mal FRR = 60.4%`) and routed **`66.7%` (`14/21`) of melanomas into the Green zone** (`GPT-4.1-mini`: `42.9%`, `MedGemma 2`: `76.2%`) — compared to **`0.0%` (`0/21`) and `0.58%`** for `DermaTriage ONNX`. Meanwhile, zero-cost local `MedGemma 2 E4B` outperformed `GPT-5` on dark skin (`0.613` vs `0.510`) and unfamiliar `OOD` conditions (`0.621` vs `0.429`).
+
+### 8.3. Why Linear Classification Heads Instead of `MLP`
+- Controlled 5-fold ablation demonstrated that under `Full Fine-Tuning`, an `MLP` head offers no statistically significant gain (`p = 0.746`), while stacking hidden layers on top of the concatenated `1920D` embedding overfits and trails linear Soft Voting (`-3.18 pp`).
+
+### 8.4. Why `Raw` Training + Conditional `Auto-Crop` Only on Distant Shots
+- Experiment `08g` proved that aggressive cropping on macro close-ups removes surrounding healthy-skin context, whereas preserving `Raw` framing for macro inputs and applying `TwoStagePatchLocalizer` strictly on distant shots (`3×–4×`) delivers the optimal accuracy-to-latency trade-off.
+
+### 8.5. Why `FastAPI + ONNX + PostgreSQL` with Zero Photo Storage
+- `ONNX Runtime` enables deployment on an affordable CPU-only VPS without GPU infrastructure.
+- Strict in-RAM photo processing paired with `HMAC-SHA256` salted telemetry enforces privacy-by-design.
 
 ---
 
-## 10. Ссылки на датасеты и подробную документацию
+## 9. Limitations, Ethics & Roadmap (`v2.0`)
 
-### Подробные материалы репозитория
-- **Полный технический отчёт:** [docs/TECH_REPORT.md](./TECH_REPORT.md)
-- **Статус и приёмка фаз:** [docs/STATUS.md](./STATUS.md)
-- **Воспроизводимые ноутбуки (`Phase 1–4` + VLM):** [notebooks/README.md](../notebooks/README.md) (`notebooks/01`–`10`)
+### Key Limitations (`v1.0`)
+1. **Skin Phototype & Rare Dermatosis Shift:** On the external `Stanford DDI` benchmark, discrimination drops as expected on dark skin phototypes (`FST V–VI AUC = 0.437`) and across 315 diagnoses outside the 6 trained classes (`AUC = 0.366`), though the 3-zone safety layer retained `100%` of melanomas (`21/21`) outside the Green zone.
+2. **Training License Scope:** Because `ISIC MILK (CC BY-NC)` is included in `v1.0` training, current weights are strictly for academic/non-commercial research (commercial deployment requires retraining exclusively on a `CC-BY` pool).
+3. **Checklist Subjectivity:** Patient self-reporting on the Glasgow scale can induce conservative over-triage; prospective clinical validation with dermatologists is mandatory prior to clinical deployment.
 
-### Использованные открытые датасеты
+### Roadmap (`v2.0`)
+- Expand training data with permissively licensed (`CC-BY`) `FST V–VI` cohorts.
+- Integrate the `1920D OOD` detector and class-conditional `Mondrian Conformal` gate directly into the production deployment bundle.
+- Add longitudinal lesion monitoring over time (`Temporal Tracking`).
+- Connect a local medical VLM (`MedGemma 2 E4B`) as an **auxiliary conversational and OOD layer** on top of the calibrated ONNX triage core.
+
+---
+
+## 10. Dataset References & Repository Documentation
+
+### Detailed Repository Documentation
+- **Full Technical Report:** [docs/TECH_REPORT.md](./TECH_REPORT.md)
+- **Phase Status & Acceptance Log:** [docs/STATUS.md](./STATUS.md)
+- **Reproducible Notebooks (`Phase 1–4` + VLM):** [notebooks/README.md](../notebooks/README.md) (`notebooks/01`–`10`)
+
+### Open Datasets Used
 - **PAD-UFES-20:** Pacheco et al., *Data in Brief* 32 (2020) — https://data.mendeley.com/datasets/zr7vgbcyr2/1
 - **ISIC Archive (`clinical: close-up` & `MILK`):** — https://www.isic-archive.com
 - **MED-NODE:** Giotis et al., *Expert Systems with Applications* 42 (2015) — https://www.cs.rug.nl/~imaging/databases/melanoma_naevi/

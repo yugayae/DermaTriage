@@ -15,18 +15,18 @@
 - **Status**: Approved (Phase 1–2)
 - **Context**: A single 6-class head allows probability leakage between malignant subtypes (`bcc`, `scc`, `mel`) and discards precancer (`ack`) in binary setups.
 - **Decision**: Every vision model outputs three tensors from a shared backbone (`ml/models/dermatriage_multitask.py`):
-  1. **Классификатор 1 (`classifier_subtype`)**: 6 classes (`bcc`, `scc`, `ack`, `sek`, `mel`, `nev`).
-  2. **Классификатор 2 (`classifier_triage`)**: 3 clinical zones (`malignant`, `precancer`, `benign`).
+  1. **Classifier 1 (`classifier_subtype`)**: 6 classes (`bcc`, `scc`, `ack`, `sek`, `mel`, `nev`).
+  2. **Classifier 2 (`classifier_triage`)**: 3 clinical zones (`malignant`, `precancer`, `benign`).
   3. **Embedding**: L2-normalized feature vector for `k-NN` retrieval and domain auditing.
   No hidden MLP layers are added on top of the backbone in production (`Dropout` + `Linear`). Controlled ablation (`ml/training/mlp_head_ablation.py`, `notebooks/06b`–`06c`) confirmed that a 2-layer `MLP-256` (`LayerNorm + GELU + Dropout 0.3`) improves `sub_Macro_F1` by `+2.34 pp` only under a frozen backbone (`FE`), yields zero gain under `Full FT` (`-0.16 pp`, paired cluster bootstrap `p = 0.918`, while dropping `mel_Recall` by `-4.10 pp`), and significantly overfits when stacked over `1920D` embeddings (`0.49–2.10M` head parameters, `-3.32 pp` vs `Soft Voting`, `p < 0.001`).
 - **Consequences**: Direct clinical risk aggregation without discarding `ack`, clean transfer learning, and shared embeddings without a second inference model.
 
 ---
 
-## ADR-003: Decoupled Clinical Triage (`Классификатор 2 + Glasgow 7-Point Checklist NICE NG12`)
+## ADR-003: Decoupled Clinical Triage (`Classifier 2 + Glasgow 7-Point Checklist NICE NG12`)
 - **Status**: Approved (Phase 1–2)
 - **Context**: Public skin lesion datasets do not include Glasgow 7-point checklist answers; synthesizing questionnaire answers from labels causes target leakage.
-- **Decision**: Keep clinical anamnesis strictly outside neural network weights. Combine calibrated `Классификатор 2` probabilities with the weighted Glasgow 7-point checklist (NICE NG12: major features = 2 pts, minor = 1 pt, referral threshold `>= 3`) via a deterministic unilateral escalation matrix (`Red / Yellow / Green + inconclusive_quality`). Glasgow can only escalate risk, never downgrade visual model alerts.
+- **Decision**: Keep clinical anamnesis strictly outside neural network weights. Combine calibrated `Classifier 2` probabilities with the weighted Glasgow 7-point checklist (NICE NG12: major features = 2 pts, minor = 1 pt, referral threshold `>= 3`) via a deterministic unilateral escalation matrix (`Red / Yellow / Green + inconclusive_quality`). Glasgow can only escalate risk, never downgrade visual model alerts.
 - **Consequences**: Transparent, auditable clinical logic; final thresholds and wording require dermatologist review prior to any clinical use.
 
 ---
@@ -77,9 +77,9 @@
 
 ---
 
-## ADR-010: Trilingual Localization (`RU / EN / KO`) & Telegram-First Interface
+## ADR-010: Trilingual Localization (`EN / RU / KO`) & Telegram-First Interface
 - **Status**: Approved
-- **Decision**: Deliver primary user interaction via Telegram Bot (`aiogram 3`) with full `RU / EN / KO` localization (`bot/locales/`), keeping `miniapp/` (Vite + TypeScript) as a planned extension.
+- **Decision**: Deliver primary user interaction via Telegram Bot (`aiogram 3`) with a full trilingual UI (`EN / RU / KO` — English, Russian, Korean; `bot/locales/`), keeping `miniapp/` (Vite + TypeScript) as a planned extension.
 
 ---
 

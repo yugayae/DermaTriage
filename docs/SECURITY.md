@@ -37,8 +37,8 @@
 ## 4. Medical Safety & Abstention Engine
 
 ### 4.1 Non-Diagnostic Framing
-- All outputs are labelled **«Модельная оценка»** / **«Model score»**, never **«Диагноз»** / **«Diagnosis»**.
-- Every response includes a mandatory static disclaimer stating that DermaTriage is an experimental research tool and does not replace an in-person consultation with a dermatologist or oncologist.
+- All outputs are labelled **"Model score"** (and localized equivalents across the trilingual EN / RU / KO UI), never **"Diagnosis"**.
+- Every response includes a mandatory static disclaimer stating that DermaTriage is an experimental research tool and does not replace an in-person consultation with a dermatologist or oncologist (e.g., *"We strongly recommend an in-person dermatology consultation"* when elevated risk is flagged).
 
 ### 4.2 Multi-Gate Abstention & Escalation Pipeline
 ```mermaid
@@ -48,7 +48,7 @@ graph TD
     Gate1 -- Pass --> Gate2{"2. Quality Gate (Dim < 128px, Blur, Exposure)"}
     Gate2 -- "Failed quality" --> Reject2["Yellow: inconclusive_quality (Retake photo)"]
     Gate2 -- Pass --> Inference["3. Unified ONNX Pass + Temperature Scaling"]
-    Inference --> Triage{"4. Decoupled Triage Matrix (Классификатор 2 + Glasgow NICE NG12)"}
+    Inference --> Triage{"4. Decoupled Triage Matrix (Classifier 2 + Glasgow NICE NG12)"}
     Triage -- "Malignant >= threshold OR Glasgow >= 3" --> Urgent["Red: urgent_referral"]
     Triage -- "Precancer OR High Uncertainty OR Glasgow 1-2 / Skipped" --> Routine["Yellow: routine_consultation"]
     Triage -- "Confident Benign AND Glasgow == 0 (all 7 answered)" --> Monitor["Green: self_monitoring"]

@@ -48,31 +48,31 @@ def main() -> None:
     # Cell 1: Title & Experimental Design
     nb.cells.append(
         new_markdown_cell(
-            "# 08d. Обучение с нуля после предобработки `TwoStagePatchLocalizer` и возврат `Fitzpatrick17k` без водяных знаков `SFS`\n\n"
-            "## Научная гипотеза и постановка контролируемого эксперимента (`Apples-to-Apples Ablation`)\n"
-            "В тетрадке [`03_eda_full_v2_pool.ipynb`](./03_eda_full_v2_pool.ipynb) мы исключили `595` снимков `Fitzpatrick17k (6 классов)` из основного обучения по двум причинам:\n"
-            "1. На снимках присутствует **крупный белый водяной знак `SFS`**, а многие кадры сняты издалека (панорамные планы лица, рук, туловища). При подаче полного кадра в обучение нейросеть выучивает ложный шорткат («эффект Умного Ганса»: *«есть буквы `SFS` в углу → предсказываю рак»*).\n"
-            "2. В `Fitzpatrick17k` отсутствует `patient_id`.\n\n"
-            "В тетрадке [`08c_patch_localization_and_anomaly_autocrop.ipynb`](./08c_patch_localization_and_anomaly_autocrop.ipynb) мы разработали двухступенчатый Патч-Локализатор (**`TwoStagePatchLocalizer`** с 8-направленным круговым контрастом и биологическим фильтром цветности `CIE L*a*b*`), который находит сам очаг на далёком снимке, приближает его с `25%` отступом и **автоматически отрезает краевой водяной знак `SFS` и посторонний фон**.\n\n"
-            "### Что проверяется в данной тетрадке:\n"
-            "Что если поставить **`TwoStagePatchLocalizer` в самое начало пайплайна — ДО генерации обучающего кэша и ДО обучения бэкбонов и классификаторов** (а недостающий `patient_id` в `Fitzpatrick17k` заменить строгой кластеризацией дубликатов по косинусному сходству `1920D`-эмбеддингов `cos > 0.92`)?\n\n"
-            "Мы формируем единый многодоменный пул (`ISIC Clinical` широкоугольные снимки + все доступные 6-классовые снимки `Fitzpatrick17k` со штампом `SFS` + стратифицированное ядро `PAD-UFES-20`), разбиваем его на **5 стратифицированных фолдов без утечки пациентов** и проводим **3 эксперимента**:\n"
-            "1. **Эксперимент 1 (Инференс замороженного ансамбля `model.onnx` До vs После `TwoStagePatchLocalizer`):** как меняются предсказания уже обученной модели на широкоугольных `ISIC Clinical` и `Fitzpatrick17k` после авто-кропа.\n"
-            "2. **Эксперимент 2 (ГЛАВНЫЙ — Обучение с нуля по 5 фолдам: `Модель А` против `Модели Б`):**\n"
-            "   - **Модель А (`ConvNeXt-Tiny Raw Uncropped`):** обучается с нуля (с весов ImageNet) по 5 фолдам на **сырых неоткадрированных снимках** (с далёким фоном, одеждой, тенями и водяными знаками `SFS`).\n"
-            "   - **Модель Б (`ConvNeXt-Tiny TwoStagePatchLocalizer Pre-Cropped`):** обучается с нуля в идентичных условиях на **тех же самых снимках, предварительно пропущенных через `TwoStagePatchLocalizer`** (очаги приближены, а водяные знаки `SFS` и фон отрезаны до попадания в бэкбон).\n"
-            "3. **Эксперимент 3 (Аудит «Умного Ганса» / `Watermark Shortcut Stress Test` + сравнение карт внимания `Grad-CAM`):** проверка реакции `Модели А` и `Модели Б` при искусственном наложении штампа `SFS` на 100 чистых здоровых родинок (`nev / benign`).\n\n"
-            "> **Изоляция тестовых выборок (`Zero Test Leakage`):** отложенные выборки `Internal Test (367)` и `External Test Stanford DDI (656)` в данном эксперименте **не используются (`0` пересечений)**. Основной продакшен-артефакт `artifacts/models/smartphone_clinical/model.onnx` остаётся неизменным."
+            "# 08d. Training from Scratch After `TwoStagePatchLocalizer` Preprocessing & Reclaiming `Fitzpatrick17k` Without `SFS` Watermarks\n\n"
+            "## Scientific Hypothesis & Controlled Ablation Design (`Apples-to-Apples Ablation`)\n"
+            "In [`03_eda_full_v2_pool.ipynb`](./03_eda_full_v2_pool.ipynb), we excluded `595` `Fitzpatrick17k (6-class)` photos from core training for two reasons:\n"
+            "1. The images contain a **large white `SFS` watermark**, and many are wide-field panoramic shots (face, limbs, torso). Feeding full frames directly into training induces a Clever-Hans shortcut (*'SFS letters in the corner -> predict cancer'*).\n"
+            "2. `Fitzpatrick17k` lacks `patient_id` metadata.\n\n"
+            "In [`08c_patch_localization_and_anomaly_autocrop.ipynb`](./08c_patch_localization_and_anomaly_autocrop.ipynb), we built a two-stage patch localizer (**`TwoStagePatchLocalizer`** using 8-directional radial contrast and a `CIE L*a*b*` biological chromaticity gate) that locates the lesion in distant shots, zooms in with `25%` padding, and **automatically strips the peripheral `SFS` watermark and background clutter**.\n\n"
+            "### What this notebook tests:\n"
+            "What happens if we place **`TwoStagePatchLocalizer` at the very beginning of the pipeline — BEFORE generating the training cache and BEFORE training backbones and classifiers** (while substituting missing `patient_id` groups in `Fitzpatrick17k` with strict `1920D` cosine-similarity duplicate clustering at `cos > 0.92`)?\n\n"
+            "We assemble a unified multi-domain cohort (`ISIC Clinical` wide-field photos + all available 6-class `Fitzpatrick17k` photos with `SFS` watermarks + a stratified `PAD-UFES-20` core), split it into **5 patient-grouped stratified folds with zero leakage**, and run **3 controlled experiments**:\n"
+            "1. **Experiment 1 (Frozen `model.onnx` Before vs After `TwoStagePatchLocalizer`):** measures how predictions from the existing production ensemble shift on wide-field `ISIC Clinical` and `Fitzpatrick17k` after auto-cropping.\n"
+            "2. **Experiment 2 (PRIMARY — 5-Fold Training from Scratch: `Model A` vs `Model B`):**\n"
+            "   - **Model A (`ConvNeXt-Tiny Raw Uncropped`):** trained from ImageNet weights across 5 folds on **raw uncropped photos** (including distant backgrounds, clothing, shadows, and `SFS` watermarks).\n"
+            "   - **Model B (`ConvNeXt-Tiny TwoStagePatchLocalizer Pre-Cropped`):** trained identically on **the exact same images preprocessed by `TwoStagePatchLocalizer`** (lesions zoomed in, `SFS` watermarks and background removed prior to backbone ingestion).\n"
+            "3. **Experiment 3 (Clever-Hans Audit / `Watermark Shortcut Stress Test` + `Grad-CAM` Attention Comparison):** measures how `Model A` and `Model B` respond when a synthetic `SFS` stamp is pasted onto 100 clean benign nevi (`nev / benign`).\n\n"
+            "> **Strict Test Isolation (`Zero Test Leakage`):** held-out `Internal Test (367)` and `External Test Stanford DDI (656)` are **never touched (`0` overlap)**. The frozen production artifact `artifacts/models/smartphone_clinical/model.onnx` remains untouched."
         )
     )
 
     # Cell 2: Cohort summary & Experiment 1 (Frozen ONNX Before vs After Auto-Crop) + Gallery 1 & Gallery 2
     nb.cells.append(
         new_markdown_cell(
-            "## 1. Подготовка датасета через `TwoStagePatchLocalizer` и Эксперимент 1 (прогон через `model.onnx` До vs После авто-кропа)\n"
-            "Ниже приведены статистики предобработки широкоугольных снимков `ISIC Clinical` и датасета `Fitzpatrick17k`, а также две полноразмерные визуальные галереи (`24` панели в каждой):\n"
-            "- **Галерея 1 (`fig08d_1`):** предобработка широкоугольных смартфонограмм `ISIC Clinical (3264×2448)` (голень `ISIC_5009385`, грудь с рубашкой `ISIC_0168811`, бедро `ISIC_5054247`, плечо со складкой `ISIC_5257439`, спина с тенью пальца `ISIC_8092280`, спина с бумажным треугольником-указателем `ISIC_9708499`).\n"
-            "- **Галерея 2 (`fig08d_2`):** все 6 нозологических классов (`MEL, BCC, SCC, ACK, NEV, SEK`) из удалённого ранее датасета `Fitzpatrick17k` — видно, как `TwoStagePatchLocalizer` игнорирует белый штамп `SFS`, приближает очаг и формирует чистый обучающий кэш для **Модели Б**."
+            "## 1. Dataset Preprocessing via `TwoStagePatchLocalizer` & Experiment 1 (`model.onnx` Before vs After Auto-Crop)\n"
+            "Below are preprocessing statistics for wide-field `ISIC Clinical` and `Fitzpatrick17k`, plus two full-resolution visual galleries (`24` panels each):\n"
+            "- **Gallery 1 (`fig08d_1`):** preprocessing wide-field `ISIC Clinical (3264x2448)` smartphone originals (shin `ISIC_5009385`, chest with shirt `ISIC_0168811`, thigh `ISIC_5054247`, shoulder crease `ISIC_5257439`, back with finger shadow `ISIC_8092280`, back with paper pointer `ISIC_9708499`).\n"
+            "- **Gallery 2 (`fig08d_2`):** all 6 diagnostic classes (`MEL, BCC, SCC, ACK, NEV, SEK`) from the previously excluded `Fitzpatrick17k` cohort — showing how `TwoStagePatchLocalizer` ignores the white `SFS` stamp, zooms into the lesion, and generates clean inputs for **Model B**."
         )
     )
 
@@ -85,18 +85,18 @@ def main() -> None:
         "EXP_DIR = PROJECT_ROOT / 'artifacts' / 'experiments' / 'autocrop_pretraining_08d'\n"
         "FIG_DIR = EXP_DIR / 'figures'\n\n"
         "summary = json.loads((EXP_DIR / 'ablation_08d_summary.json').read_text(encoding='utf-8'))\n"
-        "print('=== Состав экспериментального пула (5 стратифицированных фолдов без утечки пациентов) ===')\n"
+        "print('=== Experimental Cohort Composition (5 Stratified Patient-Grouped Folds) ===')\n"
         "print(json.dumps(summary['cohort_composition'], indent=2, ensure_ascii=False))\n\n"
-        "print('\\n=== Эксперимент 1: Инференс замороженного ансамбля model.onnx ДО vs ПОСЛЕ TwoStagePatchLocalizer ===')\n"
+        "print('\\n=== Experiment 1: Frozen Ensemble model.onnx BEFORE vs AFTER TwoStagePatchLocalizer ===')\n"
         "df_s1 = pd.DataFrame(summary['stage1_frozen_onnx_before_vs_after_autocrop']).T\n"
         "print(df_s1.to_string())\n\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_1_isic_clinical_wideshot_grid.png')))\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_2_fitzpatrick17k_all6classes_autocrop_gallery.png')))"
     )
     txt_c1 = (
-        "=== Состав экспериментального пула (5 стратифицированных фолдов без утечки пациентов) ===\n"
+        "=== Experimental Cohort Composition (5 Stratified Patient-Grouped Folds) ===\n"
         + json.dumps(s08d["cohort_composition"], indent=2, ensure_ascii=False)
-        + "\n\n=== Эксперимент 1: Инференс замороженного ансамбля model.onnx ДО vs ПОСЛЕ TwoStagePatchLocalizer ===\n"
+        + "\n\n=== Experiment 1: Frozen Ensemble model.onnx BEFORE vs AFTER TwoStagePatchLocalizer ===\n"
         + pd.DataFrame(s08d["stage1_frozen_onnx_before_vs_after_autocrop"]).T.to_string()
     )
     c1.outputs = [
@@ -110,10 +110,10 @@ def main() -> None:
     # Cell 3: Experiment 2 (Training from scratch: Model A vs Model B) + Gallery 3
     nb.cells.append(
         new_markdown_cell(
-            "## 2. Эксперимент 2 (Главный): Обучение с нуля по 5 фолдам — `Модель А (на сырых фото)` против `Модели Б (после TwoStagePatchLocalizer)`\n"
-            "Обе модели (`ConvNeXt-Tiny Multi-Task`) обучены с нуля с базовых весов ImageNet на одних и тех же 5 фолдах (`8` эпох, `AdamW`, `Weighted Cross-Entropy`). Единственное различие — входные тренировочные изображения:\n"
-            "- **Модель А** обучалась на сырых кадрах (`cache_raw_320`: далёкие планы + штампы `SFS`);\n"
-            "- **Модель Б** обучалась на кадрах, предварительно прошедших через наш `TwoStagePatchLocalizer` (`cache_autocrop_320`: приближенные очаги без штампов `SFS` и без лишнего фона)."
+            "## 2. Experiment 2 (Primary): 5-Fold Training from Scratch — `Model A (Raw Photos)` vs `Model B (After TwoStagePatchLocalizer)`\n"
+            "Both models (`ConvNeXt-Tiny Multi-Task`) are trained from ImageNet weights on the exact same 5 folds (`8` epochs, `AdamW`, `Weighted Cross-Entropy`). The sole difference is the training input cache:\n"
+            "- **Model A** trains on raw images (`cache_raw_320`: distant shots + `SFS` watermarks);\n"
+            "- **Model B** trains on images preprocessed by `TwoStagePatchLocalizer` (`cache_autocrop_320`: zoomed lesions with `SFS` stamps and background removed)."
         )
     )
 
@@ -122,28 +122,28 @@ def main() -> None:
         "m_b = summary['model_b_autocrop_5fold_oof']['overall']\n"
         "delta = summary['delta_model_b_minus_model_a_pp']\n\n"
         "df_cmp = pd.DataFrame([\n"
-        "    {'Модель (5-Fold OOF)': 'Модель А (Обучена с нуля на СЫРЫХ фото)', **m_a},\n"
-        "    {'Модель (5-Fold OOF)': 'Модель Б (Обучена с нуля ПОСЛЕ TwoStagePatchLocalizer)', **m_b},\n"
+        "    {'Model (5-Fold OOF)': 'Model A (Trained from scratch on RAW photos)', **m_a},\n"
+        "    {'Model (5-Fold OOF)': 'Model B (Trained from scratch AFTER TwoStagePatchLocalizer)', **m_b},\n"
         "]).drop(columns=['per_class_f1'])\n"
-        "print('=== Итоговое сравнение 5-Fold OOF: Модель А (Сырые) vs Модель Б (После локализатора) ===')\n"
+        "print('=== 5-Fold OOF Comparison: Model A (Raw) vs Model B (After Localizer) ===')\n"
         "print(df_cmp.to_string(index=False))\n\n"
-        "print('\\n=== Прирост Модели Б над Моделью А (в процентных пунктах, п.п.) ===')\n"
+        "print('\\n=== Model B Gain over Model A (percentage points, pp) ===')\n"
         "print(json.dumps(delta, indent=2, ensure_ascii=False))\n\n"
-        "print('\\n=== Сравнение по отдельным доменам (ISIC Clinical, Fitzpatrick17k, PAD-UFES-20) ===')\n"
+        "print('\\n=== Per-Domain Breakdown (ISIC Clinical, Fitzpatrick17k, PAD-UFES-20) ===')\n"
         "ds_rows = []\n"
         "for ds_k in ['isic_clinical', 'fitzpatrick17k', 'pad_ufes_20']:\n"
         "    da = summary['model_a_raw_5fold_oof']['by_dataset'][ds_k]\n"
         "    db = summary['model_b_autocrop_5fold_oof']['by_dataset'][ds_k]\n"
         "    ds_rows.append({\n"
-        "        'Домен': ds_k,\n"
+        "        'Domain': ds_k,\n"
         "        'n': da['n_samples'],\n"
-        "        'Мод.А sub_F1': da['subtype_macro_f1'],\n"
-        "        'Мод.Б sub_F1': db['subtype_macro_f1'],\n"
-        "        'Δ sub_F1 (п.п.)': round((db['subtype_macro_f1'] - da['subtype_macro_f1'])*100, 2),\n"
-        "        'Мод.А Mel_Red_Rec': da['mel_red_zone_recall'],\n"
-        "        'Мод.Б Mel_Red_Rec': db['mel_red_zone_recall'],\n"
-        "        'Мод.А Triage_AUC': da['triage_roc_auc'],\n"
-        "        'Мод.Б Triage_AUC': db['triage_roc_auc'],\n"
+        "        'Mod.A sub_F1': da['subtype_macro_f1'],\n"
+        "        'Mod.B sub_F1': db['subtype_macro_f1'],\n"
+        "        'Delta sub_F1 (pp)': round((db['subtype_macro_f1'] - da['subtype_macro_f1'])*100, 2),\n"
+        "        'Mod.A Mel_Red_Rec': da['mel_red_zone_recall'],\n"
+        "        'Mod.B Mel_Red_Rec': db['mel_red_zone_recall'],\n"
+        "        'Mod.A Triage_AUC': da['triage_roc_auc'],\n"
+        "        'Mod.B Triage_AUC': db['triage_roc_auc'],\n"
         "    })\n"
         "print(pd.DataFrame(ds_rows).to_string(index=False))\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_3_training_curves_and_5fold_metrics.png')))"
@@ -152,30 +152,30 @@ def main() -> None:
     m_a = s08d["model_a_raw_5fold_oof"]["overall"]
     m_b = s08d["model_b_autocrop_5fold_oof"]["overall"]
     df_cmp = pd.DataFrame([
-        {"Модель (5-Fold OOF)": "Модель А (Обучена с нуля на СЫРЫХ фото)", **m_a},
-        {"Модель (5-Fold OOF)": "Модель Б (Обучена с нуля ПОСЛЕ TwoStagePatchLocalizer)", **m_b},
+        {"Model (5-Fold OOF)": "Model A (Trained from scratch on RAW photos)", **m_a},
+        {"Model (5-Fold OOF)": "Model B (Trained from scratch AFTER TwoStagePatchLocalizer)", **m_b},
     ]).drop(columns=["per_class_f1"])
     ds_rows = []
     for ds_k in ["isic_clinical", "fitzpatrick17k", "pad_ufes_20"]:
         da = s08d["model_a_raw_5fold_oof"]["by_dataset"][ds_k]
         db = s08d["model_b_autocrop_5fold_oof"]["by_dataset"][ds_k]
         ds_rows.append({
-            "Домен": ds_k,
+            "Domain": ds_k,
             "n": da["n_samples"],
-            "Мод.А sub_F1": da["subtype_macro_f1"],
-            "Мод.Б sub_F1": db["subtype_macro_f1"],
-            "Δ sub_F1 (п.п.)": round((db["subtype_macro_f1"] - da["subtype_macro_f1"]) * 100, 2),
-            "Мод.А Mel_Red_Rec": da["mel_red_zone_recall"],
-            "Мод.Б Mel_Red_Rec": db["mel_red_zone_recall"],
-            "Мод.А Triage_AUC": da["triage_roc_auc"],
-            "Мод.Б Triage_AUC": db["triage_roc_auc"],
+            "Mod.A sub_F1": da["subtype_macro_f1"],
+            "Mod.B sub_F1": db["subtype_macro_f1"],
+            "Delta sub_F1 (pp)": round((db["subtype_macro_f1"] - da["subtype_macro_f1"]) * 100, 2),
+            "Mod.A Mel_Red_Rec": da["mel_red_zone_recall"],
+            "Mod.B Mel_Red_Rec": db["mel_red_zone_recall"],
+            "Mod.A Triage_AUC": da["triage_roc_auc"],
+            "Mod.B Triage_AUC": db["triage_roc_auc"],
         })
     txt_c2 = (
-        "=== Итоговое сравнение 5-Fold OOF: Модель А (Сырые) vs Модель Б (После локализатора) ===\n"
+        "=== 5-Fold OOF Comparison: Model A (Raw) vs Model B (After Localizer) ===\n"
         + df_cmp.to_string(index=False)
-        + "\n\n=== Прирост Модели Б над Моделью А (в процентных пунктах, п.п.) ===\n"
+        + "\n\n=== Model B Gain over Model A (percentage points, pp) ===\n"
         + json.dumps(s08d["delta_model_b_minus_model_a_pp"], indent=2, ensure_ascii=False)
-        + "\n\n=== Сравнение по отдельным доменам (ISIC Clinical, Fitzpatrick17k, PAD-UFES-20) ===\n"
+        + "\n\n=== Per-Domain Breakdown (ISIC Clinical, Fitzpatrick17k, PAD-UFES-20) ===\n"
         + pd.DataFrame(ds_rows).to_string(index=False)
     )
     c2.outputs = [
@@ -188,22 +188,22 @@ def main() -> None:
     # Cell 4: Experiment 3 (Clever-Hans SFS Watermark Shortcut Test + Grad-CAM + Confusion Matrices)
     nb.cells.append(
         new_markdown_cell(
-            "## 3. Эксперимент 3: Аудит «Умного Ганса» на водяной знак `SFS` (`fig08d_4`), сравнение карт внимания `Grad-CAM` (`fig08d_5`) и матрицы ошибок со спасёнными случаями (`fig08d_6`)\n"
-            "1. **Галерея 4 (`fig08d_4` — тест на шорткат водяного знака `SFS`):** на 100 чистых доброкачественных невусов из `PAD-UFES-20` искусственно накладывается белый штамп `SFS` в левом нижнем углу. График показывает, насколько сильно **Модель А** (обученная на сырых фото со штампами `SFS`) завышает вероятность рака `P(malignant)` просто при виде букв `SFS`, и насколько устойчива система **«Локализатор + Модель Б»**.\n"
-            "2. **Галерея 5 (`fig08d_5` — `Grad-CAM` Модели А против `Grad-CAM` Модели Б):** визуальное доказательство того, куда именно смотрит последний свёрточный блок `ConvNeXt-Tiny` до и после внедрения предобработки локализатором.\n"
-            "3. **Галерея 6 (`fig08d_6` — Матрицы ошибок `6×6` и витрина спасённых диагнозов):** реальные клинические случаи, где Модель А ошиблась из-за мелкого масштаба или водяного знака, а Модель Б поставила точный диагноз."
+            "## 3. Experiment 3: Clever-Hans Audit on the `SFS` Watermark (`fig08d_4`), `Grad-CAM` Attention Maps (`fig08d_5`), and Confusion Matrices with Rescued Cases (`fig08d_6`)\n"
+            "1. **Gallery 4 (`fig08d_4` — `SFS` Watermark Shortcut Test):** a white `SFS` stamp is synthetically pasted in the lower-left corner of 100 clean benign nevi from `PAD-UFES-20`. The plot quantifies how strongly **Model A** (trained on raw `SFS`-stamped photos) inflates `P(malignant)` simply upon seeing the letters `SFS`, compared to the robustness of **Localizer + Model B**.\n"
+            "2. **Gallery 5 (`fig08d_5` — `Grad-CAM` of Model A vs Model B):** visual evidence of where the final convolutional stage of `ConvNeXt-Tiny` focuses before and after localizer preprocessing.\n"
+            "3. **Gallery 6 (`fig08d_6` — `6x6` Confusion Matrices & Rescued Cases):** real clinical examples where Model A failed due to small scale or watermarks, whereas Model B predicted the correct class."
         )
     )
 
     c3 = new_code_cell(
-        "print('=== Эксперимент 3: Реакция Модели А и Модели Б на искусственный штамп SFS на 100 здоровых невусах ===')\n"
+        "print('=== Experiment 3: Reaction of Model A vs Model B to Synthetic SFS Stamp on 100 Healthy Nevi ===')\n"
         "print(json.dumps(summary['sfs_watermark_shortcut_audit'], indent=2, ensure_ascii=False))\n\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_4_sfs_watermark_shortcut_stress_test.png')))\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_5_gradcam_modelA_vs_modelB_gallery.png')))\n"
         "display(IPyImage(filename=str(FIG_DIR / 'fig08d_6_confusion_matrices_and_error_recovery.png')))"
     )
     txt_c3 = (
-        "=== Эксперимент 3: Реакция Модели А и Модели Б на искусственный штамп SFS на 100 здоровых невусах ===\n"
+        "=== Experiment 3: Reaction of Model A vs Model B to Synthetic SFS Stamp on 100 Healthy Nevi ===\n"
         + json.dumps(s08d["sfs_watermark_shortcut_audit"], indent=2, ensure_ascii=False)
     )
     c3.outputs = [

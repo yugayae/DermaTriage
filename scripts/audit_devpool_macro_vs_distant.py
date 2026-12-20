@@ -86,7 +86,7 @@ def _make_distant_gallery(df: pd.DataFrame, out_path: Path) -> None:
             axes[1, i].set_title(f"Auto-Crop ({r['resolution_gain_factor']:.2f}x)", fontsize=8)
             axes[1, i].axis("off")
 
-    plt.suptitle("Визуальный аудит (v2): кадры, признанные ДАЛЬНИМИ (distant_auto_cropped)", fontsize=11, fontweight="bold")
+    plt.suptitle("Visual Audit (v2): Frames Classified as DISTANT (distant_auto_cropped)", fontsize=11, fontweight="bold")
     plt.tight_layout()
     plt.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)
@@ -121,7 +121,7 @@ def _make_macro_gallery(df: pd.DataFrame, out_path: Path) -> None:
             )
             axes[i].axis("off")
 
-    plt.suptitle("Визуальный аудит (v2): МАКРО-кадры, оставленные без обрезки (macro_already_centered)", fontsize=11, fontweight="bold")
+    plt.suptitle("Visual Audit (v2): MACRO Frames Kept Uncropped (macro_already_centered)", fontsize=11, fontweight="bold")
     plt.tight_layout()
     plt.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)

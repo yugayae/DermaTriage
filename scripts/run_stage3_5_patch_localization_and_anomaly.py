@@ -814,8 +814,8 @@ def render_all_figures(
             # Panel 1: Original wide shot
             axes[r_i, 0].imshow(orig_pil)
             axes[r_i, 0].set_title(
-                f"[1] Оригинал {meta_d['image_id']} ({meta_d['original_resolution']})\n"
-                f"Истина: {meta_d['true_subtype']} ({meta_d['true_triage']}) | Доля: {meta_d['lesion_area_pct']}%",
+                f"[1] Original {meta_d['image_id']} ({meta_d['original_resolution']})\n"
+                f"True: {meta_d['true_subtype']} ({meta_d['true_triage']}) | Area: {meta_d['lesion_area_pct']}%",
                 fontsize=9.5,
                 fontweight="bold",
             )
@@ -826,8 +826,8 @@ def render_all_figures(
             axes[r_i, 1].imshow(orig_448)
             axes[r_i, 1].imshow(amap, cmap="jet", alpha=0.52)
             axes[r_i, 1].set_title(
-                f"[2] Карта патч-аномалий (Coreset 10% + DINOv2)\n"
-                f"Тон кожи ITA° = {meta_d['ita_degrees']}° ({meta_d['ita_group']})",
+                f"[2] Patch-Anomaly Map (Coreset 10% + DINOv2)\n"
+                f"Skin tone ITA = {meta_d['ita_degrees']} deg ({meta_d['ita_group']})",
                 fontsize=9.5,
             )
             axes[r_i, 1].axis("off")
@@ -842,8 +842,8 @@ def render_all_figures(
             draw.rectangle((bx0, by0, bx1, by1), outline=(255, 70, 70), width=max(2, lw - 1))
             axes[r_i, 2].imshow(boxed)
             axes[r_i, 2].set_title(
-                f"[3] Локализатор: Порог + Padding 25%\n"
-                f"Увеличение разрешения очага: {meta_d['resolution_gain_factor']}x",
+                f"[3] Localizer: Threshold + 25% Padding\n"
+                f"Lesion resolution gain: {meta_d['resolution_gain_factor']}x",
                 fontsize=9.5,
             )
             axes[r_i, 2].axis("off")
@@ -851,9 +851,9 @@ def render_all_figures(
             # Panel 4: High-Res Auto-Crop from Original
             axes[r_i, 3].imshow(crop_pil)
             axes[r_i, 3].set_title(
-                f"[4] Авто-Кроп из оригинала -> Классификатор\n"
-                f"Без кропа: {meta_d['full_frame_pred']} (P_true={meta_d['full_frame_true_subtype_prob']:.2f}) -> "
-                f"С кропом: {meta_d['autocrop_pred']} (P_true={meta_d['autocrop_true_subtype_prob']:.2f})",
+                f"[4] Auto-Crop from Original -> Classifier\n"
+                f"No crop: {meta_d['full_frame_pred']} (P_true={meta_d['full_frame_true_subtype_prob']:.2f}) -> "
+                f"Cropped: {meta_d['autocrop_pred']} (P_true={meta_d['autocrop_true_subtype_prob']:.2f})",
                 fontsize=9.5,
                 color="#0F766E",
                 fontweight="bold",
@@ -861,7 +861,7 @@ def render_all_figures(
             axes[r_i, 3].axis("off")
 
         plt.suptitle(
-            "Двухступенчатый Патч-Локализатор + Классификатор на реальных широкоугольных оригиналах data/raw/",
+            "Two-Stage Patch-Localizer + Classifier on Real Wide-Field Originals (data/raw/)",
             fontsize=13,
             fontweight="bold",
             y=1.01,
@@ -883,8 +883,8 @@ def render_all_figures(
             draw.rectangle((px0, py0, px1, py1), outline=(0, 240, 120), width=4)
             axes[r_i, 0].imshow(boxed)
             axes[r_i, 0].set_title(
-                f"[1] Снимок издалека (3.0x, {iid}, класс: {sub_cls})\n"
-                f"Без локализатора (224x224): {info_d['base_pred']} ({info_d['base_conf']:.2f})",
+                f"[1] Distant Shot (3.0x, {iid}, class: {sub_cls})\n"
+                f"Without localizer (224x224): {info_d['base_pred']} ({info_d['base_conf']:.2f})",
                 fontsize=9.5,
             )
             axes[r_i, 0].axis("off")
@@ -893,16 +893,16 @@ def render_all_figures(
             axes[r_i, 1].imshow(im_scan)
             axes[r_i, 1].imshow(amap, cmap="inferno", alpha=0.55)
             axes[r_i, 1].set_title(
-                f"[2] Патч-карта аномалии ({amap.shape[0]}x{amap.shape[1]})\n"
-                f"Концентрация пика: {info_d['concentration_ratio']:.2f}x | ITA°={info_d['ita_degrees']}°",
+                f"[2] Patch-Anomaly Map ({amap.shape[0]}x{amap.shape[1]})\n"
+                f"Peak concentration: {info_d['concentration_ratio']:.2f}x | ITA={info_d['ita_degrees']} deg",
                 fontsize=9.5,
             )
             axes[r_i, 1].axis("off")
 
             axes[r_i, 2].imshow(crop_im)
             axes[r_i, 2].set_title(
-                f"[3] Авто-Кроп ({info_d['resolution_gain_factor']}x зум) -> Классификатор\n"
-                f"Прогноз после Авто-Кропа: {info_d['crop_pred']} ({info_d['crop_conf']:.2f})",
+                f"[3] Auto-Crop ({info_d['resolution_gain_factor']}x zoom) -> Classifier\n"
+                f"Prediction after Auto-Crop: {info_d['crop_pred']} ({info_d['crop_conf']:.2f})",
                 fontsize=9.5,
                 color="#15803D",
                 fontweight="bold",
@@ -910,7 +910,7 @@ def render_all_figures(
             axes[r_i, 2].axis("off")
 
         plt.suptitle(
-            "Восстановление точности на снимках издалека (3.0x удаление) по всем 6 классам",
+            "Accuracy Recovery on Distant Shots (3.0x Zoom-Out) Across All 6 Classes",
             fontsize=13,
             fontweight="bold",
             y=1.01,
@@ -930,45 +930,45 @@ def render_all_figures(
             marker="o",
             linewidth=2.2,
             color=col,
-            label=f"Разрешение {res_sz}x{res_sz} (Hit={sub['roi_center_hit_rate_pct'].iloc[-1]:.1f}%)",
+            label=f"Resolution {res_sz}x{res_sz} (Hit={sub['roi_center_hit_rate_pct'].iloc[-1]:.1f}%)",
         )
-    axes[0, 0].set_title("А. Локализация патчей: Разрешение (224/320/448) × Доля Coreset (1–25%)", fontweight="bold")
-    axes[0, 0].set_xlabel("Доля Coreset Memory Bank (%)")
-    axes[0, 0].set_ylabel("Pixel AUROC локализации очага")
+    axes[0, 0].set_title("A. Patch Localization: Resolution (224/320/448) x Coreset Ratio (1-25%)", fontweight="bold")
+    axes[0, 0].set_xlabel("Coreset Memory Bank Ratio (%)")
+    axes[0, 0].set_ylabel("Lesion Localization Pixel AUROC")
     axes[0, 0].grid(True, alpha=0.3)
     axes[0, 0].legend()
 
     df_rec = pd.DataFrame(recovery_rows)
     x_scales = df_rec["distance_scale"]
-    axes[0, 1].plot(x_scales, df_rec["baseline_sub_macro_f1"], "o--", color="#DC2626", linewidth=2, label="Без локализатора (Sub Macro F1)")
-    axes[0, 1].plot(x_scales, df_rec["autocrop_sub_macro_f1"], "s-", color="#0F766E", linewidth=2.5, label="Двухступенчатый Авто-Кроп (Sub Macro F1)")
-    axes[0, 1].plot(x_scales, df_rec["baseline_mel_red_recall"], "^--", color="#F97316", linewidth=1.8, label="Без локализатора (Mel Red Recall)")
-    axes[0, 1].plot(x_scales, df_rec["autocrop_mel_red_recall"], "D-", color="#1D4ED8", linewidth=2.2, label="Двухступенчатый Авто-Кроп (Mel Red Recall)")
-    axes[0, 1].set_title("Б. Стресс-тест удаления камеры (1.0x макро → 4.0x издалека)", fontweight="bold")
-    axes[0, 1].set_xlabel("Удаление камеры (уменьшение площади очага)")
-    axes[0, 1].set_ylabel("Метрика качества (Macro F1 / Mel Recall)")
+    axes[0, 1].plot(x_scales, df_rec["baseline_sub_macro_f1"], "o--", color="#DC2626", linewidth=2, label="No Localizer (Sub Macro F1)")
+    axes[0, 1].plot(x_scales, df_rec["autocrop_sub_macro_f1"], "s-", color="#0F766E", linewidth=2.5, label="Two-Stage Auto-Crop (Sub Macro F1)")
+    axes[0, 1].plot(x_scales, df_rec["baseline_mel_red_recall"], "^--", color="#F97316", linewidth=1.8, label="No Localizer (Mel Red Recall)")
+    axes[0, 1].plot(x_scales, df_rec["autocrop_mel_red_recall"], "D-", color="#1D4ED8", linewidth=2.2, label="Two-Stage Auto-Crop (Mel Red Recall)")
+    axes[0, 1].set_title("B. Camera Distance Stress Test (1.0x macro -> 4.0x distant)", fontweight="bold")
+    axes[0, 1].set_xlabel("Camera Distance Factor (shrinking lesion area)")
+    axes[0, 1].set_ylabel("Quality Metric (Macro F1 / Mel Recall)")
     axes[0, 1].grid(True, alpha=0.3)
     axes[0, 1].legend(fontsize=8.5)
 
     df_loto = pd.DataFrame(loto_ood_summary["leave_one_type_out_loto"])
     x_pos = np.arange(len(df_loto))
-    axes[1, 0].bar(x_pos - 0.18, df_loto["visual_only_capture_rate_pct"], width=0.34, color="#94A3B8", label="Только 6-кл. классификатор")
-    axes[1, 0].bar(x_pos + 0.18, df_loto["combined_fail_safe_capture_rate_pct"], width=0.34, color="#0F766E", label="Классификатор + Coreset Anomaly Gate")
+    axes[1, 0].bar(x_pos - 0.18, df_loto["visual_only_capture_rate_pct"], width=0.34, color="#94A3B8", label="6-Class Classifier Only")
+    axes[1, 0].bar(x_pos + 0.18, df_loto["combined_fail_safe_capture_rate_pct"], width=0.34, color="#0F766E", label="Classifier + Coreset Anomaly Gate")
     axes[1, 0].set_xticks(x_pos)
     axes[1, 0].set_xticklabels([c.upper() for c in df_loto["held_out_class"]])
     axes[1, 0].set_ylim(70, 103)
-    axes[1, 0].set_title("В. Тест Leave-One-Type-Out (перехват «неизвестного» класса в Red/Yellow)", fontweight="bold")
-    axes[1, 0].set_ylabel("Capture Rate в Красную/Жёлтую зону (%)")
+    axes[1, 0].set_title("C. Leave-One-Type-Out Test (Unseen Class Captured in Red/Yellow)", fontweight="bold")
+    axes[1, 0].set_ylabel("Red/Yellow Capture Rate (%)")
     axes[1, 0].grid(True, axis="y", alpha=0.3)
     axes[1, 0].legend()
 
     ood_info = loto_ood_summary["isic_clinical_unmapped_1220_ood_benchmark"]
     conf_info = loto_ood_summary["conformal_prediction_5fold_oof"]
     bars_labels = [
-        "Незнакомые болезни\nв Зелёной зоне (ДО)",
-        "Незнакомые болезни\nв Зелёной зоне (ПОСЛЕ)",
-        "Пропуск меланомы\nв Зелёную зону (ДО)",
-        "Пропуск меланомы\nс Conformal 95% (ПОСЛЕ)",
+        "Unknown Diseases\nin Green (BEFORE)",
+        "Unknown Diseases\nin Green (AFTER)",
+        "Melanoma Missed\nto Green (BEFORE)",
+        "Melanoma Missed w/\nConformal 95% (AFTER)",
     ]
     bars_vals = [
         ood_info["naive_green_zone_rate_on_unknown_diseases_pct"],
@@ -981,10 +981,10 @@ def render_all_figures(
     for rect, val in zip(b_rects, bars_vals):
         axes[1, 1].text(rect.get_x() + rect.get_width() / 2.0, val + 0.5, f"{val:.1f}%", ha="center", fontweight="bold")
     axes[1, 1].set_title(
-        f"Г. Защита Зелёной зоны на 1 220 незнакомых болезнях ISIC (OOD AUROC={ood_info['ood_anomaly_auroc']:.3f})",
+        f"D. Green-Zone Guard on 1,220 Unseen ISIC Diseases (OOD AUROC={ood_info['ood_anomaly_auroc']:.3f})",
         fontweight="bold",
     )
-    axes[1, 1].set_ylabel("Доля опасного попадания в Зелёную зону (%)")
+    axes[1, 1].set_ylabel("Unsafe Green-Zone Rate (%)")
     axes[1, 1].grid(True, axis="y", alpha=0.3)
 
     plt.tight_layout()
@@ -1002,14 +1002,14 @@ def render_all_figures(
             axes[r_i, c_i].imshow(pil_g)
             short_diag = (diag_lbl[:26] + "...") if len(diag_lbl) > 29 else diag_lbl
             axes[r_i, c_i].set_title(
-                f"{iid} (OOD: {short_diag})\nAnomaly={a_score:.3f} | C95={c_set} -> Жёлтая/Красная",
+                f"{iid} (OOD: {short_diag})\nAnomaly={a_score:.3f} | C95={c_set} -> Yellow/Red",
                 fontsize=8.5,
                 color="#B91C1C",
                 fontweight="bold",
             )
             axes[r_i, c_i].axis("off")
         plt.suptitle(
-            "Реальные примеры незнакомых кожных патологий (ISIC Clinical unmapped, n=1 220), перехваченных Детектором Аномалий",
+            "Real Examples of Unseen Skin Pathologies (ISIC Clinical unmapped, n=1,220) Caught by the Anomaly Gate",
             fontsize=12.5,
             fontweight="bold",
             y=1.02,
@@ -1028,7 +1028,7 @@ def render_all_figures(
             axes[r_i, 0].imshow(orig_pil)
             axes[r_i, 0].set_title(
                 f"[1] Fitzpatrick17k {meta_d['image_id']} ({meta_d['original_resolution']})\n"
-                f"Истина: {meta_d['true_subtype']} (FST {meta_d['fitzpatrick_scale']}) + водяной знак SFS",
+                f"True: {meta_d['true_subtype']} (FST {meta_d['fitzpatrick_scale']}) + SFS watermark",
                 fontsize=9.2,
                 fontweight="bold",
             )
@@ -1038,8 +1038,8 @@ def render_all_figures(
             axes[r_i, 1].imshow(orig_448)
             axes[r_i, 1].imshow(amap, cmap="jet", alpha=0.52)
             axes[r_i, 1].set_title(
-                f"[2] Карта патч-аномалий (игнорирует SFS и фон)\n"
-                f"ITA° = {meta_d['ita_degrees']}° ({meta_d['ita_group']})",
+                f"[2] Patch-Anomaly Map (ignores SFS & background)\n"
+                f"ITA = {meta_d['ita_degrees']} deg ({meta_d['ita_group']})",
                 fontsize=9.2,
             )
             axes[r_i, 1].axis("off")
@@ -1053,17 +1053,17 @@ def render_all_figures(
             draw.rectangle((bx0, by0, bx1, by1), outline=(255, 70, 70), width=max(2, lw - 1))
             axes[r_i, 2].imshow(boxed)
             axes[r_i, 2].set_title(
-                f"[3] Локализатор: Порог + Padding 25%\n"
-                f"Зум очага: {meta_d['resolution_gain_factor']}x | SFS удалён на {meta_d['sfs_watermark_removed_pct']}%",
+                f"[3] Localizer: Threshold + 25% Padding\n"
+                f"Lesion zoom: {meta_d['resolution_gain_factor']}x | SFS removed: {meta_d['sfs_watermark_removed_pct']}%",
                 fontsize=9.2,
             )
             axes[r_i, 2].axis("off")
 
             axes[r_i, 3].imshow(crop_pil)
             axes[r_i, 3].set_title(
-                f"[4] Авто-Кроп без водяного знака SFS -> Классификатор\n"
-                f"Без кропа: {meta_d['full_frame_pred']} (P_tri={meta_d['full_frame_true_triage_prob']:.2f}) -> "
-                f"С кропом: {meta_d['autocrop_pred']} (P_tri={meta_d['autocrop_true_triage_prob']:.2f})",
+                f"[4] SFS-Free Auto-Crop -> Classifier\n"
+                f"No crop: {meta_d['full_frame_pred']} (P_tri={meta_d['full_frame_true_triage_prob']:.2f}) -> "
+                f"Cropped: {meta_d['autocrop_pred']} (P_tri={meta_d['autocrop_true_triage_prob']:.2f})",
                 fontsize=9.2,
                 color="#0F766E",
                 fontweight="bold",
@@ -1071,7 +1071,7 @@ def render_all_figures(
             axes[r_i, 3].axis("off")
 
         plt.suptitle(
-            "Проверка гипотезы на Fitzpatrick17k: Авто-Кроп приближает отдалённый очаг и отрезает водяной знак SFS",
+            "Fitzpatrick17k Hypothesis Check: Auto-Crop Zooms into the Distant Lesion and Strips the SFS Watermark",
             fontsize=12.8,
             fontweight="bold",
             y=1.01,

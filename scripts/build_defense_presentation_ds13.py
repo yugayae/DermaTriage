@@ -71,7 +71,7 @@ def add_header(slide, title: str, subtitle: str, slide_num: int, total: int = 13
 
     ft = slide.shapes.add_textbox(Inches(0.45), Inches(7.16), Inches(12.4), Inches(0.26))
     pf = ft.text_frame.paragraphs[0]
-    pf.text = "DermaTriage v1.0  •  Финальный проект по Data Science  •  Не является медицинским изделием"
+    pf.text = "DermaTriage v1.0  •  Data Science Capstone Project  •  Not a medical device"
     pf.font.name = FONT_MAIN
     pf.font.size = Pt(9)
     pf.font.color.rgb = MUTED_TXT
@@ -222,14 +222,14 @@ def build_ds13_deck() -> None:
     p.font.color.rgb = WHITE
 
     p2 = tf.add_paragraph()
-    p2.text = "Гибридная система анализа кожных образований по фото со смартфона\nи 3-зонного клинического триажа"
+    p2.text = "Hybrid System for Smartphone Skin Lesion Analysis\nand 3-Zone Clinical Triage"
     p2.space_before = Pt(16)
     p2.font.name = FONT_MAIN
     p2.font.size = Pt(23)
     p2.font.color.rgb = RGBColor(210, 232, 245)
 
     p3 = tf.add_paragraph()
-    p3.text = "Multi-Task ансамбль (ConvNeXt + Swin + DINOv2)  •  Патч-Локализатор  •  k-NN XAI  •  Опросник Глазго (NICE NG12)"
+    p3.text = "Multi-Task Ensemble (ConvNeXt + Swin + DINOv2)  •  Patch Localizer  •  k-NN XAI  •  Glasgow Checklist (NICE NG12)"
     p3.space_before = Pt(24)
     p3.font.name = FONT_MAIN
     p3.font.size = Pt(14)
@@ -240,73 +240,73 @@ def build_ds13_deck() -> None:
     tfm = tb_m.text_frame
     tfm.word_wrap = True
     pm1 = tfm.paragraphs[0]
-    pm1.text = "Финальный проект по Data Science  •  Версия 1.0  •  2026"
+    pm1.text = "Data Science Capstone Project  •  Version 1.0  •  2026"
     pm1.font.name = FONT_MAIN
     pm1.font.size = Pt(15)
     pm1.font.bold = True
     pm1.font.color.rgb = NAVY
 
     pm2 = tfm.add_paragraph()
-    pm2.text = "Экспериментальная научно-исследовательская система поддержки маршрутизации. Не является медицинским изделием и не ставит клинический диагноз."
+    pm2.text = "Experimental research prototype for clinical triage routing. Not a medical device and does not provide a clinical diagnosis."
     pm2.space_before = Pt(10)
     pm2.font.name = FONT_MAIN
     pm2.font.size = Pt(11.5)
     pm2.font.color.rgb = MUTED_TXT
-    set_notes(s1, "Слайд 1: Представляем финальный проект по Data Science — DermaTriage v1.0. Система анализирует обычные фото кожных образований со смартфона и помогает безопасно маршрутизировать пациента по 3 зонам риска. Сразу фиксируем дисклеймер: это исследовательский прототип, а не медицинский диагноз.")
+    set_notes(s1, "Slide 1: Introducing our Data Science capstone — DermaTriage v1.0. It analyzes everyday smartphone lesion photos to support safe 3-zone clinical routing. Up front disclaimer: experimental research prototype, not a clinical diagnosis.")
 
     # ------------------------------------------------------------------
     # SLIDE 2: Actual Problem Visualization + Project Goal
     # ------------------------------------------------------------------
     s2 = prs.slides.add_slide(blank)
-    add_header(s2, "Проблема и цель проекта", "Почему стандартного бинарного классификатора «рак / не рак» недостаточно", 2)
+    add_header(s2, "Problem & Project Goal", "Why a standard binary 'cancer / non-cancer' classifier is not enough", 2)
 
     # Left: 3 Visual Problem Cards
     add_card(
         s2, 0.45, 1.25, 6.05, 1.7,
-        "1. Асимметричная цена ошибки",
-        "Пропуск меланомы опасен для жизни",
+        "1. Asymmetric Cost of Error",
+        "Missing melanoma can be life-threatening",
         CRIMSON,
-        "Но отправка 100% здоровых пациентов перегружает онкологов → нужен баланс риска и специфичности.",
+        "Yet referring 100% of healthy users overwhelms clinics -> we need a calibrated risk vs specificity balance.",
         big_pt=18,
     )
     add_card(
         s2, 0.45, 3.15, 6.05, 1.7,
-        "2. Сложные фото со смартфона",
-        "Дальние кадры, размытие и разный свет",
+        "2. Challenging Smartphone Photos",
+        "Distant shots, blur, and variable lighting",
         AMBER,
-        "Без дерматоскопа очаг часто занимает < 2% кадра, а ранняя меланома визуально похожа на невус.",
+        "Without a dermoscope a lesion often occupies < 2% of the frame, and early melanoma mimics a nevus.",
         big_pt=18,
     )
     add_card(
         s2, 0.45, 5.05, 6.05, 1.7,
-        "3. Недостаток одного лишь фото",
-        "Визуально без динамики ошибается даже врач",
+        "3. Limits of a Single Snapshot",
+        "Even dermatologists need lesion history",
         BLUE,
-        "Нужно учитывать симптомы пациента (рост, кровоточивость, изменение цвета) по клинической шкале Глазго.",
+        "Patient-reported symptoms (growth, bleeding, color change) must be combined via the Glasgow checklist.",
         big_pt=18,
     )
 
     # Right: Goal + 3 Triage Zones Table
     add_card(
         s2, 6.8, 1.25, 6.05, 2.35,
-        "Цель DermaTriage",
-        "Безопасная маршрутизация по 3 зонам + 6 подтипам",
+        "DermaTriage Goal",
+        "Safe routing across 3 triage zones + 6 subtypes",
         TEAL,
-        "Объединить Multi-Task ансамбль компьютерного зрения, авто-локализацию очага, справочный k-NN и 7-точечный чеклист Глазго (NICE NG12).",
+        "Combine a Multi-Task vision ensemble, automatic lesion localization, advisory k-NN, and the 7-point Glasgow checklist (NICE NG12).",
         big_pt=20,
     )
     add_table(
         s2, 6.8, 3.9, 6.05, 2.85,
-        ["Зона триажа", "Подтипы", "Маршрут пациента"],
+        ["Triage Zone", "Subtypes", "Patient Pathway"],
         [
-            ["● RED (Malignant)", "mel, bcc, scc", "Срочно к врачу"],
-            ["● YELLOW (Precancer)", "ack / неясность", "Плановый дерматолог"],
-            ["● GREEN (Benign)", "nev, sek", "Наблюдение (лишь при G=0)"],
+            ["● RED (Malignant)", "mel, bcc, scc", "Urgent dermatologist visit"],
+            ["● YELLOW (Precancer)", "ack / uncertain", "Routine consultation"],
+            ["● GREEN (Benign)", "nev, sek", "Self-monitoring (G=0 only)"],
         ],
         col_widths=[2.05, 1.65, 2.35],
         font_size=11.5,
     )
-    set_notes(s2, "Слайд 2: Показываем три реальные проблемы, которые решает проект: асимметричная цена ошибки, неидеальные фото со смартфона и невозможность отличить часть ранних меланом от родинок без анамнеза. Поэтому цель — не бинарный ответ, а 3-зонная маршрутизация + 6 подтипов + чеклист Глазго.")
+    set_notes(s2, "Slide 2: Three core challenges solved by DermaTriage: asymmetric clinical risk, uncontrolled smartphone photography, and the need for symptom history alongside a single image. Hence 3-zone routing + 6 subtypes + Glasgow checklist.")
 
     # ------------------------------------------------------------------
     # SLIDE 3: Static Full Dataflow Blueprint (Enlarged Fonts!)
@@ -314,87 +314,87 @@ def build_ds13_deck() -> None:
     s3 = prs.slides.add_slide(blank)
     add_header(
         s3,
-        "Архитектура: полный путь снимка от фото до триажа и k-NN",
-        "Две параллельные ветки: Ветка А (2 головы → Softmax → Soft Voting 1/3) и Ветка Б (1920D → Top-3 k-NN)",
+        "Architecture: End-to-End Image Journey to Triage & k-NN",
+        "Two parallel branches: Branch A (2 heads -> Softmax -> Soft Voting 1/3) and Branch B (1920D -> Top-3 k-NN)",
         3,
     )
     add_picture_fit(s3, PROJECT_ROOT / "artifacts/visualizations/dermatriage_pipeline_full.png", 0.18, 1.04, 12.97, 6.05)
-    set_notes(s3, "Слайд 3: Подробно проходим по схеме. Фото 224×224 идёт параллельно в 3 бэкбона (768D / 768D / 384D). Ветка А: у каждого бэкбона по 2 линейные головы (6 и 3 класса), Softmax, равный Soft Voting (1/3) и Temperature Scaling. Классификатор 1 выдаёт 6 подтипов в отчёт и страхует Классификатор 2 порогом P(mel)≥0.20. Ветка Б (ДО голов): склейка 768+768+384 = 1920D → L2-Norm → справочный Top-3 k-NN (не меняет зону!).")
+    set_notes(s3, "Slide 3: Walkthrough of the unified ONNX graph. A 224x224 photo enters 3 backbones (768D / 768D / 384D). Branch A runs 2 linear heads (6 and 3 classes), Softmax, equal 1/3 Soft Voting, and Temperature Scaling. Head 1 outputs 6 subtypes and backs up Head 2 with P(mel)>=0.20. Branch B concatenates pre-head embeddings into 1920D, applies L2 normalization, and retrieves advisory Top-3 k-NN neighbors (never altering the triage zone).")
 
     # ------------------------------------------------------------------
     # SLIDE 4: Datasets, Cleaning & 0% Leakage
     # ------------------------------------------------------------------
     s4 = prs.slides.add_slide(blank)
-    add_header(s4, "Данные, очистка и 0% утечки пациентов (Phase 1)", "Только открытые клинические (недерматоскопические) датасеты без ручной переразметки", 4)
+    add_header(s4, "Data, Cleaning & 0% Patient Leakage (Phase 1)", "Public clinical (non-dermoscopic) cohorts only, zero manual relabeling", 4)
 
     add_picture_fit(s4, PROJECT_ROOT / "artifacts/visualizations/slide5_data_cleaning_funnel.png", 0.30, 1.12, 12.73, 4.38)
-    add_card(s4, 0.45, 5.65, 3.9, 1.32, "0% утечки", "StratifiedGroupKFold", TEAL, "Разбиение строго по patient_id + SHA-256", big_pt=22)
-    add_card(s4, 4.72, 5.65, 3.9, 1.32, "−1 815 фото", "Удалено на EDA", CRIMSON, "Fitzpatrick17k (водяной знак SFS) + unmapped", big_pt=22)
-    add_card(s4, 8.98, 5.65, 3.9, 1.32, "656 DDI", "Внешний тест под замком", BLUE, "Изолирован до финального слепого теста", big_pt=22)
-    set_notes(s4, "Слайд 4: Показываем воронку очистки: из 9 106 кандидатов удалили Fitzpatrick17k из-за шортката водяного знака SFS и 1 220 неразмеченных ISIC. Осталось 7 291 рабочих фото (6 924 Dev Pool + 367 Internal Test) + 656 внешнего Stanford DDI. Разбиение строго по patient_id — утечка 0%.")
+    add_card(s4, 0.45, 5.65, 3.9, 1.32, "0% Leakage", "StratifiedGroupKFold", TEAL, "Grouped strictly by patient_id + SHA-256", big_pt=22)
+    add_card(s4, 4.72, 5.65, 3.9, 1.32, "-1,815 Photos", "Removed in EDA", CRIMSON, "Fitzpatrick17k (SFS watermark) + unmapped", big_pt=22)
+    add_card(s4, 8.98, 5.65, 3.9, 1.32, "656 DDI", "Locked External Test", BLUE, "Strictly isolated until final blind test", big_pt=22)
+    set_notes(s4, "Slide 4: Data cleaning funnel: from 9,106 candidates we excluded Fitzpatrick17k (SFS watermark shortcut) and 1,220 unmapped ISIC photos, leaving 7,291 working images (6,924 Dev Pool + 367 Internal Test) plus 656 external Stanford DDI images with 0% patient leakage.")
 
     # ------------------------------------------------------------------
     # SLIDE 5: Model Evolution (Baseline -> Ensemble)
     # ------------------------------------------------------------------
     s5 = prs.slides.add_slide(blank)
-    add_header(s5, "Эволюция моделей: от Baseline к 3-модельному ансамблю", "5-Fold CV на всём Dev Pool (n = 6 924) в равных условиях", 5)
+    add_header(s5, "Model Evolution: Baseline to 3-Backbone Ensemble", "5-Fold CV across the full Dev Pool (n = 6,924) under identical splits", 5)
 
     add_picture_fit(s5, PROJECT_ROOT / "artifacts/visualizations/slide6_model_progression.png", 0.30, 1.12, 12.73, 4.38)
-    add_card(s5, 0.45, 5.65, 3.9, 1.32, "+9.93 п.п.", "К Baseline (p < 0.001)", TEAL, "Ансамбль бьёт лучший одиночный бэкбон (+2.34 п.п.)", big_pt=22)
-    add_card(s5, 4.72, 5.65, 3.9, 1.32, "1/3 • 1/3 • 1/3", "Равный Soft Voting", BLUE, "Бэкбоны в пределах ~1% — без переобучения весов", big_pt=21)
-    add_card(s5, 8.98, 5.65, 3.9, 1.32, "Linear > MLP", "5-Fold абляция голов", NAVY, "MLP на 1920D переобучился (−3.18 п.п.)", big_pt=21)
-    set_notes(s5, "Слайд 5: От бейзлайна EfficientNet-B0 (0.5905) через Weighted CE и подбор Optuna пришли к разнородному ансамблю ConvNeXt + Swin + DINOv2 (0.6898 на всём пуле и 0.7353 на чистом patient_id). Линейные головы победили MLP, а равные веса 1/3 исключили переобучение весов.")
+    add_card(s5, 0.45, 5.65, 3.9, 1.32, "+9.93 pp", "Over Baseline (p < 0.001)", TEAL, "Ensemble beats best single model (+2.34 pp)", big_pt=22)
+    add_card(s5, 4.72, 5.65, 3.9, 1.32, "1/3 • 1/3 • 1/3", "Equal Soft Voting", BLUE, "Backbones within ~1% — no weight overfitting", big_pt=21)
+    add_card(s5, 8.98, 5.65, 3.9, 1.32, "Linear > MLP", "5-Fold Head Ablation", NAVY, "MLP over 1920D overfits (-3.18 pp)", big_pt=21)
+    set_notes(s5, "Slide 5: Progression from EfficientNet-B0 (0.5905) through Weighted CE and Optuna tuning to our heterogeneous ConvNeXt + Swin + DINOv2 ensemble (0.6898 full pool / 0.7353 clean patient_id pool). Linear heads outperformed MLP and equal 1/3 weights prevented overfitting.")
 
     # ------------------------------------------------------------------
     # SLIDE 6: Simple Calibration + Thresholds + Glasgow (NO Mondrian/CRC/DCA!)
     # ------------------------------------------------------------------
     s6 = prs.slides.add_slide(blank)
-    add_header(s6, "Калибровка вероятностей, пороги триажа и опросник Глазго", "Честные вероятности (Temperature Scaling) + правила клинической безопасности", 6)
+    add_header(s6, "Probability Calibration, Triage Thresholds & Glasgow Checklist", "Well-calibrated probabilities (Temperature Scaling) + clinical safety gates", 6)
 
     add_picture_fit(s6, PROJECT_ROOT / "artifacts/evaluation/phase4_internal_test/fig5_calibration_reliability.png", 0.35, 1.15, 6.75, 5.75)
 
     add_table(
         s6, 7.3, 1.25, 5.6, 2.75,
-        ["Замороженный порог (Dev OOF)", "Значение"],
+        ["Frozen Threshold (Dev OOF)", "Value"],
         [
-            ["P(malignant) → RED (Кл. 2)", "≥ 0.35"],
-            ["P(melanoma) → RED (страховка Кл. 1)", "≥ 0.20"],
-            ["P(precancer) → YELLOW", "≥ 0.25"],
-            ["P(benign) & Entropy → GREEN", "≥ 0.75 / ≤ 0.75"],
+            ["P(malignant) -> RED (Head 2)", ">= 0.35"],
+            ["P(melanoma) -> RED (Head 1 fuse)", ">= 0.20"],
+            ["P(precancer) -> YELLOW", ">= 0.25"],
+            ["P(benign) & Entropy -> GREEN", ">= 0.75 / <= 0.75"],
         ],
         col_widths=[3.85, 1.75],
         font_size=11.5,
     )
     add_card(
         s6, 7.3, 4.25, 5.6, 1.25,
-        "ECE: 0.06 → 0.03",
+        "ECE: 0.06 -> 0.03",
         "Temperature Scaling (T = 0.83 / 0.86)",
         TEAL,
-        "Вероятности соответствуют реальной частоте ошибок",
+        "Probabilities match empirical error rates",
         big_pt=20,
     )
     add_card(
         s6, 7.3, 5.65, 5.6, 1.25,
-        "Глазго (NICE NG12)",
-        "G ≥ 3 → RED  •  Green только при 7/7 «Нет»",
+        "Glasgow (NICE NG12)",
+        "G >= 3 -> RED  •  Green only if 7/7 'No'",
         CRIMSON,
-        "Перехватывает сложные случаи даже при плохом фото",
+        "Catches hard cases even when photos are blurry",
         big_pt=18,
     )
-    set_notes(s6, "Слайд 6: Чтобы пороги работали честно, мы откалибровали вероятности методом Temperature Scaling (ECE упала с 0.06 до ~0.03). Справа — замороженные пороги триажа (включая страховку по меланоме P(mel)≥0.20) и два правила чеклиста Глазго.")
+    set_notes(s6, "Slide 6: Temperature Scaling cuts ECE from 0.06 to ~0.03 so thresholds behave reliably. Right: frozen Dev OOF thresholds (including the P(mel)>=0.20 safety fuse) and the two Glasgow checklist rules.")
 
     # ------------------------------------------------------------------
     # SLIDE 7: Patch-Localizer — PatchCore Mini-Pipeline + REAL BEFORE->AFTER!
     # ------------------------------------------------------------------
     s7 = prs.slides.add_slide(blank)
-    add_header(s7, "Патч-Локализатор (Auto-Crop): адаптация PatchCore для кожи", "Находит мелкий очаг (< 1% кадра) через k-Center Coreset здоровой кожи и вырезает макро-кроп", 7)
+    add_header(s7, "Patch-Localizer (Auto-Crop): Adapting PatchCore to Skin", "Locates tiny lesions (< 1% frame) via healthy-skin k-Center Coreset and extracts macro crop", 7)
 
     # Compact 4-step PatchCore-inspired pipeline strip
     pc_steps = [
-        ("1. Сетка патчей", "12D CIE L*a*b* + Sobel\nна скане 320–448 px (CPU)", NAVY),
-        ("2. Банк здоровой кожи", "PatchCore: k-Center Coreset\nэталонов нормальной кожи", BLUE),
-        ("3. Карта аномалии", "Дистанция до банка кожи\n+ 8-направленный контраст", AMBER),
-        ("4. Авто-кроп (+25%)", "Вырезка очага из оригинала\n3264×2448 → зум ×12.1", TEAL),
+        ("1. Patch Grid", "12D CIE L*a*b* + Sobel\nat 320-448 px scan (CPU)", NAVY),
+        ("2. Healthy Skin Bank", "PatchCore: k-Center Coreset\nof normal skin references", BLUE),
+        ("3. Anomaly Map", "Distance to skin bank\n+ 8-way radial contrast", AMBER),
+        ("4. Auto-Crop (+25%)", "Crop from raw original\n3264x2448 -> x12.1 zoom", TEAL),
     ]
     box_w, box_h, gap = 2.84, 0.86, 0.36
     start_x, strip_y = 0.45, 1.08
@@ -444,70 +444,70 @@ def build_ds13_deck() -> None:
             arr.line.fill.background()
 
     add_picture_fit(s7, PROJECT_ROOT / "artifacts/visualizations/slide7_localizer_before_after.png", 0.35, 2.02, 12.63, 3.72)
-    add_card(s7, 0.45, 5.82, 3.9, 1.24, "×12.1 зум", "Из оригинала 3264×2448", TEAL, "Сохраняет текстуру, теряемую при ресайзе", big_pt=21)
-    add_card(s7, 4.72, 5.82, 3.9, 1.24, "+52 п.п. F1", "На дальнем плане 4.0×", BLUE, "Melanoma Red Recall: 55% → 97.5%", big_pt=21)
-    add_card(s7, 8.98, 5.82, 3.9, 1.24, "Адаптивно", "Только для дальних фото", NAVY, "71% макроснимков остаются без обрезки", big_pt=20)
-    set_notes(s7, "Слайд 7: Как устроен наш Патч-Локализатор? Мы адаптировали идею PatchCore: вместо банка нормальных деталей на заводе мы строим k-Center Coreset банк здоровой кожи по 12D патч-дескрипторам CIE L*a*b* + градиенты Собеля (внутрикадровый + глобальный из Dev Pool) и комбинируем с 8-направленным круговым контрастом CIE L*a*b*. На реальном снимке ноги (ISIC_5009385) он находит очаг (<1% кадра) и вырезает макро-кроп с 25% отступом, возвращая +52 п.п. F1 на дальних планах.")
+    add_card(s7, 0.45, 5.82, 3.9, 1.24, "x12.1 Zoom", "From 3264x2448 Original", TEAL, "Preserves lesion texture lost on naive resize", big_pt=21)
+    add_card(s7, 4.72, 5.82, 3.9, 1.24, "+52 pp F1", "At 4.0x Distance", BLUE, "Melanoma Red Recall: 55% -> 97.5%", big_pt=21)
+    add_card(s7, 8.98, 5.82, 3.9, 1.24, "Adaptive", "Distant Shots Only", NAVY, "71% of macro photos stay uncropped", big_pt=20)
+    set_notes(s7, "Slide 7: How our Patch-Localizer adapts PatchCore: instead of industrial defects, we build a k-Center Coreset bank of healthy skin using 12D CIE L*a*b* + Sobel descriptors (within-image + global Dev Pool) combined with 8-way radial CIE L*a*b* contrast. On wide clinical photo ISIC_5009385 it locates the <1% lesion and extracts a +25% padded macro crop, recovering +52 pp F1 on distant views.")
 
     # ------------------------------------------------------------------
     # SLIDE 8: Blind Internal Test (n = 367) — Clean 2-Bar Dev vs Test!
     # ------------------------------------------------------------------
     s8 = prs.slides.add_slide(blank)
-    add_header(s8, "Слепой Internal Test (n = 367, 231 новый пациент)", "Однократный прогон замороженной модели — переобучения нет!", 8)
+    add_header(s8, "Blind Internal Test (n = 367, 231 Unseen Patients)", "Single-shot evaluation of frozen model — zero overfitting!", 8)
 
     add_picture_fit(s8, PROJECT_ROOT / "artifacts/visualizations/slide8_generalization_clean2.png", 0.35, 1.12, 12.6, 4.38)
     add_card(s8, 0.45, 5.65, 2.95, 1.32, "0.9331", "Triage ROC-AUC", TEAL, "95% CI [0.898, 0.964]", big_pt=24)
-    add_card(s8, 3.62, 5.65, 2.95, 1.32, "0.8698", "Triage Macro-F1", BLUE, "Выше Dev OOF (0.806)", big_pt=24)
+    add_card(s8, 3.62, 5.65, 2.95, 1.32, "0.8698", "Triage Macro-F1", BLUE, "Above Dev OOF (0.806)", big_pt=24)
     add_card(s8, 6.79, 5.65, 2.95, 1.32, "0.6947", "Subtype Macro-F1", NAVY, "Balanced Acc = 0.705", big_pt=24)
-    add_card(s8, 9.96, 5.65, 2.95, 1.32, "1.15%", "Malignant FRR (G=0)", CRIMSON, "2/174 (0% без анкеты)", big_pt=24)
-    set_notes(s8, "Слайд 8: Главный результат проекта — однократный слепой тест на 367 фото 231 нового пациента. На графике видно, что метрики на тесте не просели, а даже выросли по сравнению с кросс-валидацией: Triage ROC-AUC 0.9331, Triage F1 0.8698, опасные пропуски (FRR) — всего 1.15%.")
+    add_card(s8, 9.96, 5.65, 2.95, 1.32, "1.15%", "Malignant FRR (G=0)", CRIMSON, "2/174 (0% no checklist)", big_pt=24)
+    set_notes(s8, "Slide 8: Headline result — single-shot blind test on 367 photos from 231 unseen patients. Metrics held steady or improved relative to CV: Triage ROC-AUC 0.9331, Triage F1 0.8698, and malignant FRR only 1.15%.")
 
     # ------------------------------------------------------------------
     # SLIDE 9: Internal Test — Full-Width Enlarged Confusion Matrices
     # ------------------------------------------------------------------
     s9 = prs.slides.add_slide(blank)
-    add_header(s9, "Internal Test (367): Матрицы ошибок (6 подтипов и 3 зоны)", "Путаница SCC ↔ BCC внутри злокачественной группы не вредит маршрутизации (92.5% раков в Red)", 9)
+    add_header(s9, "Internal Test (367): Confusion Matrices (6 Subtypes & 3 Zones)", "SCC <-> BCC confusion stays inside the malignant group (92.5% of cancers routed to Red)", 9)
 
     add_picture_fit(s9, PROJECT_ROOT / "artifacts/evaluation/phase4_internal_test/fig2_confusion_matrices.png", 0.35, 1.08, 12.63, 5.95)
-    set_notes(s9, "Слайд 9: Крупные матрицы ошибок по 6 классам (слева) и 3 зонам триажа (справа). Основная путаница происходит между SCC и BCC — оба относятся к злокачественным и ведут в Красную зону, поэтому клиническая маршрутизация не страдает.")
+    set_notes(s9, "Slide 9: Enlarged 6-subtype (left) and 3-zone triage (right) confusion matrices. Most misclassifications occur between SCC and BCC — both map to Red, so clinical triage routing remains safe.")
 
     # ------------------------------------------------------------------
     # SLIDE 10: Visual Error Analysis — Large Readable 2x3 Gallery!
     # ------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank)
-    add_header(s10, "Internal Test (367): Визуальный разбор ошибок", "Сверху — 3 сложные меланомы (не-Red) • Снизу — ложная тревога и уверенные TP", 10)
+    add_header(s10, "Internal Test (367): Visual Error Analysis", "Top row: 3 hard non-Red melanomas • Bottom row: false alarm & confident TP", 10)
 
     add_picture_fit(s10, PROJECT_ROOT / "artifacts/visualizations/slide10_internal_errors_large6.png", 0.25, 1.08, 12.83, 6.0)
-    set_notes(s10, "Слайд 10: Крупно показываем 6 реальных примеров. В верхнем ряду — все 3 меланомы, не попавшие в Красную зону: визуально они мимикрируют под кератоз или плоский невус, и именно здесь пациента страхует опросник Глазго. Внизу — ложная тревога на атипичном кератозе и два уверенных верных обнаружения рака (P=0.99).")
+    set_notes(s10, "Slide 10: Six representative examples. Top row shows all 3 non-Red melanomas: visually they mimic benign keratosis or flat nevi, showing why the Glasgow symptom checklist is vital. Bottom row shows an atypical keratosis false alarm and two confident cancer detections (P=0.99).")
 
     # ------------------------------------------------------------------
     # SLIDE 11: External Stress-Test Stanford DDI (Unified Single Slide!)
     # ------------------------------------------------------------------
     s11 = prs.slides.add_slide(blank)
-    add_header(s11, "Внешний стресс-тест: Stanford DDI (n = 656) и фототипы FST I–VI", "Честная проверка границ применимости на чужой клинике без подгонки порогов", 11)
+    add_header(s11, "External Stress-Test: Stanford DDI (n = 656) & Phototypes FST I-VI", "Honest audit of scope boundaries on an unseen clinic without threshold retuning", 11)
 
     add_picture_fit(s11, PROJECT_ROOT / "artifacts/evaluation/phase4_external_ddi/fig1_domain_shift_progression.png", 0.25, 1.10, 6.35, 4.35)
     add_picture_fit(s11, PROJECT_ROOT / "artifacts/evaluation/phase4_external_ddi/fig2_fitzpatrick_disparity.png", 6.72, 1.10, 6.35, 4.35)
 
-    add_card(s11, 0.45, 5.62, 3.9, 1.35, "0.653 AUC", "На 6 известных классах", BLUE, "All 656 = 0.567 (48% — редкие OOD)", big_pt=22)
-    add_card(s11, 4.72, 5.62, 3.9, 1.35, "0.437 AUC", "Тёмная кожа FST V–VI", CRIMSON, "Как в Science Advances 2022 (дефицит в обучении)", big_pt=22)
-    add_card(s11, 8.98, 5.62, 3.9, 1.35, "100% / 99.4%", "Защита от FRR сработала!", TEAL, "21/21 меланом и 170/171 раков вне Green", big_pt=21)
-    set_notes(s11, "Слайд 11: Один честный слайд по внешнему стресс-тесту Stanford DDI (656 фото). AUC падает из-за 48% незнакомых редких дерматозов и дефицита тёмной кожи FST V–VI (0.437) — ровно как в оригинальной статье Стэнфорда. Но главное: 3-зонная защита удержала 100% меланом (21/21) и 99.4% всех раков (170/171, FRR=0.58%) от попадания в Зелёную зону!")
+    add_card(s11, 0.45, 5.62, 3.9, 1.35, "0.653 AUC", "Mapped 6 Known Classes", BLUE, "All 656 = 0.567 (48% rare OOD diseases)", big_pt=22)
+    add_card(s11, 4.72, 5.62, 3.9, 1.35, "0.437 AUC", "Dark Skin FST V-VI", CRIMSON, "Mirrors Science Advances 2022 (training gap)", big_pt=22)
+    add_card(s11, 8.98, 5.62, 3.9, 1.35, "100% / 99.4%", "FRR Safety Held!", TEAL, "21/21 melanomas & 170/171 cancers non-Green", big_pt=21)
+    set_notes(s11, "Slide 11: External Stanford DDI stress test (656 photos). AUC drops due to 48% rare unseen diagnoses and FST V-VI under-representation (0.437) — reproducing Stanford's Science Advances 2022 paper. Crucially, 3-zone safety kept 100% of melanomas (21/21) and 99.4% of all cancers (170/171, FRR=0.58%) out of Green!")
 
     # ------------------------------------------------------------------
     # SLIDE 12: 4-Way VLM / LLM Benchmark (Single Clean Enlarged Slide!)
     # ------------------------------------------------------------------
     s12 = prs.slides.add_slide(blank)
-    add_header(s12, "Сравнение с VLM / LLM (n = 1 023): DermaTriage vs GPT-5 и MedGemma 2", "Честный промпт describe-first на обоих слепых тестах (Internal 367 + DDI 656)", 12)
+    add_header(s12, "VLM / LLM Comparison (n = 1,023): DermaTriage vs GPT-5 & MedGemma 2", "Identical describe-first prompt across both blind tests (Internal 367 + DDI 656)", 12)
 
     add_picture_fit(s12, PROJECT_ROOT / "artifacts/evaluation/vlm_openai_gpt_5/fig1_4way_onnx_vs_gpt5_vs_medgemma_vs_gpt41mini.png", 0.25, 1.06, 12.83, 4.18)
 
     add_table(
         s12, 0.35, 5.30, 12.63, 1.78,
-        ["Модель", "Internal Sub F1", "Internal AUC", "Internal FRR", "DDI FST V–VI AUC", "DDI Mel FRR"],
+        ["Model", "Internal Sub F1", "Internal AUC", "Internal FRR", "DDI FST V-VI AUC", "DDI Mel FRR"],
         [
-            ["DermaTriage v1.0 (Наш ансамбль)", "0.6947", "0.9331", "1.15%", "0.4368 (FRR 2.1%)", "0.0% (0/21)"],
-            ["OpenAI GPT-5 (флагман, Cloud)", "0.4948", "0.8588", "3.45%", "0.5100 (FRR 60.4%)", "66.7% (14/21)"],
+            ["DermaTriage v1.0 (Our Ensemble)", "0.6947", "0.9331", "1.15%", "0.4368 (FRR 2.1%)", "0.0% (0/21)"],
+            ["OpenAI GPT-5 (flagship, Cloud)", "0.4948", "0.8588", "3.45%", "0.5100 (FRR 60.4%)", "66.7% (14/21)"],
             ["Google MedGemma 2 E4B (Local)", "0.3433", "0.7520", "9.77%", "0.6125 (OOD 0.621)", "76.2% (16/21)"],
             ["OpenAI GPT-4.1-mini (Cloud)", "0.3056", "0.6916", "1.72%", "0.5776 (FRR 31.3%)", "42.9% (9/21)"],
         ],
@@ -515,24 +515,24 @@ def build_ds13_deck() -> None:
         highlight_row=0,
         font_size=10.5,
     )
-    set_notes(s12, "Слайд 12: По идее ментора честно прогнали 3 универсальные VLM/LLM на всех 1 023 фото. На Internal Test наш ансамбль обошёл даже флагман GPT-5 (+20 п.п. Sub F1, +7.4 п.п. AUC, в 3 раза ниже FRR). А на DDI все 3 VLM/LLM провалили безопасность: даже GPT-5 упал на тёмной коже до 0.51 и отправил 14 из 21 меланом (66.7%) в Зелёную зону! Локальная MedGemma 2 обошла GPT-5 на OOD и FST V–VI.")
+    set_notes(s12, "Slide 12: 4-way zero-shot VLM/LLM benchmark across all 1,023 test photos. On Internal Test our compact CPU ensemble outperformed even OpenAI GPT-5 (+20 pp Sub F1, +7.4 pp AUC, 3x lower FRR). On DDI all 3 VLMs failed safety: GPT-5 dropped to 0.51 AUC on dark skin and sent 14/21 melanomas (66.7%) to Green! Local MedGemma 2 beat GPT-5 on OOD and FST V-VI.")
 
     # ------------------------------------------------------------------
     # SLIDE 13: Summary (Proposal Target -> Achieved) & Detailed Roadmap v2.0
     # ------------------------------------------------------------------
     s13 = prs.slides.add_slide(blank)
-    add_header(s13, "Итоги проекта (План → Факт) и направления развития v2.0", "Сверка с целевыми ориентирами Project Proposal и следующие шаги", 13)
+    add_header(s13, "Project Summary (Target -> Achieved) & v2.0 Roadmap", "Verification against Project Proposal targets and concrete next steps", 13)
 
     add_table(
         s13, 0.45, 1.14, 12.43, 3.25,
-        ["Показатель из Project Proposal", "Целевой ориентир", "Факт (Internal Test 367)"],
+        ["Project Proposal Metric", "Target", "Achieved (Internal Test 367)"],
         [
-            ["Чистая база без утечки по patient_id", "≥ 5 000 фото", "7 291 + 656 DDI (0% утечки)"],
-            ["Классификатор 1 (6 подтипов, Macro-F1)", "≥ 0.65", "0.6947 (Balanced Acc 0.705)"],
-            ["Классификатор 2 (3 зоны, Macro-F1 / AUC)", "≥ 0.70 / ≥ 0.85", "0.8698 / 0.9331"],
-            ["Опасные пропуски (Malignant Green FRR)", "≤ 3.0%", "1.15% (DDI: 0.58%, 0/21 меланом)"],
-            ["Калибровка вероятностей (ECE)", "≤ 0.05", "0.038 / 0.032 (без подгонки)"],
-            ["Сравнение с Baseline и VLM / LLM", "Прирост к Baseline", "+9.93 п.п. • сильнее OpenAI GPT-5"],
+            ["Clean dataset without patient_id leakage", ">= 5,000 photos", "7,291 + 656 DDI (0% leakage)"],
+            ["Classifier 1 (6 subtypes, Macro-F1)", ">= 0.65", "0.6947 (Balanced Acc 0.705)"],
+            ["Classifier 2 (3 zones, Macro-F1 / AUC)", ">= 0.70 / >= 0.85", "0.8698 / 0.9331"],
+            ["Dangerous misses (Malignant Green FRR)", "<= 3.0%", "1.15% (DDI: 0.58%, 0/21 melanomas)"],
+            ["Probability calibration (ECE)", "<= 0.05", "0.038 / 0.032 (untuned)"],
+            ["Gain vs Baseline and VLM / LLM", "Improve over Baseline", "+9.93 pp • outperforms OpenAI GPT-5"],
         ],
         col_widths=[5.20, 2.75, 4.48],
         highlight_row=2,
@@ -541,7 +541,7 @@ def build_ds13_deck() -> None:
 
     lbl = s13.shapes.add_textbox(Inches(0.45), Inches(4.52), Inches(12.4), Inches(0.36))
     lp = lbl.text_frame.paragraphs[0]
-    lp.text = "Направления развития (v2.0):"
+    lp.text = "v2.0 Development Roadmap:"
     lp.font.name = FONT_MAIN
     lp.font.size = Pt(14)
     lp.font.bold = True
@@ -549,27 +549,27 @@ def build_ds13_deck() -> None:
 
     roadmap_cards = [
         (
-            "1. Данные и справедливость",
+            "1. Data & Equity",
             CRIMSON,
             [
-                "Добор тёмных фототипов (FST V–VI) и редких дерматозов (устранение Domain Shift).",
-                "Переобучение без ISIC MILK (CC BY-NC) на чистом CC-BY пуле для коммерции.",
+                "Expand dark phototypes (FST V-VI) and rare dermatoses to close Domain Shift.",
+                "Retrain without ISIC MILK (CC BY-NC) on a permissive CC-BY pool for commercial readiness.",
             ],
         ),
         (
-            "2. Локальный гибрид ONNX + VLM",
+            "2. Local Hybrid ONNX + VLM",
             BLUE,
             [
-                "Калиброванный ONNX остаётся ядром безопасного триажа (FRR ~1%, 110 мс).",
-                "Локальная MedGemma 2 добавляется как приватный слой OOD и диалога без облака.",
+                "Keep calibrated ONNX as the safe triage core (FRR ~1%, 110 ms CPU).",
+                "Add local MedGemma 2 as a private OOD and dialogue layer with zero cloud upload.",
             ],
         ),
         (
-            "3. Динамика (t₁ → t₂) и Skin Map",
+            "3. Longitudinal (t1 -> t2) & Skin Map",
             TEAL,
             [
-                "Сравнение парных фото очага во времени (рост/изменение — критерий E в ABCDE).",
-                "Многоочаговый скрининг «гадкого утёнка» и фильтр k-NN внутри зоны риска.",
+                "Compare paired lesion photos over time (evolution — criterion E in ABCDE).",
+                "Multi-lesion 'Ugly Duckling' screening and risk-zone-filtered k-NN.",
             ],
         ),
     ]
@@ -607,7 +607,7 @@ def build_ds13_deck() -> None:
             pb.font.size = Pt(10.5)
             pb.font.color.rgb = DARK_TXT
 
-    set_notes(s13, "Слайд 13: Подводим итог строго по целевым ориентирам из Project Proposal — все ключевые показатели достигнуты или перевыполнены на слепых тестах. Внизу — 3 конкретных и реалистичных направления развития в v2.0. Спасибо за внимание, готов к вопросам!")
+    set_notes(s13, "Slide 13: Summary strictly mapped to Project Proposal targets — every primary objective was met or exceeded on blind tests. Bottom shows 3 concrete v2.0 directions. Thank you for your attention — happy to take questions!")
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))

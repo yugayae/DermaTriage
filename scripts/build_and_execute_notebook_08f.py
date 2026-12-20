@@ -44,19 +44,19 @@ def main() -> None:
 
     nb.cells.append(
         new_markdown_cell(
-            "# 08f. `Personal Skin Map` (Вариант А: `Multi-ROI Top-K` + «гадкий утёнок» на реальных пациентах) и `Adaptive Capture Advisor`\n\n"
-            "В данной тетрадке валидируются две прикладные доработки (`Stage 3.5d`), внедрённые поверх замороженного ансамбля `model.onnx` **без переобучения и при `0%` утечки отложенных тестов `Internal Test (367)` и `Stanford DDI (656)`**:\n\n"
-            "1. **Проверка «симптома гадкого утёнка» (`Ugly Duckling Sign`) на 100% реальных пациентах `Dev Pool`** (`189` пациентов с `≥ 3` очагами и `62` смешанных пациента с одновременным наличием доброкачественных и злокачественных образований, включая хрестоматийный случай **`IP_4689093`**: `5 benign + 1 malignant`).\n"
-            "2. **Контролируемый бенчмарк `Multi-ROI Top-K` с NMS + стресс-тест на реальные артефакты (точка от синей ручки и тёмная линейная складка локтя):** измеряем `ROI Recall@1 / @3 / @4` и частоту ложных захватов чернил/складки после усиления фильтра цветности `CIE L*a*b*` и геометрии компактности.\n"
-            "3. **Галерея реальных высокоразрешающих фото `Dev Pool` (`≥ 1000×1000`):** визуализация выделения нескольких компактных очагов (`#1, #2, #3, #4`) без синтетики.\n"
-            "4. **Бенчмарк `Adaptive Capture Advisor` (`n = 100`):** точность выявления размытия, недоэкспозиции, бликов/пересвета и дальнего плана против доли ложных тревог на чистых качественных фото."
+            "# 08f. `Personal Skin Map` (Option A: `Multi-ROI Top-K` + Real-Patient 'Ugly Duckling') & `Adaptive Capture Advisor`\n\n"
+            "This notebook validates two applied upgrades (`Stage 3.5d`) layered on top of the frozen `model.onnx` ensemble **with zero retraining and `0%` contact with held-out `Internal Test (367)` and `Stanford DDI (656)`**:\n\n"
+            "1. **Validating the 'Ugly Duckling Sign' on 100% real `Dev Pool` patients** (`189` patients with `>= 3` lesions and `62` mixed patients presenting both benign and malignant lesions, including textbook case **`IP_4689093`**: `5 benign + 1 malignant`).\n"
+            "2. **Controlled `Multi-ROI Top-K` + NMS benchmark & artifact stress test (blue pen dot and dark linear elbow crease):** evaluates `ROI Recall@1 / @3 / @4` and false-capture rates for ink/creases after strengthening the `CIE L*a*b*` chromaticity filter and compactness geometry.\n"
+            "3. **Real High-Resolution `Dev Pool` Gallery (`>= 1000x1000`):** visualizes multi-lesion detection (`#1, #2, #3, #4`) on real panoramic photographs without synthetic overlays.\n"
+            "4. **`Adaptive Capture Advisor` Benchmark (`n = 100`):** detection rates for blur, underexposure, glare/overexposure, and distant framing versus false-alarm rate on clean high-quality photos."
         )
     )
 
     # Section 1: Real Patient Ugly Duckling
     nb.cells.append(
         new_markdown_cell(
-            "## 1. Реальные многоочаговые пациенты `Dev Pool`: `Personal Outlier Score (1920D)` («Гадкий утёнок»)"
+            "## 1. Real Multi-Lesion `Dev Pool` Patients: `Personal Outlier Score (1920D)` ('Ugly Duckling')"
         )
     )
     ud = s08f["real_patient_ugly_duckling"]
@@ -87,7 +87,7 @@ def main() -> None:
     # Section 2: Multi-ROI + Ink & Crease Stress Test
     nb.cells.append(
         new_markdown_cell(
-            "## 2. Контролируемый тест `Multi-ROI Top-K` (с NMS) и устойчивость к точке от синей ручки и складке локтя"
+            "## 2. Controlled `Multi-ROI Top-K` (NMS) Test & Robustness to Blue Pen Marks and Skin Creases"
         )
     )
     c2 = new_code_cell(
@@ -104,7 +104,7 @@ def main() -> None:
     # Section 3: Real High-Res Wide-Field Gallery
     nb.cells.append(
         new_markdown_cell(
-            "## 3. Галерея реальных высокоразрешающих снимков `Dev Pool`: многоочаговая локализация (`#1..#4`)"
+            "## 3. Real High-Resolution `Dev Pool` Gallery: Multi-Lesion Localization (`#1..#4`)"
         )
     )
     c3 = new_code_cell(
@@ -121,7 +121,7 @@ def main() -> None:
     # Section 4: Adaptive Capture Benchmark
     nb.cells.append(
         new_markdown_cell(
-            "## 4. Бенчмарк `Adaptive Capture Advisor`: выявление брака съёмки против ложных тревог на чистых фото"
+            "## 4. `Adaptive Capture Advisor` Benchmark: Degradation Detection vs Clean-Photo False Alarms"
         )
     )
     c4 = new_code_cell(

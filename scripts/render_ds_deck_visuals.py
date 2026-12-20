@@ -53,7 +53,7 @@ def build_slide7_localizer_visual() -> None:
     rect = patches.Rectangle((x0, y0), x1 - x0, y1 - y0, linewidth=3.4, edgecolor="#00E676", facecolor="none")
     ax.add_patch(rect)
     ax.set_title(
-        f"1. ДО: Снимок издалека ({w}×{h})\nОчаг занимает < 1% площади кадра",
+        f"1. BEFORE: Distant Shot ({w}x{h})\nLesion occupies < 1% of frame area",
         fontsize=11.5, fontweight="bold", color="#0F2942", pad=8,
     )
     ax.axis("off")
@@ -69,7 +69,7 @@ def build_slide7_localizer_visual() -> None:
     ax.imshow(overlay)
     ax.add_patch(patches.Rectangle((x0, y0), x1 - x0, y1 - y0, linewidth=3.0, edgecolor="white", linestyle="--", facecolor="none"))
     ax.set_title(
-        "2. Поиск очага (Патч-Локализатор)\nDINOv2 + контраст здоровой кожи",
+        "2. Lesion Search (Patch Localizer)\nDINOv2 + healthy-skin contrast",
         fontsize=11.5, fontweight="bold", color="#1D4ED8", pad=8,
     )
     ax.axis("off")
@@ -81,7 +81,7 @@ def build_slide7_localizer_visual() -> None:
         sp.set_edgecolor("#00C853")
         sp.set_linewidth(3.5)
     ax.set_title(
-        f"3. ПОСЛЕ: Авто-кроп (+25% отступ)\nПриближение ×{zoom_x:.1f} → текстура видна!",
+        f"3. AFTER: Auto-Crop (+25% padding)\nZoom x{zoom_x:.1f} -> texture visible!",
         fontsize=11.5, fontweight="bold", color="#0F766E", pad=8,
     )
     ax.set_xticks([])
@@ -105,13 +105,13 @@ def build_slide10_large6_gallery() -> None:
     tp_bcc = tp_mal[tp_mal["true_subtype"] == "bcc"].head(1)
 
     selected = [
-        ("Сложная меланома (не-Red)", r, "#B91C1C") for _, r in hard_mel.iterrows()
+        ("Hard Melanoma (non-Red)", r, "#B91C1C") for _, r in hard_mel.iterrows()
     ] + [
-        ("Ложная тревога (FP → Red)", r, "#B45309") for _, r in fp_ben.iterrows()
+        ("False Alarm (FP -> Red)", r, "#B45309") for _, r in fp_ben.iterrows()
     ] + [
-        ("Уверенный TP (Меланома)", r, "#0F766E") for _, r in tp_mel.iterrows()
+        ("Confident TP (Melanoma)", r, "#0F766E") for _, r in tp_mel.iterrows()
     ] + [
-        ("Уверенный TP (Базалиома)", r, "#0F766E") for _, r in tp_bcc.iterrows()
+        ("Confident TP (BCC)", r, "#0F766E") for _, r in tp_bcc.iterrows()
     ]
 
     fig, axes = plt.subplots(2, 3, figsize=(13.8, 6.2), dpi=220)
@@ -126,7 +126,7 @@ def build_slide10_large6_gallery() -> None:
         z = str(row["triage_zone"]).upper()
         pm = float(row["prob_malignant"])
         ax.set_title(
-            f"{tag}\nИстина: {t_sub} | Модель: {p_sub} ({z}, P={pm:.2f})",
+            f"{tag}\nTrue: {t_sub} | Pred: {p_sub} ({z}, P={pm:.2f})",
             fontsize=9.6, fontweight="bold", color=col, pad=6,
         )
         ax.axis("off")

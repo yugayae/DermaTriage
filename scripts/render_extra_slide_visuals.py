@@ -32,12 +32,12 @@ def build_slide5_funnel() -> None:
     # Left: Horizontal cleaning funnel
     ax_l.set_facecolor("#F8FAFC")
     stages = [
-        ("Исходные кандидаты\n(до аудита)", 9106, "#64748B", "9 106"),
-        ("После удаления SFS\n(Fitzpatrick17k, −595)", 8511, "#0284C7", "8 511"),
-        ("После удаления unmapped\n(ISIC шум, −1 220)", 7291, C_BLUE, "7 291"),
-        ("Dev Pool (5-Fold CV)\nстрого по patient_id", 6924, C_TEAL, "6 924"),
-        ("Internal Test (слепой)\n231 новый пациент", 367, C_AMBER, "367"),
-        ("Stanford DDI (внешний)\nFST I–VI + 315 OOD", 656, C_RED, "656"),
+        ("Raw Candidates\n(pre-audit)", 9106, "#64748B", "9,106"),
+        ("After Removing SFS\n(Fitzpatrick17k, -595)", 8511, "#0284C7", "8,511"),
+        ("After Removing Unmapped\n(ISIC noise, -1,220)", 7291, C_BLUE, "7,291"),
+        ("Dev Pool (5-Fold CV)\nstrictly by patient_id", 6924, C_TEAL, "6,924"),
+        ("Internal Test (blind)\n231 unseen patients", 367, C_AMBER, "367"),
+        ("Stanford DDI (external)\nFST I-VI + 315 OOD", 656, C_RED, "656"),
     ]
     y = np.arange(len(stages))[::-1]
     vals = [s[1] for s in stages]
@@ -50,8 +50,8 @@ def build_slide5_funnel() -> None:
     ax_l.set_yticks(y)
     ax_l.set_yticklabels(lbls, fontsize=8.8, fontweight="bold", color=C_NAVY)
     ax_l.set_xlim(0, 10800)
-    ax_l.set_xlabel("Количество клинических снимков", fontsize=9, color=C_SLATE)
-    ax_l.set_title("Воронка очистки данных и 0% утечки пациентов", fontsize=11, fontweight="bold", color=C_NAVY, pad=10)
+    ax_l.set_xlabel("Number of clinical photographs", fontsize=9, color=C_SLATE)
+    ax_l.set_title("Data Cleaning Funnel & 0% Patient Leakage", fontsize=11, fontweight="bold", color=C_NAVY, pad=10)
     ax_l.grid(axis="x", alpha=0.25)
     for sp in ("top", "right"):
         ax_l.spines[sp].set_visible(False)
@@ -60,19 +60,19 @@ def build_slide5_funnel() -> None:
     ax_r.set_facecolor("#F8FAFC")
     ds_names = ["ISIC MILK\n(CC BY-NC)", "PAD-UFES-20\n(CC BY 4.0)", "Stanford DDI\n(CC BY-NC)", "MED-NODE\n(UMCG)", "ISIC Clinical\n(CC0/CC BY)"]
     ds_counts = [4744, 2298, 656, 170, 79]
-    ds_roles = ["Только Train/CV", "Dev + Test + k-NN", "Только External Test", "Dev + Test", "Dev + Test + k-NN"]
+    ds_roles = ["Train/CV Only", "Dev + Test + k-NN", "External Test Only", "Dev + Test", "Dev + Test + k-NN"]
     ds_cols = ["#3B82F6", C_TEAL, C_RED, "#6366F1", "#10B981"]
 
     yr = np.arange(len(ds_names))[::-1]
     bars2 = ax_r.barh(yr, ds_counts, height=0.58, color=ds_cols, alpha=0.92)
     for b, cnt, role in zip(bars2, ds_counts, ds_roles):
-        ax_r.text(b.get_width() + 90, b.get_y() + b.get_height() / 2, f"{cnt:,}  •  {role}".replace(",", " "),
+        ax_r.text(b.get_width() + 90, b.get_y() + b.get_height() / 2, f"{cnt:,}  •  {role}",
                   va="center", ha="left", fontsize=8.4, fontweight="bold", color=C_NAVY)
     ax_r.set_yticks(yr)
     ax_r.set_yticklabels(ds_names, fontsize=8.6, fontweight="bold", color=C_NAVY)
     ax_r.set_xlim(0, 7600)
-    ax_r.set_xlabel("Снимки в финальной базе", fontsize=9, color=C_SLATE)
-    ax_r.set_title("5 открытых источников и их роль в системе", fontsize=11, fontweight="bold", color=C_NAVY, pad=10)
+    ax_r.set_xlabel("Images in final cohort", fontsize=9, color=C_SLATE)
+    ax_r.set_title("5 Public Sources & Their System Roles", fontsize=11, fontweight="bold", color=C_NAVY, pad=10)
     ax_r.grid(axis="x", alpha=0.25)
     for sp in ("top", "right"):
         ax_r.spines[sp].set_visible(False)
@@ -94,7 +94,7 @@ def build_slide6_progression() -> None:
         "DINOv2-Small\n(Optuna FT)",
         "Swin-Tiny\n(Optuna FT)",
         "ConvNeXt-Tiny\n(Optuna FT)",
-        "Ансамбль (3×)\nDev Pool (6 924)",
+        "Ensemble (3x)\nDev Pool (6,924)",
     ]
     sub_f1 = [0.5905, 0.6000, 0.6562, 0.6590, 0.6682, 0.6898]
     tri_auc = [0.8823, 0.8878, 0.9097, 0.9089, 0.9054, 0.9216]
@@ -104,14 +104,14 @@ def build_slide6_progression() -> None:
     ax1.set_facecolor("#F8FAFC")
     bars = ax1.barh(y, sub_f1, height=0.60, color=cols, alpha=0.95)
     for i, (b, v) in enumerate(zip(bars, sub_f1)):
-        extra = "  (+9.93 п.п.)" if i == 5 else ""
+        extra = "  (+9.93 pp)" if i == 5 else ""
         ax1.text(v + 0.004, b.get_y() + b.get_height() / 2, f"{v:.4f}{extra}", va="center", ha="left",
                  fontsize=9.4, fontweight="bold", color=C_NAVY)
     ax1.set_yticks(y)
     ax1.set_yticklabels(models, fontsize=9.2, fontweight="bold", color=C_NAVY)
     ax1.set_xlim(0.50, 0.785)
-    ax1.set_xlabel("Subtype Macro-F1 (6 классов, 5-Fold OOF на n = 6 924)", fontsize=9.5, color=C_SLATE)
-    ax1.set_title("Рост 6-классовой точности: Baseline → Ансамбль", fontsize=11.5, fontweight="bold", color=C_NAVY, pad=10)
+    ax1.set_xlabel("Subtype Macro-F1 (6 classes, 5-Fold OOF on n = 6,924)", fontsize=9.5, color=C_SLATE)
+    ax1.set_title("6-Class Accuracy Progression: Baseline -> Ensemble", fontsize=11.5, fontweight="bold", color=C_NAVY, pad=10)
     ax1.grid(axis="x", alpha=0.25)
     for sp in ("top", "right"):
         ax1.spines[sp].set_visible(False)
@@ -123,8 +123,8 @@ def build_slide6_progression() -> None:
     ax2.set_yticks(y)
     ax2.set_yticklabels([""] * len(models))
     ax2.set_xlim(0.872, 0.942)
-    ax2.set_xlabel("Triage ROC-AUC (5-Fold OOF на n = 6 924)", fontsize=9.5, color=C_SLATE)
-    ax2.set_title("Рост Triage ROC-AUC (0.882 → 0.922)", fontsize=11.5, fontweight="bold", color=C_NAVY, pad=10)
+    ax2.set_xlabel("Triage ROC-AUC (5-Fold OOF on n = 6,924)", fontsize=9.5, color=C_SLATE)
+    ax2.set_title("Triage ROC-AUC Progression (0.882 -> 0.922)", fontsize=11.5, fontweight="bold", color=C_NAVY, pad=10)
     ax2.grid(alpha=0.25)
     for sp in ("top", "right"):
         ax2.spines[sp].set_visible(False)
@@ -157,7 +157,7 @@ def build_slide8_generalization_clean2() -> None:
 
     x = np.arange(len(metrics))
     w = 0.34
-    b1 = ax.bar(x - w / 2, dev_vals, width=w, color="#94A3B8", edgecolor="#64748B", linewidth=0.9, label="Dev Pool 5-Fold OOF (n = 6 924)")
+    b1 = ax.bar(x - w / 2, dev_vals, width=w, color="#94A3B8", edgecolor="#64748B", linewidth=0.9, label="Dev Pool 5-Fold OOF (n = 6,924)")
     b2 = ax.bar(
         x + w / 2,
         test_vals,
@@ -168,7 +168,7 @@ def build_slide8_generalization_clean2() -> None:
         yerr=[yerr_low, yerr_high],
         capsize=5,
         error_kw={"elinewidth": 1.6, "ecolor": C_NAVY},
-        label="Слепой Internal Test (n = 367, 95% CI)",
+        label="Blind Internal Test (n = 367, 95% CI)",
     )
 
     for bar, v in zip(b1, dev_vals):
@@ -179,8 +179,8 @@ def build_slide8_generalization_clean2() -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(metrics, fontsize=10.5, fontweight="bold", color=C_NAVY)
     ax.set_ylim(0.40, 1.08)
-    ax.set_ylabel("Значение метрики", fontsize=10.5, fontweight="bold", color=C_SLATE)
-    ax.set_title("Обобщающая способность: Dev Pool 5-Fold OOF vs Слепой Internal Test (n = 367)", fontsize=12.5, fontweight="bold", color=C_NAVY, pad=12)
+    ax.set_ylabel("Metric Value", fontsize=10.5, fontweight="bold", color=C_SLATE)
+    ax.set_title("Generalization Performance: Dev Pool 5-Fold OOF vs Blind Internal Test (n = 367)", fontsize=12.5, fontweight="bold", color=C_NAVY, pad=12)
     ax.grid(axis="y", alpha=0.25)
     ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=10)
     for sp in ("top", "right"):

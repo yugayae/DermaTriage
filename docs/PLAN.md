@@ -1,61 +1,61 @@
-# DermaTriage (v1.0): План разработки и протокол доказательности
+# DermaTriage (v1.0): Development Plan & Reproducibility Protocol
 
-**Дата утверждения:** 2026-11-21  
-**Версия проекта:** `v1.0` (первая версия системы)
-
----
-
-## 1. Правила ведения экспериментов и продакшена
-1. Каждый эксперимент обязан сохранять на диск: конфиг, сид(ы), веса (`.pt`/`.onnx`) и пообъектные предсказания (`predictions.csv` на `Val` и `Test`).
-2. Никаких ручных таблиц и пересчётов без первичных CSV-артефактов.
-3. В продакшен-API попадает **ровно та модель**, которая прошла `Internal Test` и `External Test`.
+**Approval Date:** 2026-11-21  
+**Project Version:** `v1.0` (initial system release)
 
 ---
 
-## 2. Данные и протокол разбиения (Zero Leakage)
-
-### 2.1. Отобранные датасеты в `data/raw/`
-1. **`PAD-UFES-20`** (`2 298` снимков, `CC BY 4.0`) — 1 373 пациента; смартфоны; `ack`: 730, `bcc`: 845, `nev`: 244, `sek`: 235, `scc`: 192, `mel`: 52.
-2. **`ISIC Clinical Close-up`** (`79` целевых снимков, `CC-0`/`CC-BY`) — `bcc`: 29, `mel`: 20, `nev`: 15, `scc`: 15 с `patient_id`.
-3. **`MED-NODE`** (`170` снимков, `research_ok`) — 170 пациентов; `mel`: 70, `nev`: 100.
-4. **`ISIC MILK`** (`4 744` снимка, `CC-BY-NC`) — только 6 классов (`bcc`: 2 522, `nev`: 755, `scc`: 491, `mel`: 450, `sek`: 403, `ack`: 123); без `patient_id`, используется строго в `Dev Pool`.
-5. **`Stanford DDI`** (`656` снимков, `CC BY-NC 4.0`) — 171 злокачественное (в т.ч. **21 меланома**), 481 доброкачественное, 4 предрака; фототипы кожи FST I–VI.
-
-### 2.2. Схема сплитов
-1. **`Internal Test` (`367` снимков, ~15% пациентов из `PAD-UFES-20 + ISIC Clinical + MED-NODE`):** выделен через `StratifiedGroupKFold` строго по `patient_id` (0% утечки).
-2. **`Dev Pool` (`6 924` снимка):** оставшиеся 85% пациентов + `ISIC MILK`, размечены на 5 фолдов `StratifiedGroupKFold` для подбора модели, лосса, аугментаций и порогов.
-3. **`External Test` (`656` снимков `Stanford DDI`):** полностью заблокирован до финальной оценки (1 прогон в конце с расчётом 95% ДИ и разбивкой по фототипам `FST I–II`, `III–IV`, `V–VI`).
+## 1. Experimentation & Production Governance Rules
+1. Every experiment must persist its configuration, random seed(s), model weights (`.pt`/`.onnx`), and per-sample predictions (`predictions.csv` on `Val` and `Test`) to disk.
+2. No manual transcription tables or ad-hoc recalculations without backing primary CSV artifacts.
+3. The **exact model artifact** evaluated on `Internal Test` and `External Test` is the one deployed to the production API (`Evaluated Artifact == Deployed Artifact`).
 
 ---
 
-## 3. Архитектура системы (Гибридный подход)
-1. **Визуальная Multi-Task нейросеть (`ONNX Runtime` на CPU):**
-   - **Классификатор 1 (6 подтипов):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev`.
-   - **Классификатор 2 (3 зоны триажа):** `Malignant` (`mel`, `bcc`, `scc`), `Precancer` (`ack`), `Benign` (`nev`, `sek`).
-   - **Выход `embedding`:** L2-нормализованный вектор для поиска **3 похожих случаев** (`k-NN`).
-2. **Модуль клинических правил (Шкала Глазго, NICE NG12):**
-   - Независимая оценка динамики и симптомов (рост, изменение формы/цвета, кровоточивость, зуд; порог $\ge 3$ балла).
-   - Объединение с `Классификатором 2` через детерминированную матрицу решений (`Красная / Жёлтая / Зелёная` зона) без подмешивания синтетических анкет в веса нейросети.
-3. **PDF-памятка (`Zero Anchoring`)** для очного визита к врачу.
+## 2. Datasets & Zero-Leakage Splitting Protocol
+
+### 2.1. Selected Datasets in `data/raw/`
+1. **`PAD-UFES-20`** (`2,298` images, `CC BY 4.0`) — 1,373 patients; smartphone clinical photos; `ack`: 730, `bcc`: 845, `nev`: 244, `sek`: 235, `scc`: 192, `mel`: 52.
+2. **`ISIC Clinical Close-up`** (`79` target-class images, `CC-0`/`CC-BY`) — `bcc`: 29, `mel`: 20, `nev`: 15, `scc`: 15 with `patient_id`.
+3. **`MED-NODE`** (`170` images, `research_ok`) — 170 patients; `mel`: 70, `nev`: 100.
+4. **`ISIC MILK`** (`4,744` images, `CC-BY-NC`) — 6 target classes only (`bcc`: 2,522, `nev`: 755, `scc`: 491, `mel`: 450, `sek`: 403, `ack`: 123); lacks `patient_id` and is restricted strictly to `Dev Pool`.
+5. **`Stanford DDI`** (`656` images, `CC BY-NC 4.0`) — 171 malignant (including **21 melanomas**), 481 benign, 4 precancer; Fitzpatrick skin phototypes `FST I–VI`.
+
+### 2.2. Split Scheme
+1. **`Internal Test` (`367` images, ~15% of patients from `PAD-UFES-20 + ISIC Clinical + MED-NODE`):** partitioned via `StratifiedGroupKFold` strictly by `patient_id` (0% leakage).
+2. **`Dev Pool` (`6,924` images):** remaining 85% of patients + `ISIC MILK`, partitioned into 5 `StratifiedGroupKFold` folds for model selection, loss/augmentation ablations, and threshold calibration.
+3. **`External Test` (`656` `Stanford DDI` images):** completely locked until final evaluation (single blind pass at the end with 95% CIs and breakdown across skin phototypes `FST I–II`, `III–IV`, `V–VI`).
 
 ---
 
-## 4. Детальная разбивка Phase 2 (Обучение моделей и подбор гиперпараметров)
+## 3. System Architecture (Hybrid Approach)
+1. **Visual Multi-Task Neural Network (`ONNX Runtime` on CPU):**
+   - **Classifier 1 (6 subtypes):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev`.
+   - **Classifier 2 (3 triage zones):** `Malignant` (`mel`, `bcc`, `scc`), `Precancer` (`ack`), `Benign` (`nev`, `sek`).
+   - **Embedding output (`embedding`):** L2-normalized feature vector for retrieving **Top-3 visually similar verified cases** (`k-NN`).
+2. **Clinical Rules Module (Glasgow 7-Point Checklist, NICE NG12):**
+   - Independent assessment of lesion dynamics and symptoms (growth, shape/color change, bleeding, itching; referral threshold $\ge 3$ points).
+   - Combined with `Classifier 2` via a deterministic decision matrix (`Red / Yellow / Green` zone) without leaking synthetic questionnaire answers into neural network weights.
+3. **Clinician Encounter Memo PDF (`Zero Anchoring`)** for in-person dermatology consultations.
 
-| Этап | Название | Содержание и артефакты |
+---
+
+## 4. Detailed Phase 2 Roadmap (Model Training & Hyperparameter Tuning)
+
+| Stage | Name | Scope & Artifacts |
 |---|---|---|
-| **2.1** | **Инфраструктура обучения (`ml/`)** | Единый Multi-Task пайплайн (`Классификатор 1: 6 подтипов` + `Классификатор 2: 3 зоны` + `L2-embedding`), AMP на RTX 3060, автосохранение `config.json`, весов `.pt`, `oof_predictions.csv`, `oof_embeddings.npz` и `metrics.json` (включая разбивку по источникам). Smoke-тест (1 эпоха). |
-| **2.2** | **Официальный `Baseline`** | `EfficientNet-B0` (`Fine-Tuning`, `Cross-Entropy`, базовые аугментации) на `5-Fold CV`. Тетрадки `notebooks/05a_baseline_effnet_b0.ipynb` и `notebooks/05b_cache320_vs_raw_verification.ipynb`. |
-| **2.3** | **Абляция лоссов и аугментаций** | Сравнение `Cross-Entropy` vs `Weighted CE` vs `Focal Loss` + базовые vs усиленные аугментации на `Baseline`. Тетрадка `notebooks/05c_loss_and_augmentation_ablation.ipynb`. |
-| **2.4a** | **Скрининг `5 бэкбонов × 3 режима` и абляция `Linear vs MLP`** | Сравнение `FE` vs `Partial FT` vs `Full FT` для 5 моделей (15 прогонов, `notebooks/06a_backbone_regimes_linear_head.ipynb`) + контролируемая абляция `Linear Head` против нелинейных `MLP`-голов со скрытыми слоями (`notebooks/06b_mlp_head_experiments.ipynb`, `notebooks/06c_linear_vs_mlp_head_comparison.ipynb`). |
-| **2.4b** | **`Optuna` для всех 5 бэкбонов** | Индивидуальный подбор гиперпараметров (`lr`, `backbone_lr_mult`, `weight_decay`, `dropout`, `loss_type`, `lambda_triage`) для всех 5 моделей (`Full FT`, до 15 триалов, `enqueue_trial`, `MedianPruner`). |
-| **2.4c** | **`5-Fold CV` с лучшими гиперпараметрами** | Полный прогон всех 5 моделей на `5-Fold CV` с найденными `Optuna` параметрами + сохранение `oof_embeddings.npz` (`notebooks/06d_optuna_and_5fold_single_models.ipynb`). |
-| **2.5** | **Теория Fusion (10 пар + 10 троек)** | Проверка всех $C_5^2 = 10$ пар и $C_5^3 = 10$ троек по `5-Fold OOF` + замер CPU-скорости → выбор финального победителя `v1.0` (`notebooks/06e_ensemble_fusion_and_cpu_latency.ipynb`). |
-| **2.6** | **Калибровка, пороги и статистический/геометрический аудит** | `Temperature Scaling` (`ECE`), выбор и заморозка порогов триажа (`notebooks/07a_temperature_scaling_and_thresholds.ipynb`), `Domain Classifier Probe`, абляция `NO-MILK` и парный `Cluster Bootstrap` (`notebooks/07b_statistical_and_domain_audit.ipynb`), а также read-only аудит `1920D`-эмбеддингов (`PCA`, `LDA`, `t-SNE`, `UMAP`, `K-Means` `ARI/NMI/Silhouette` в `notebooks/07c_embedding_space_and_clustering_audit.ipynb`). |
+| **2.1** | **Training Infrastructure (`ml/`)** | Unified Multi-Task pipeline (`Classifier 1: 6 subtypes` + `Classifier 2: 3 zones` + `L2-embedding`), AMP on RTX 3060, auto-saving `config.json`, `.pt` weights, `oof_predictions.csv`, `oof_embeddings.npz`, and `metrics.json` (including per-source breakdown). Smoke test (1 epoch). |
+| **2.2** | **Official `Baseline`** | `EfficientNet-B0` (`Fine-Tuning`, `Cross-Entropy`, basic augmentations) on `5-Fold CV`. Notebooks `notebooks/05a_baseline_effnet_b0.ipynb` and `notebooks/05b_cache320_vs_raw_verification.ipynb`. |
+| **2.3** | **Loss & Augmentation Ablation** | Controlled comparison of `Cross-Entropy` vs `Weighted CE` vs `Focal Loss` + basic vs strong augmentations on `Baseline`. Notebook `notebooks/05c_loss_and_augmentation_ablation.ipynb`. |
+| **2.4a** | **Screening `5 Backbones × 3 Regimes` & `Linear vs MLP` Ablation** | Comparing `FE` vs `Partial FT` vs `Full FT` across 5 models (15 runs, `notebooks/06a_backbone_regimes_linear_head.ipynb`) + controlled ablation of `Linear Head` vs nonlinear `MLP` heads with hidden layers (`notebooks/06b_mlp_head_experiments.ipynb`, `notebooks/06c_linear_vs_mlp_head_comparison.ipynb`). |
+| **2.4b** | **`Optuna` Tuning for All 5 Backbones** | Per-backbone hyperparameter optimization (`lr`, `backbone_lr_mult`, `weight_decay`, `dropout`, `loss_type`, `lambda_triage`) across all 5 models (`Full FT`, up to 15 trials, `enqueue_trial`, `MedianPruner`). |
+| **2.4c** | **`5-Fold CV` with Optimal Hyperparameters** | Full `5-Fold CV` across all 5 models using `Optuna`-tuned parameters + persisting `oof_embeddings.npz` (`notebooks/06d_optuna_and_5fold_single_models.ipynb`). |
+| **2.5** | **Fusion Matrix (10 Pairs + 10 Triples)** | Exhaustive evaluation of all $C_5^2 = 10$ pairs and $C_5^3 = 10$ triples on `5-Fold OOF` + CPU latency benchmarking → selection of the `v1.0` ensemble winner (`notebooks/06e_ensemble_fusion_and_cpu_latency.ipynb`). |
+| **2.6** | **Calibration, Thresholds & Statistical/Geometric Audit** | `Temperature Scaling` (`ECE`), clinical threshold selection and freeze (`notebooks/07a_temperature_scaling_and_thresholds.ipynb`), `Domain Classifier Probe`, `NO-MILK` ablation and paired `Cluster Bootstrap` (`notebooks/07b_statistical_and_domain_audit.ipynb`), plus read-only `1920D` embedding space audit (`PCA`, `LDA`, `t-SNE`, `UMAP`, `K-Means` `ARI/NMI/Silhouette` in `notebooks/07c_embedding_space_and_clustering_audit.ipynb`). |
 
-### 4.1. Инженерная оптимизация ввода-вывода (`data/cache_320/`)
-На первом smoke-тесте Этапа 2.1 (`efficientnet_b0`, `Fold 0`, `num_workers=0`) 1 эпоха заняла `198.6 сек` из-за повторного декодирования тяжёлых оригиналов (`2000–3000 px`) со съёмного диска `F:\`. Для устранения узкого места CPU/I/O:
-- Исходные снимки в `data/raw/` остаются **100% неизменными**.
-- Скриптом `scripts/build_image_cache.py` однократно создаётся кэш уменьшенных копий **`320×320`** (`LANCZOS`, `JPEG quality=95`) для `Dev Pool` в `data/cache_320/` (исключён из git) + включается многопоточная загрузка (`num_workers=4`, `persistent_workers=True`).
-- Запас `320×320` над входом моделей `224×224` (~43% по каждой стороне) сохраняет качество при `RandomResizedCrop` и поворотах.
-- Финальная оценка на `Internal Test` и `External Test (Stanford DDI)` (Phase 4), а также продакшен-инференс всегда работают **напрямую с оригиналами**.
+### 4.1. I/O Engineering Optimization (`data/cache_320/`)
+During the initial Stage 2.1 smoke test (`efficientnet_b0`, `Fold 0`, `num_workers=0`), a single epoch took `198.6 s` due to repeated decoding of high-resolution originals (`2000–3000 px`) from external drive `F:\`. To eliminate this CPU/I/O bottleneck:
+- Raw originals in `data/raw/` remain **100% immutable**.
+- `scripts/build_image_cache.py` builds a one-time **`320×320`** downscaled cache (`LANCZOS`, `JPEG quality=95`) for `Dev Pool` in `data/cache_320/` (git-ignored), paired with multi-worker data loading (`num_workers=4`, `persistent_workers=True`).
+- The `320×320` headroom over the `224×224` network input (~43% per side) preserves visual fidelity under `RandomResizedCrop` and rotations.
+- Final evaluation on `Internal Test` and `External Test (Stanford DDI)` (Phase 4), as well as production inference, always operate **directly on raw originals**.

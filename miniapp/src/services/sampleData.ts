@@ -1,4 +1,5 @@
 import type { CaseData } from '../types';
+import { ru } from '../i18n/ru';
 
 export const SAMPLE_CASES: Record<string, CaseData> = {
   case1: {
@@ -21,11 +22,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
       minor_sensation: false,
     },
     doctorQuestions: {
-      ru: [
-        'Требуется ли проведение цифровой дерматоскопии с фотофиксацией?',
-        'Рекомендуется ли наблюдение в динамике или эксцизионная биопсия?',
-        'Нужно ли провести профилактический осмотр всех остальных родинок на теле?',
-      ],
+      ru: ru.memoQuestions,
       en: [
         'Is digital dermoscopy with photo-mapping recommended for this lesion?',
         'Do you recommend close follow-up or an excisional biopsy?',
@@ -37,7 +34,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
         '신체 전반의 전신 피부 검진(TSE)을 함께 받는 것이 좋을까요?',
       ],
     },
-    notes: 'Зафиксировано изменение размера за последние 3 месяца.',
+    notes: 'Documented change in size over the past 3 months.',
   },
 
   case2: {
@@ -59,11 +56,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
       minor_sensation: true,
     },
     doctorQuestions: {
-      ru: [
-        'Является ли образование себорейным кератозом или дермальным невусом?',
-        'Имеются ли показания к удалению по эстетическим или медицинским причинам?',
-        'Требуется ли периодический повторный осмотр?',
-      ],
+      ru: ru.memoQuestions,
       en: [
         'Is this lesion consistent with a seborrheic keratosis or dermal nevus?',
         'Are there any medical or cosmetic indications for removal?',
@@ -75,7 +68,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
         '주기적인 추적 관찰이 권장되나요?',
       ],
     },
-    notes: 'Периодический легкий зуд при трении об одежду.',
+    notes: 'Intermittent mild itching when rubbing against clothing.',
   },
 
   case3: {
@@ -97,10 +90,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
       minor_sensation: false,
     },
     doctorQuestions: {
-      ru: [
-        'Какова оптимальная периодичность профилактического самоосмотра?',
-        'На какие первичные изменения стоит обращать внимание в первую очередь?',
-      ],
+      ru: ru.memoQuestions,
       en: [
         'What is the recommended interval for self-skin examination?',
         'What early subtle changes should prompt an earlier visit?',
@@ -110,7 +100,7 @@ export const SAMPLE_CASES: Record<string, CaseData> = {
         '어떤 초기 변화가 있을 때 바로 내원해야 하나요?',
       ],
     },
-    notes: 'Стабильное образование, без жалоб.',
+    notes: 'Stable lesion, no symptoms reported.',
   },
 };
 

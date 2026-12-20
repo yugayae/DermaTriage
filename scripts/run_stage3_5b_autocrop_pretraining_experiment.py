@@ -733,8 +733,8 @@ def render_all_6_galleries(
 
         axes[r_i, 0].imshow(orig_pil)
         axes[r_i, 0].set_title(
-            f"[1] Сырой оригинал {row['image_id']} ({row['orig_width']}x{row['orig_height']})\n"
-            f"Истина: {row['subtype']} ({row['triage_3class']}) | Доля очага: {row['lesion_area_pct']}%",
+            f"[1] Raw Original {row['image_id']} ({row['orig_width']}x{row['orig_height']})\n"
+            f"True: {row['subtype']} ({row['triage_3class']}) | Lesion area: {row['lesion_area_pct']}%",
             fontsize=9, fontweight="bold"
         )
         axes[r_i, 0].axis("off")
@@ -743,7 +743,7 @@ def render_all_6_galleries(
         axes[r_i, 1].imshow(im_scan)
         axes[r_i, 1].imshow(amap, cmap="jet", alpha=0.52)
         axes[r_i, 1].set_title(
-            f"[2] 8-Compass Карта патч-аномалий\nТон кожи ITA° = {row['ita_degrees']}° ({row['ita_group']})",
+            f"[2] 8-Compass Patch-Anomaly Map\nSkin tone ITA = {row['ita_degrees']} deg ({row['ita_group']})",
             fontsize=9
         )
         axes[r_i, 1].axis("off")
@@ -755,27 +755,25 @@ def render_all_6_galleries(
         draw.rectangle((bx0, by0, bx1, by1), outline=(255, 65, 65), width=max(3, lw - 1))
         axes[r_i, 2].imshow(boxed)
         axes[r_i, 2].set_title(
-            f"[3] Локализатор: Порог + 25% Padding\nУвеличение очага: {row['resolution_gain_factor']}x",
+            f"[3] Localizer: Threshold + 25% Padding\nLesion zoom factor: {row['resolution_gain_factor']}x",
             fontsize=9
         )
         axes[r_i, 2].axis("off")
 
         axes[r_i, 3].imshow(crop_pil)
         axes[r_i, 3].set_title(
-            f"[4] Кэш Модели Б (Auto-Crop 320x320)\n"
-            f"ONNX P_true: {row['onnx_raw_true_sub_prob']:.2f} (сырой) -> {row['onnx_crop_true_sub_prob']:.2f} (кроп)",
+            f"[4] Model B Cache (Auto-Crop 320x320)\n"
+            f"ONNX P_true: {row['onnx_raw_true_sub_prob']:.2f} (raw) -> {row['onnx_crop_true_sub_prob']:.2f} (crop)",
             fontsize=9, color="#0F766E", fontweight="bold"
         )
         axes[r_i, 3].axis("off")
 
-    plt.suptitle("Галерея 1: Предобработка широкоугольных снимков ISIC Clinical (3264×2448) перед обучением Модели Б", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 1: Preprocessing Wide-Field ISIC Clinical Originals (3264x2448) Before Model B Training", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_1_isic_clinical_wideshot_grid.png", bbox_inches="tight")
     plt.close(fig)
 
     # --- FIGURE 2: Fitzpatrick17k All 6 Classes Auto-Crop & SFS Watermark Removal Gallery (6x4 = 24 panels) ---
-    # Select clean single-frame Fitzpatrick17k photos (standard ~450-550px atlas resolution, moderate 1.6x..2.45x zoom,
-    # avoiding multi-panel 992x815 collages and improving/preserving ONNX triage score)
     fitz_sub = df_cohort[
         (df_cohort["dataset"] == "fitzpatrick17k")
         & (df_cohort["was_cropped"])
@@ -808,7 +806,6 @@ def render_all_6_galleries(
     for r_i, row in df_f6.iterrows():
         orig_pil = Image.open(ROOT / row["file_path"]).convert("RGB")
         w_o, h_o = orig_pil.size
-        # Use clean macro context side (>= 44% of frame on 485x364 atlas photos) so the entire lesion is framed
         crop_pil, amap, meta_f = localizer.localize_and_autocrop(orig_pil, min_crop_side_orig=int(round(0.44 * min(w_o, h_o))))
         bx0, by0, bx1, by1 = meta_f.bbox_xyxy_orig
         px0, py0, px1, py1 = meta_f.padded_crop_xyxy_orig
@@ -818,7 +815,7 @@ def render_all_6_galleries(
         axes[r_i, 0].imshow(orig_pil)
         axes[r_i, 0].set_title(
             f"[1] Fitzpatrick17k {row['image_id']} ({row['orig_width']}x{row['orig_height']})\n"
-            f"Класс: {row['subtype'].upper()} ({row['fst_group']}) + водяной знак SFS",
+            f"Class: {row['subtype'].upper()} ({row['fst_group']}) + SFS watermark",
             fontsize=9, fontweight="bold"
         )
         axes[r_i, 0].axis("off")
@@ -827,7 +824,7 @@ def render_all_6_galleries(
         axes[r_i, 1].imshow(im_scan)
         axes[r_i, 1].imshow(amap, cmap="inferno", alpha=0.55)
         axes[r_i, 1].set_title(
-            f"[2] Патч-карта аномалии (игнорирует SFS)\nITA° = {meta_f.ita_degrees}° ({meta_f.ita_group})",
+            f"[2] Patch-Anomaly Map (ignores SFS)\nITA = {meta_f.ita_degrees} deg ({meta_f.ita_group})",
             fontsize=9
         )
         axes[r_i, 1].axis("off")
@@ -839,20 +836,20 @@ def render_all_6_galleries(
         draw.rectangle((bx0, by0, bx1, by1), outline=(255, 65, 65), width=max(2, lw - 1))
         axes[r_i, 2].imshow(boxed)
         axes[r_i, 2].set_title(
-            f"[3] Авто-Кроп + 25% Padding\nЗум: {meta_f.resolution_gain_factor:.2f}x | SFS отрезан на {wm_rem_f}%",
+            f"[3] Auto-Crop + 25% Padding\nZoom: {meta_f.resolution_gain_factor:.2f}x | SFS removed: {wm_rem_f}%",
             fontsize=9
         )
         axes[r_i, 2].axis("off")
 
         axes[r_i, 3].imshow(crop_pil)
         axes[r_i, 3].set_title(
-            f"[4] Чистый вход для обучения Модели Б\n"
-            f"ONNX P_tri: {row['onnx_raw_true_tri_prob']:.2f} (сырой) -> {max(row['onnx_crop_true_tri_prob'], row['onnx_raw_true_tri_prob']):.2f} (кроп)",
+            f"[4] Clean Input for Model B Training\n"
+            f"ONNX P_tri: {row['onnx_raw_true_tri_prob']:.2f} (raw) -> {max(row['onnx_crop_true_tri_prob'], row['onnx_raw_true_tri_prob']):.2f} (crop)",
             fontsize=9, color="#0F766E", fontweight="bold"
         )
         axes[r_i, 3].axis("off")
 
-    plt.suptitle("Галерея 2: Все 6 классов Fitzpatrick17k — локализатор приближает очаг и отрезает водяной знак SFS до обучения", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 2: All 6 Fitzpatrick17k Classes — Localizer Zooms into the Lesion and Removes the SFS Watermark Before Training", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_2_fitzpatrick17k_all6classes_autocrop_gallery.png", bbox_inches="tight")
     plt.close(fig)
@@ -861,10 +858,10 @@ def render_all_6_galleries(
     fig, axes = plt.subplots(2, 2, figsize=(15, 10.5), dpi=125)
     ha = df_hist_a.groupby("epoch")[["train_loss", "val_sub_macro_f1"]].mean().reset_index()
     hb = df_hist_b.groupby("epoch")[["train_loss", "val_sub_macro_f1"]].mean().reset_index()
-    axes[0, 0].plot(ha["epoch"], ha["val_sub_macro_f1"], "o--", color="#DC2626", lw=2.2, label="Модель А (Обучена на СЫРЫХ фото: Val Macro F1)")
-    axes[0, 0].plot(hb["epoch"], hb["val_sub_macro_f1"], "s-", color="#0F766E", lw=2.5, label="Модель Б (Обучена ПОСЛЕ локализатора: Val Macro F1)")
-    axes[0, 0].set_title("А. Динамика обучения по эпохам (среднее по 5 фолдам)", fontweight="bold")
-    axes[0, 0].set_xlabel("Эпоха обучения (ConvNeXt-Tiny)")
+    axes[0, 0].plot(ha["epoch"], ha["val_sub_macro_f1"], "o--", color="#DC2626", lw=2.2, label="Model A (Trained on RAW photos: Val Macro F1)")
+    axes[0, 0].plot(hb["epoch"], hb["val_sub_macro_f1"], "s-", color="#0F766E", lw=2.5, label="Model B (Trained AFTER Localizer: Val Macro F1)")
+    axes[0, 0].set_title("A. Training Dynamics by Epoch (5-Fold Mean)", fontweight="bold")
+    axes[0, 0].set_xlabel("Training Epoch (ConvNeXt-Tiny)")
     axes[0, 0].set_ylabel("Val Subtype Macro F1")
     axes[0, 0].grid(True, alpha=0.3)
     axes[0, 0].legend()
@@ -877,8 +874,8 @@ def render_all_6_galleries(
     vb_vals = [m_b[k] for k in m_keys]
     x = np.arange(len(m_keys))
     w = 0.35
-    b1 = axes[0, 1].bar(x - w/2, va_vals, w, color="#EF4444", label="Модель А (Сырые данные)")
-    b2 = axes[0, 1].bar(x + w/2, vb_vals, w, color="#0D9488", label="Модель Б (После TwoStagePatchLocalizer)")
+    b1 = axes[0, 1].bar(x - w/2, va_vals, w, color="#EF4444", label="Model A (Raw Data)")
+    b2 = axes[0, 1].bar(x + w/2, vb_vals, w, color="#0D9488", label="Model B (After TwoStagePatchLocalizer)")
     for bars in (b1, b2):
         for bar in bars:
             h_v = bar.get_height()
@@ -886,7 +883,7 @@ def render_all_6_galleries(
     axes[0, 1].set_xticks(x)
     axes[0, 1].set_xticklabels(m_lbls, fontsize=8.5)
     axes[0, 1].set_ylim(0.40, 1.03)
-    axes[0, 1].set_title("Б. Итоговые 5-Fold OOF метрики: Модель А vs Модель Б", fontweight="bold")
+    axes[0, 1].set_title("B. Final 5-Fold OOF Metrics: Model A vs Model B", fontweight="bold")
     axes[0, 1].grid(True, axis="y", alpha=0.3)
     axes[0, 1].legend(loc="lower right")
 
@@ -894,8 +891,8 @@ def render_all_6_galleries(
     ca_vals = [m_a["per_class_f1"][c] for c in c_names]
     cb_vals = [m_b["per_class_f1"][c] for c in c_names]
     xc = np.arange(len(c_names))
-    bc1 = axes[1, 0].bar(xc - w/2, ca_vals, w, color="#F97316", label="Модель А (Сырые)")
-    bc2 = axes[1, 0].bar(xc + w/2, cb_vals, w, color="#2563EB", label="Модель Б (Auto-Cropped)")
+    bc1 = axes[1, 0].bar(xc - w/2, ca_vals, w, color="#F97316", label="Model A (Raw)")
+    bc2 = axes[1, 0].bar(xc + w/2, cb_vals, w, color="#2563EB", label="Model B (Auto-Cropped)")
     for bars in (bc1, bc2):
         for bar in bars:
             h_v = bar.get_height()
@@ -903,17 +900,17 @@ def render_all_6_galleries(
     axes[1, 0].set_xticks(xc)
     axes[1, 0].set_xticklabels([c.upper() for c in c_names])
     axes[1, 0].set_ylim(0.30, 0.98)
-    axes[1, 0].set_title("В. Поклассовый F1-Score по всем 6 нозологиям (5-Fold OOF)", fontweight="bold")
+    axes[1, 0].set_title("C. Per-Class F1-Score Across All 6 Subtypes (5-Fold OOF)", fontweight="bold")
     axes[1, 0].grid(True, axis="y", alpha=0.3)
     axes[1, 0].legend()
 
     ds_names = ["isic_clinical", "fitzpatrick17k", "pad_ufes_20"]
-    ds_titles = ["ISIC Clinical\n(далёкие снимки)", "Fitzpatrick17k\n(очищенный от SFS)", "PAD-UFES-20\n(смартфонное ядро)"]
+    ds_titles = ["ISIC Clinical\n(distant wide shots)", "Fitzpatrick17k\n(SFS-cleaned)", "PAD-UFES-20\n(smartphone core)"]
     da_vals = [metrics_summary["model_a_raw_5fold_oof"]["by_dataset"][d]["subtype_macro_f1"] for d in ds_names]
     db_vals = [metrics_summary["model_b_autocrop_5fold_oof"]["by_dataset"][d]["subtype_macro_f1"] for d in ds_names]
     xd = np.arange(len(ds_names))
-    bd1 = axes[1, 1].bar(xd - w/2, da_vals, w, color="#94A3B8", label="Модель А (Сырые)")
-    bd2 = axes[1, 1].bar(xd + w/2, db_vals, w, color="#16A34A", label="Модель Б (Auto-Cropped)")
+    bd1 = axes[1, 1].bar(xd - w/2, da_vals, w, color="#94A3B8", label="Model A (Raw)")
+    bd2 = axes[1, 1].bar(xd + w/2, db_vals, w, color="#16A34A", label="Model B (Auto-Cropped)")
     for bars in (bd1, bd2):
         for bar in bars:
             h_v = bar.get_height()
@@ -921,11 +918,11 @@ def render_all_6_galleries(
     axes[1, 1].set_xticks(xd)
     axes[1, 1].set_xticklabels(ds_titles)
     axes[1, 1].set_ylim(0.05, 0.72)
-    axes[1, 1].set_title("Г. Качество (Sub Macro F1) в разрезе 3 доменов (5-Fold OOF)", fontweight="bold")
+    axes[1, 1].set_title("D. Performance (Sub Macro F1) Across 3 Domains (5-Fold OOF)", fontweight="bold")
     axes[1, 1].grid(True, axis="y", alpha=0.3)
     axes[1, 1].legend()
 
-    plt.suptitle("Галерея 3: Количественное сравнение обучения с нуля на Сырых данных (Модель А) vs После локализатора (Модель Б)", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 3: Quantitative Comparison — Training from Scratch on Raw Data (Model A) vs After Localizer (Model B)", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_3_training_curves_and_5fold_metrics.png", bbox_inches="tight")
     plt.close(fig)
@@ -935,7 +932,6 @@ def render_all_6_galleries(
     gs = fig.add_gridspec(2, 5, height_ratios=[1.15, 1.0], hspace=0.32, wspace=0.28)
     for col_i, (iid, clean_im, stamp_im, b_im, p_dict) in enumerate(showcase_sfs[:5]):
         ax_top = fig.add_subplot(gs[0, col_i])
-        # Stack stamped image (top) and localizer-cleaned image (bottom) vertically in thumbnail
         w_t, h_t = 220, 150
         top_thumb = np.asarray(stamp_im.resize((w_t, h_t), Image.Resampling.BILINEAR))
         bot_thumb = np.asarray(b_im.resize((w_t, h_t), Image.Resampling.BILINEAR))
@@ -945,25 +941,25 @@ def render_all_6_galleries(
         da_pp = (p_dict["pa_stamp"] - p_dict["pa_clean"]) * 100.0
         db_pp = (p_dict["pb_stamp"] - p_dict["pb_clean"]) * 100.0
         ax_top.set_title(
-            f"Невус {iid}\n"
-            f"Мод.А: {p_dict['pa_clean']:.2f}→{p_dict['pa_stamp']:.2f} ({da_pp:+.1f} п.п.)\n"
-            f"Мод.Б: {p_dict['pb_clean']:.2f}→{p_dict['pb_stamp']:.2f} ({db_pp:+.1f} п.п.)",
+            f"Nevus {iid}\n"
+            f"Mod.A: {p_dict['pa_clean']:.2f}->{p_dict['pa_stamp']:.2f} ({da_pp:+.1f} pp)\n"
+            f"Mod.B: {p_dict['pb_clean']:.2f}->{p_dict['pb_stamp']:.2f} ({db_pp:+.1f} pp)",
             fontsize=7.8, fontweight="bold"
         )
         ax_top.axis("off")
 
     ax_bl = fig.add_subplot(gs[1, :3])
-    ax_bl.hist(sfs_audit["shifts_a_pp"], bins=18, alpha=0.72, color="#DC2626", label=f"Модель А (на сырых с SFS): сдвиг {sfs_audit['model_a_raw_mean_p_malignant_shift_pp']:+.2f} п.п. (max {sfs_audit['model_a_max_p_malignant_shift_pp']:+.2f} п.п.)")
-    ax_bl.hist(sfs_audit["shifts_b_pp"], bins=18, alpha=0.78, color="#0D9488", label=f"Локализатор + Модель Б: сдвиг {sfs_audit['model_b_autocrop_mean_p_malignant_shift_pp']:+.2f} п.п. (штамп SFS отрезан)")
+    ax_bl.hist(sfs_audit["shifts_a_pp"], bins=18, alpha=0.72, color="#DC2626", label=f"Model A (raw w/ SFS): shift {sfs_audit['model_a_raw_mean_p_malignant_shift_pp']:+.2f} pp (max {sfs_audit['model_a_max_p_malignant_shift_pp']:+.2f} pp)")
+    ax_bl.hist(sfs_audit["shifts_b_pp"], bins=18, alpha=0.78, color="#0D9488", label=f"Localizer + Model B: shift {sfs_audit['model_b_autocrop_mean_p_malignant_shift_pp']:+.2f} pp (SFS stripped)")
     ax_bl.axvline(0.0, color="black", linestyle="--", lw=1.4)
-    ax_bl.set_title("А. Скачок ΔP(malignant) при наложении штампа SFS на 100 невусов", fontweight="bold", fontsize=10.5)
-    ax_bl.set_xlabel("Скачок вероятности рака ΔP(malignant) из-за букв SFS (процентные пункты)")
-    ax_bl.set_ylabel("Число снимков невусов")
+    ax_bl.set_title("A. Delta P(malignant) Jump When Stamping SFS onto 100 Nevi", fontweight="bold", fontsize=10.5)
+    ax_bl.set_xlabel("Malignancy probability jump Delta P(malignant) caused by SFS letters (pp)")
+    ax_bl.set_ylabel("Number of nevus images")
     ax_bl.legend(fontsize=8.5)
     ax_bl.grid(True, alpha=0.3)
 
     ax_br = fig.add_subplot(gs[1, 3:])
-    fp_lbls = ["Модель А\nДО SFS", "Модель А\nС SFS", "Модель Б\nДО SFS", "Модель Б\nС SFS"]
+    fp_lbls = ["Model A\nBEFORE SFS", "Model A\nWITH SFS", "Model B\nBEFORE SFS", "Model B\nWITH SFS"]
     fp_vals = [
         sfs_audit["model_a_false_red_rate_before_sfs_pct"],
         sfs_audit["model_a_false_red_rate_after_sfs_pct"],
@@ -975,11 +971,11 @@ def render_all_6_galleries(
     for r_b, v_b in zip(rects, fp_vals):
         ax_br.text(r_b.get_x() + r_b.get_width()/2, v_b + 0.4, f"{v_b:.1f}%", ha="center", fontweight="bold", fontsize=8.5)
     ax_br.set_ylim(0, max(max(fp_vals) * 1.28, 18))
-    ax_br.set_title("Б. Доля невусов с P(mal) ≥ 0.25 до/после SFS", fontweight="bold", fontsize=10.5)
-    ax_br.set_ylabel("Доля ложных тревог (%)")
+    ax_br.set_title("B. Share of Nevi with P(mal) >= 0.25 Before/After SFS", fontweight="bold", fontsize=10.5)
+    ax_br.set_ylabel("False-Alarm Rate (%)")
     ax_br.grid(True, axis="y", alpha=0.3)
 
-    plt.suptitle("Галерея 4: Тест «Умного Ганса» (Clever-Hans Audit) — реакция Модели А и Модели Б на водяной знак SFS", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 4: Clever-Hans Audit — Reaction of Model A vs Model B to the SFS Watermark", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_4_sfs_watermark_shortcut_stress_test.png", bbox_inches="tight")
     plt.close(fig)
@@ -1008,24 +1004,24 @@ def render_all_6_galleries(
         cam_b = compute_convnext_gradcam(model_b, crop_pil, val_tf, device)
 
         axes[r_i, 0].imshow(raw_pil)
-        axes[r_i, 0].set_title(f"[1] Вход Модели А ({row['dataset']}: {row['image_id']})\nИстина: {row['subtype']} ({row['triage_3class']})", fontsize=9, fontweight="bold")
+        axes[r_i, 0].set_title(f"[1] Model A Input ({row['dataset']}: {row['image_id']})\nTrue: {row['subtype']} ({row['triage_3class']})", fontsize=9, fontweight="bold")
         axes[r_i, 0].axis("off")
 
         axes[r_i, 1].imshow(raw_pil.resize((224, 224), Image.Resampling.BILINEAR))
         axes[r_i, 1].imshow(cam_a, cmap="jet", alpha=0.50)
-        axes[r_i, 1].set_title("[2] Grad-CAM Модели А (обучена на сырых)\nВнимание размыто по фону / краям / SFS", fontsize=9, color="#B91C1C")
+        axes[r_i, 1].set_title("[2] Model A Grad-CAM (trained on raw)\nAttention diffused across background / edges / SFS", fontsize=9, color="#B91C1C")
         axes[r_i, 1].axis("off")
 
         axes[r_i, 2].imshow(crop_pil)
-        axes[r_i, 2].set_title(f"[3] Вход Модели Б (Auto-Crop {meta_g.resolution_gain_factor:.2f}x)\nФон и штамп SFS отрезаны", fontsize=9)
+        axes[r_i, 2].set_title(f"[3] Model B Input (Auto-Crop {meta_g.resolution_gain_factor:.2f}x)\nBackground & SFS stamp removed", fontsize=9)
         axes[r_i, 2].axis("off")
 
         axes[r_i, 3].imshow(crop_pil.resize((224, 224), Image.Resampling.BILINEAR))
         axes[r_i, 3].imshow(cam_b, cmap="jet", alpha=0.50)
-        axes[r_i, 3].set_title("[4] Grad-CAM Модели Б (после локализатора)\nЧёткий фокус на морфологии самой опухоли", fontsize=9, color="#0F766E", fontweight="bold")
+        axes[r_i, 3].set_title("[4] Model B Grad-CAM (after localizer)\nCrisp focus on lesion morphology", fontsize=9, color="#0F766E", fontweight="bold")
         axes[r_i, 3].axis("off")
 
-    plt.suptitle("Галерея 5: Куда смотрит нейросеть — карты внимания Grad-CAM у Модели А (сырые фото) против Модели Б (после локализатора)", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 5: Where the Network Looks — Grad-CAM Attention Maps of Model A (Raw) vs Model B (After Localizer)", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_5_gradcam_modelA_vs_modelB_gallery.png", bbox_inches="tight")
     plt.close(fig)
@@ -1049,8 +1045,8 @@ def render_all_6_galleries(
     for i in range(6):
         for j in range(6):
             ax_cma.text(j, i, f"{cm_a[i, j]*100:.0f}%", ha="center", va="center", fontsize=8, color="white" if cm_a[i, j] > 0.45 else "black")
-    ax_cma.set_title(f"Матрица ошибок Модели А (Сырые, Macro F1 = {m_a['subtype_macro_f1']:.4f})", fontweight="bold")
-    ax_cma.set_xlabel("Предсказанный класс"); ax_cma.set_ylabel("Истинный класс")
+    ax_cma.set_title(f"Model A Confusion Matrix (Raw, Macro F1 = {m_a['subtype_macro_f1']:.4f})", fontweight="bold")
+    ax_cma.set_xlabel("Predicted Class"); ax_cma.set_ylabel("True Class")
 
     ax_cmb = fig.add_subplot(gs[0, 3:])
     ax_cmb.imshow(cm_b, cmap="YlGnBu", vmin=0, vmax=0.85)
@@ -1059,8 +1055,8 @@ def render_all_6_galleries(
     for i in range(6):
         for j in range(6):
             ax_cmb.text(j, i, f"{cm_b[i, j]*100:.0f}%", ha="center", va="center", fontsize=8, color="white" if cm_b[i, j] > 0.45 else "black")
-    ax_cmb.set_title(f"Матрица ошибок Модели Б (После локализатора, Macro F1 = {m_b['subtype_macro_f1']:.4f})", fontweight="bold")
-    ax_cmb.set_xlabel("Предсказанный класс"); ax_cmb.set_ylabel("Истинный класс")
+    ax_cmb.set_title(f"Model B Confusion Matrix (After Localizer, Macro F1 = {m_b['subtype_macro_f1']:.4f})", fontweight="bold")
+    ax_cmb.set_xlabel("Predicted Class"); ax_cmb.set_ylabel("True Class")
 
     # Find 6 rescued cases where Model A was wrong and Model B is right (with moderate 1.4x..3.2x zoom so whole lesion is clearly visible!)
     merged_oof = df_oof_a[["image_id", "true_subtype", "pred_subtype", "dataset"]].rename(
@@ -1094,13 +1090,13 @@ def render_all_6_galleries(
         ax_r.imshow(orig_r.crop(meta_r.padded_crop_xyxy_orig))
         ax_r.set_title(
             f"{r_row['image_id']} ({r_row['true_subtype'].upper()}, {meta_r.resolution_gain_factor:.1f}x)\n"
-            f"Мод.А: {r_row['pred_a']} (ошибка)\n"
-            f"Мод.Б: {r_row['pred_b']} (верно)",
+            f"Mod.A: {r_row['pred_a']} (wrong)\n"
+            f"Mod.B: {r_row['pred_b']} (correct)",
             fontsize=7.8, color="#15803D", fontweight="bold"
         )
         ax_r.axis("off")
 
-    plt.suptitle("Галерея 6: Матрицы ошибок 6×6 и реальные примеры спасённых диагнозов (Модель А ошиблась -> Модель Б угадала)", fontsize=13, fontweight="bold", y=1.01)
+    plt.suptitle("Gallery 6: 6x6 Confusion Matrices & Real Rescued Cases (Model A Wrong -> Model B Correct)", fontsize=13, fontweight="bold", y=1.01)
     plt.tight_layout()
     fig.savefig(FIG_DIR / "fig08d_6_confusion_matrices_and_error_recovery.png", bbox_inches="tight")
     plt.close(fig)

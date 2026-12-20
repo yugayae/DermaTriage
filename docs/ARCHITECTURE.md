@@ -6,7 +6,7 @@
 ```mermaid
 flowchart TD
     subgraph Client ["Client Layer"]
-        TG["Telegram Bot (aiogram 3 - RU / EN / KO)"]
+        TG["Telegram Bot (aiogram 3 - EN / RU / KO)"]
         MA["Telegram Mini App (Vite / TS - planned)"]
         PDF["Doctor Clinical Memo PDF (Zero Anchoring)"]
     end
@@ -21,8 +21,8 @@ flowchart TD
     subgraph ML ["Core ML & Decoupled Triage Engine (DermaTriage v1.0)"]
         PRE["Canonical Preprocessor (Resize + Normalize)"]
         ONNX["Unified Multi-Task ONNX Model (CPU)"]
-        C1["Классификатор 1: 6 подтипов (bcc, scc, ack, sek, mel, nev)"]
-        C2["Классификатор 2: 3 зоны триажа (malignant, precancer, benign)"]
+        C1["Classifier 1: 6 subtypes (bcc, scc, ack, sek, mel, nev)"]
+        C2["Classifier 2: 3 triage zones (malignant, precancer, benign)"]
         EMB["L2-Normalized Embedding"]
         KNN["k-NN Retrieval (Top-3 verified Dev Pool cases)"]
         GLAS["Glasgow 7-Point Checklist (NICE NG12)"]
@@ -49,7 +49,7 @@ flowchart TD
 
 ### 2.1 Telegram Bot (`bot/`)
 - **Technology**: Python 3.11+, `aiogram 3.x`.
-- **Localization**: Trilingual support (`ru`, `en`, `ko`) across dialogs, keyboards, and nosology labels.
+- **Localization**: Trilingual UI (`EN / RU / KO` — English, Russian, Korean) across dialogs, keyboards, and nosology labels.
 - **Interactive Anamnesis & PDF**:
   - Collects the **Glasgow 7-Point Checklist (NICE NG12)** via aiogram FSM.
   - Generates an in-memory **Doctor Clinical Memo PDF** (`bot/services/pdf_report.py`) following the **Zero Anchoring** principle (lesion photo, checklist answers, suggested questions for the doctor, regulatory disclaimer — no raw AI probabilities).
@@ -70,20 +70,20 @@ flowchart TD
 ### 2.3 ML Core & Decoupled Triage Engine (`ml/`)
 - **Unified 3-Model Multi-Task Ensemble (`ONNX Runtime`, CPU, `~106.9 ms/img` FP32)**:
   - **Heterogeneous Ensemble (`Soft Voting`)**: `ConvNeXt-Tiny` (Modern CNN, `768D`) + `Swin-Tiny` (Hierarchical ViT, `768D`) + `DINOv2-Small` (Self-Supervised ViT, `384D`) — unified ImageNet normalization (`224×224`), `0%` pretraining data contamination.
-  - **Классификатор 1 (6 подтипов):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev` (Linear head over backbone features, calibrated with $T_{\text{sub}} = 0.8262$, blind `Internal Test ECE = 0.0382`).
-  - **Классификатор 2 (3 зоны триажа):** `malignant` (`mel`, `bcc`, `scc`), `precancer` (`ack`), `benign` (`nev`, `sek`) (calibrated with $T_{\text{tri}} = 0.8583$, blind `Internal Test ECE = 0.0315`).
-  - **Выход `embedding`:** L2-normalized concatenated vector (`1920D`) shared with `k-NN` retrieval (no destructive morphological hair removal).
+  - **Classifier 1 (6 subtypes):** `bcc`, `scc`, `ack`, `sek`, `mel`, `nev` (Linear head over backbone features, calibrated with $T_{\text{sub}} = 0.8262$, blind `Internal Test ECE = 0.0382`).
+  - **Classifier 2 (3 triage zones):** `malignant` (`mel`, `bcc`, `scc`), `precancer` (`ack`), `benign` (`nev`, `sek`) (calibrated with $T_{\text{tri}} = 0.8583$, blind `Internal Test ECE = 0.0315`).
+  - **Embedding output (`embedding`):** L2-normalized concatenated vector (`1920D`) shared with `k-NN` retrieval (no destructive morphological hair removal).
 - **Clinical Operating Thresholds (fitted strictly on `5-Fold OOF`):**
   - `tau_malignant = 0.35`, `tau_mel = 0.20` (Red zone `urgent_referral`), `tau_precancer = 0.25`, `tau_benign = 0.75`, `triage_entropy_limit = 0.75` (Green zone `self_monitoring`).
 - **k-NN Retrieval (3 Similar Verified Cases)**:
   - Cosine similarity search over a reference index built **strictly from verified `Dev Pool` images** (`PAD-UFES-20` + `ISIC Clinical`, `CC-0`/`CC BY 4.0`; zero images from `Internal Test` or `External Test DDI`).
   - Always displays confirmed category, verification method, and explicit disclaimer that visual similarity is not a diagnosis; never lowers clinical alertness.
-- **Decoupled Clinical Triage (`Классификатор 2 + Glasgow NICE NG12`)**:
+- **Decoupled Clinical Triage (`Classifier 2 + Glasgow NICE NG12`)**:
   - Glasgow answers are **never** mixed into neural network weights (preventing synthetic-data leakage).
   - Combined via a deterministic unilateral escalation matrix (detailed in [PROJECT_PROPOSAL.md](../docs/PROJECT_PROPOSAL.md)):
-    - **Красная зона (`urgent_referral`)**: `Malignant` above threshold OR `Glasgow >= 3`.
-    - **Жёлтая зона (`routine_consultation` / `inconclusive_quality`)**: `Precancer`, high uncertainty, `Glasgow 1–2` / skipped questionnaire, or failed quality gate.
-    - **Зелёная зона (`self_monitoring`)**: Confident `Benign` AND `Glasgow == 0` (all 7 questions answered) AND low uncertainty.
+    - **Red zone (`urgent_referral`)**: `Malignant` above threshold OR `Glasgow >= 3`.
+    - **Yellow zone (`routine_consultation` / `inconclusive_quality`)**: `Precancer`, high uncertainty, `Glasgow 1–2` / skipped questionnaire, or failed quality gate.
+    - **Green zone (`self_monitoring`)**: Confident `Benign` AND `Glasgow == 0` (all 7 questions answered) AND low uncertainty.
 
 ---
 
